@@ -1,14 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
-import { Printer } from 'lucide-react'
+import { MessageCircle, Printer } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Modal } from '@/componentes/Modal'
 import { Impresion } from '@/componentes/Impresion'
 import { Boton, Vacio } from '@/componentes/ui'
 import type { Configuracion, ClienteVista } from '@/tipos/supabase'
+import { enlaceWhatsApp } from '@/modulos/clientes/whatsapp'
+import { telefonoWhatsApp } from '@/lib/formato'
 import { useVenta, useVentaItems } from './api'
+import { mensajeComprobante } from './whatsapp'
 import { ContenidoComprobante, HojaComprobante } from './HojaComprobante'
 
-/** Comprobante interno de una venta, para imprimir o guardar como PDF desde el navegador. */
+/** Comprobante interno de una venta: se imprime, se guarda como PDF desde el navegador o se manda por WhatsApp. */
 export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: () => void }) {
   const venta = useVenta(ventaId)
   const items = useVentaItems(ventaId)
@@ -32,6 +35,7 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
 
   const listo = Boolean(venta.data && items.data && conf.data && (!venta.data?.cliente_id || cliente.data))
   const v = venta.data
+  const telefono = cliente.data?.telefono ?? ''
 
   return (
     <Modal
@@ -40,6 +44,11 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
       pie={
         <>
           <Boton onClick={onCerrar}>Cerrar</Boton>
+          {listo && v!.estado !== 'anulada' && (
+            <a href={enlaceWhatsApp(telefono, mensajeComprobante(v!, items.data!, conf.data!))} target="_blank" rel="noopener">
+              <Boton variante="whatsapp"><MessageCircle size={16} /> Enviar por WhatsApp</Boton>
+            </a>
+          )}
           <Boton variante="primario" onClick={() => window.print()} disabled={!listo}>
             <Printer size={16} /> Imprimir o guardar PDF
           </Boton>
@@ -53,6 +62,9 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
             <ContenidoComprobante venta={v!} items={items.data!} conf={conf.data!} cliente={cliente.data ?? null} />
           </div>
           <p className="mt-2 text-center text-xs text-tinta-2">Se imprime dos veces en la misma hoja: una mitad para el cliente y otra para el negocio.</p>
+          {v!.estado !== 'anulada' && !telefonoWhatsApp(telefono) && (
+            <p className="mt-1 text-center text-xs text-tinta-2">{v!.cliente ? 'Este cliente no tiene un teléfono válido cargado' : 'La venta no tiene cliente'}: al enviar por WhatsApp vas a elegir el contacto.</p>
+          )}
           {/* Lo que se imprime, montado fuera de la ventana flotante. */}
           <Impresion>
             <HojaComprobante venta={v!} items={items.data!} conf={conf.data!} cliente={cliente.data ?? null} />

@@ -1,0 +1,24 @@
+import { fecha, fechaHora, pesos } from '@/lib/formato'
+import { NOMBRE_FORMA_PAGO, type Configuracion, type VentaItem, type VentaVista } from '@/tipos/supabase'
+
+type DatosVenta = Pick<VentaVista, 'numero' | 'fecha' | 'cliente' | 'forma_pago' | 'vence_el' | 'total' | 'nota'>
+type DatosItem = Pick<VentaItem, 'descripcion' | 'unidad' | 'cantidad' | 'precio_unitario' | 'subtotal'>
+type DatosNegocio = Pick<Configuracion, 'nombre_negocio' | 'leyenda_comprobante' | 'pie_comprobante'>
+
+/** El comprobante de una venta como texto de WhatsApp (los *asteriscos* son negrita). */
+export function mensajeComprobante(v: DatosVenta, items: DatosItem[], c: DatosNegocio): string {
+  const renglones = items.map(
+    (i) => `• ${i.cantidad} x ${i.descripcion}${i.unidad ? ` (${i.unidad})` : ''} a ${pesos(i.precio_unitario)}: ${pesos(i.subtotal ?? i.cantidad * i.precio_unitario)}`,
+  )
+  const bloques = [
+    [`*${c.nombre_negocio}*`, `Comprobante N.º ${String(v.numero).padStart(6, '0')}`, fechaHora(v.fecha), v.cliente && `Cliente: ${v.cliente}`],
+    renglones,
+    [`*Total: ${pesos(v.total)}*`, `Forma de pago: ${NOMBRE_FORMA_PAGO[v.forma_pago]}`, v.vence_el && `Vence el ${fecha(v.vence_el)}`],
+    [v.nota && `Nota: ${v.nota}`],
+    [c.pie_comprobante, c.leyenda_comprobante],
+  ]
+  return bloques
+    .map((b) => b.filter(Boolean).join('\n'))
+    .filter(Boolean)
+    .join('\n\n')
+}

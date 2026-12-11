@@ -72,9 +72,9 @@ export function ContenidoComprobante({ venta: v, items, conf: c, cliente, copia 
         <thead>
           <tr className={`border-y border-black/20 text-left uppercase tracking-wide ${chico}`}>
             <th className={fila}>Producto</th>
-            <th className={`${fila} text-right`}>Cant.</th>
-            <th className={`${fila} text-right`}>Precio</th>
-            <th className={`${fila} text-right`}>Subtotal</th>
+            <th className={`${fila} pl-2 text-right whitespace-nowrap`}>Cant.</th>
+            <th className={`${fila} pl-2 text-right whitespace-nowrap`}>Precio</th>
+            <th className={`${fila} pl-2 text-right whitespace-nowrap`}>Subtotal</th>
           </tr>
         </thead>
         <tbody>
@@ -84,16 +84,16 @@ export function ContenidoComprobante({ venta: v, items, conf: c, cliente, copia 
                 {i.descripcion}
                 {i.unidad && <span className="text-black/60"> · {i.unidad}</span>}
               </td>
-              <td className={`${fila} text-right`}>{i.cantidad}</td>
-              <td className={`${fila} text-right`}>{pesos(i.precio_unitario)}</td>
-              <td className={`${fila} text-right`}>{pesos(i.subtotal ?? i.cantidad * i.precio_unitario)}</td>
+              <td className={`${fila} pl-2 text-right whitespace-nowrap`}>{i.cantidad}</td>
+              <td className={`${fila} pl-2 text-right whitespace-nowrap`}>{pesos(i.precio_unitario)}</td>
+              <td className={`${fila} pl-2 text-right whitespace-nowrap`}>{pesos(i.subtotal ?? i.cantidad * i.precio_unitario)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot className="table-row-group">
           <tr className="break-inside-avoid">
             <td colSpan={3} className={`${imp ? 'pt-1' : 'pt-2'} text-right font-semibold`}>Total</td>
-            <td className={`${imp ? 'pt-1 text-base' : 'pt-2 text-lg'} text-right font-titulo font-bold`}>{pesos(v.total)}</td>
+            <td className={`${imp ? 'pt-1 text-base' : 'pt-2 text-lg'} pl-2 text-right font-titulo font-bold whitespace-nowrap`}>{pesos(v.total)}</td>
           </tr>
         </tfoot>
       </table>
