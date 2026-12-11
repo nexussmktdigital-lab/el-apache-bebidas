@@ -50,7 +50,7 @@ Menú **Ventas y repartos**.
 2. Ajustá la cantidad con **+** y **−** o escribiéndola. El sistema no deja vender más de lo que hay en stock.
 3. Elegí el **cliente** (o dejá "Sin cliente" para una venta de mostrador). Si el cliente no existe, botón **Nuevo**.
 4. Elegí la **forma de pago**: efectivo, transferencia o cuenta corriente. La cuenta corriente siempre necesita un cliente.
-5. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF.
+5. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja.
 
 En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular.
 

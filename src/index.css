@@ -78,7 +78,19 @@ h3 {
   }
   .solo-impresion {
     display: block;
-    padding: 14mm 16mm;
     color: #000;
+  }
+  /* Dos por hoja A4 (297 mm). La que no entra en lo que queda de la hoja pasa entera a la siguiente. */
+  .copia-comprobante {
+    box-sizing: border-box;
+    min-height: 148mm;
+    padding: 9mm 16mm 7mm;
+    break-inside: avoid;
+    /* Si una copia ocupa más de una hoja, cada hoja lleva su margen. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .copia-comprobante + .copia-comprobante {
+    border-top: 1px dashed #777;
   }
 }
