@@ -38,6 +38,7 @@ Lo primero que se ve al entrar. Muestra el resumen de hoy:
 - **Stock en el mínimo**: productos que llegaron al mínimo que vos elegiste. Hay que reponer.
 - **Cuentas por vencer**: clientes con deuda próxima a vencer o vencida, con el botón de WhatsApp.
 - **Productos por vencer**: mercadería que vence dentro del plazo de aviso (15 días).
+- **Campana de avisos** (arriba a la derecha, en todas las pantallas): muestra cuántas cuentas están vencidas o por vencer. La primera vez que cada uno entra en el día, la lista se abre sola, con el botón de WhatsApp de cada cliente.
 - Más abajo: ventas de los últimos 30 días, ventas por categoría y productos más vendidos.
 
 ---
@@ -52,7 +53,7 @@ Menú **Ventas y repartos**.
 4. Elegí la **forma de pago**: efectivo, transferencia o cuenta corriente. La cuenta corriente siempre necesita un cliente.
 5. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
 
-En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular.
+En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Con **Excel** se descarga esa lista.
 
 ### Anular una venta
 
@@ -70,12 +71,13 @@ Menú **Cuentas corrientes**. Arriba: total por cobrar, cuentas vencidas y por v
 - Tocando el nombre se abre la **ficha**: datos, saldo, estado y todos los movimientos con el saldo acumulado.
 - **Nuevo cliente** y **Editar datos**: nombre, teléfono (con código de área, para WhatsApp), dirección, zona, CUIT y notas. Un cliente se desactiva, nunca se borra.
 - **Ajuste de saldo** (Lorenzo y Thiago): para corregir un error o cargar una deuda vieja, siempre con motivo.
+- **Excel**: descarga la lista que se está viendo, con saldo, vencimiento y estado de cada cliente.
 
 ---
 
 ## 5. Productos y stock
 
-Menú **Productos y stock**. Buscador por nombre, código o marca; filtros por categoría, proveedor y estado; "Solo con avisos" muestra los que están en el mínimo o con precio bajo costo.
+Menú **Productos y stock**. Buscador por nombre, código o marca; filtros por categoría, proveedor y estado; "Solo con avisos" muestra los que están en el mínimo o con precio bajo costo. El botón **Excel** de la lista descarga los productos filtrados, con stock y precios (y costos solo para quien los ve).
 
 En la tabla se puede editar directo (Lorenzo y Thiago):
 
@@ -114,13 +116,13 @@ Una compra no se borra. Si hubo un error, se corrige con un ajuste de stock y, s
 
 ## 7. Gastos
 
-Menú **Gastos** (Lorenzo y Thiago). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón **Categorías**. Un gasto no se edita: se anula con motivo y se carga de nuevo. Todo gasto entra en el balance.
+Menú **Gastos** (Lorenzo y Thiago). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón **Categorías**. Un gasto no se edita: se anula con motivo y se carga de nuevo. Todo gasto entra en el balance. Con **Excel** se descarga la lista del período elegido.
 
 ---
 
 ## 8. Informes
 
-Menú **Informes** (solo Lorenzo). Balance del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado. Atajos para hoy, 7 días, este mes, mes anterior, 30 días y este año; o rango a mano. Vista por día o por mes. Las ventas anuladas y los gastos anulados no cuentan.
+Menú **Informes** (solo Lorenzo). Balance del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado. Atajos para hoy, 7 días, este mes, mes anterior, 30 días y este año; o rango a mano. Vista por día o por mes. Las ventas anuladas y los gastos anulados no cuentan. Cada importe muestra debajo cuánto era en el **período comparado** y la variación en %. "Comparar con": **Período anterior** (este mes se compara con los mismos días del mes anterior; un rango cualquiera, con los mismos días justo antes), **Otra fecha** (elegís desde qué día, con la misma cantidad de días) o **Sin comparar**. **Excel** descarga el balance con la comparación y el detalle por día o por mes.
 
 ---
 
