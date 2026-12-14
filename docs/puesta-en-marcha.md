@@ -44,10 +44,10 @@ Reemplazar `src/recursos/logo.webp` y `referencia/logo.webp` por el logo origina
 
 ## 8. Copias de seguridad
 
-Supabase hace copias diarias automáticas en el plan Pro. En el plan gratuito no hay copias automáticas: hasta que se contrate, correr una vez por semana desde esta máquina (no necesita Docker):
+Copia diaria automática desde GitHub, cifrada y guardada 90 días. La puesta en marcha (dos secretos en GitHub y una primera copia a mano), cómo abrir una copia y cómo restaurarla están en `docs/copias-de-seguridad.md`.
+
+Antes de cada `db push`, además, conviene una copia rápida desde esta máquina:
 
 ```bash
 node scripts/respaldar.mjs pkkasaypdkjwmsaylido
 ```
-
-Guarda todas las tablas y la lista de usuarios (sin contraseñas) en `respaldos/apache-AAAAMMDD-HHMM.json`. La carpeta `respaldos/` queda fuera del repo; conviene copiarla también a un disco o a la nube.

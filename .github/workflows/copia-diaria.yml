@@ -1,0 +1,93 @@
+# Copia de seguridad diaria de la base de El Apache Bebidas.
+#
+# Corre todos los días a las 3:00 (hora de Argentina) y también a mano desde
+# GitHub > Actions > "Copia de seguridad diaria" > Run workflow.
+#
+# Guarda roles, estructura y datos (incluidos los usuarios del sistema) con la CLI de Supabase,
+# los comprime y los cifra con una frase de paso antes de subirlos como artefacto del run.
+# Nada sale sin cifrar: el repositorio es público y los artefactos los puede bajar cualquiera.
+# En el registro solo se escriben tamaños, nunca datos.
+#
+# Secretos que hay que cargar en GitHub > Settings > Secrets and variables > Actions:
+#   SUPABASE_DB_URL     cadena "Session pooler" de Supabase (Connect), con la contraseña de la base
+#   COPIA_FRASE_CLAVE   frase para cifrar; sin ella las copias no se pueden abrir
+#
+# Cómo bajar, abrir y restaurar una copia: docs/copias-de-seguridad.md
+
+name: Copia de seguridad diaria
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # 6:00 UTC = 3:00 en Argentina
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia-diaria
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      COPIA_FRASE_CLAVE: ${{ secrets.COPIA_FRASE_CLAVE }}
+    steps:
+      - name: Revisar que estén los secretos
+        run: |
+          falta=0
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::error::Falta el secreto SUPABASE_DB_URL"; falta=1; fi
+          if [ -z "$COPIA_FRASE_CLAVE" ]; then echo "::error::Falta el secreto COPIA_FRASE_CLAVE"; falta=1; fi
+          exit $falta
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+
+      - name: Bajar roles, estructura y datos
+        run: |
+          set -euo pipefail
+          mkdir -p copia
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f copia/data.sql --use-copy --data-only
+
+      - name: Controlar que la copia tenga lo importante
+        run: |
+          set -euo pipefail
+          for tabla in configuracion perfiles productos lotes movimientos_stock clientes ventas venta_items cc_movimientos gastos auditoria; do
+            if ! grep -Eq "^CREATE TABLE (IF NOT EXISTS )?\"?public\"?\.\"?$tabla\"? " copia/schema.sql; then
+              echo "::error::La estructura no tiene la tabla $tabla"; exit 1
+            fi
+            if ! grep -Eq "^COPY \"?public\"?\.\"?$tabla\"? " copia/data.sql; then
+              echo "::error::Los datos no tienen la tabla $tabla"; exit 1
+            fi
+          done
+          if ! grep -Eq '^COPY "?auth"?\."?users"? ' copia/data.sql; then
+            echo "::error::Los datos no tienen los usuarios del sistema"; exit 1
+          fi
+          ls -l copia
+
+      - name: Comprimir y cifrar
+        id: cifrar
+        run: |
+          set -euo pipefail
+          sello=$(TZ=America/Argentina/Cordoba date +%Y-%m-%d-%H%M)
+          archivo="apache-$sello.tar.gz.gpg"
+          tar -czf - -C copia . | gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase-fd 3 3<<<"$COPIA_FRASE_CLAVE" -o "$archivo"
+          rm -rf copia
+          ls -l "$archivo"
+          echo "archivo=$archivo" >> "$GITHUB_OUTPUT"
+          echo "nombre=apache-$sello" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.cifrar.outputs.nombre }}
+          path: ${{ steps.cifrar.outputs.archivo }}
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
