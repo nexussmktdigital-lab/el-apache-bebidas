@@ -6,10 +6,10 @@ describe('perfiles y roles', () => {
     await como('servidor', async (c) => {
       const r = await c.query(`select nombre, rol::text, activo from public.perfiles order by nombre`)
       expect(r.rows).toEqual([
-        { nombre: 'Ex empleado', rol: 'administracion', activo: false },
-        { nombre: 'Lorena', rol: 'administracion', activo: true },
-        { nombre: 'Lorenzo', rol: 'superusuario', activo: true },
-        { nombre: 'Thiago', rol: 'reparto', activo: true },
+        { nombre: 'EX EMPLEADO', rol: 'administracion', activo: false },
+        { nombre: 'LORENA', rol: 'administracion', activo: true },
+        { nombre: 'LORENZO', rol: 'superusuario', activo: true },
+        { nombre: 'THIAGO', rol: 'reparto', activo: true },
       ])
     })
   })
@@ -20,15 +20,15 @@ describe('perfiles y roles', () => {
         `insert into auth.users (email, raw_user_meta_data) values ('intruso@pruebas.local', '{"nombre":"Intruso","rol":"superusuario"}') returning id`,
       )
       const p = await c.query(`select nombre, rol::text, activo from public.perfiles where id = $1`, [r.rows[0].id])
-      expect(p.rows[0]).toEqual({ nombre: 'Intruso', rol: 'reparto', activo: false })
+      expect(p.rows[0]).toEqual({ nombre: 'INTRUSO', rol: 'reparto', activo: false })
     })
   })
 
   it('un alta del servidor con un rol inválido también queda desactivada', async () => {
     await como('servidor', async (c) => {
       await c.query(`insert into auth.users (email, raw_app_meta_data) values ('x@pruebas.local', '{"rol":"gerente"}')`)
-      const r = await c.query(`select rol::text, nombre, activo from public.perfiles where nombre = 'x'`)
-      expect(r.rows[0]).toEqual({ rol: 'reparto', nombre: 'x', activo: false })
+      const r = await c.query(`select rol::text, nombre, activo from public.perfiles where nombre = 'X'`)
+      expect(r.rows[0]).toEqual({ rol: 'reparto', nombre: 'X', activo: false })
     })
   })
 
@@ -84,7 +84,7 @@ describe('permisos sobre perfiles', () => {
   it('Thiago puede cambiar su nombre pero no su rol ni el de otros', async () => {
     await como('thiago', async (c) => {
       const ok = await c.query(`update public.perfiles set nombre = 'Thiago R.' where id = $1 returning nombre`, [USUARIOS.thiago])
-      expect(ok.rows[0].nombre).toBe('Thiago R.')
+      expect(ok.rows[0].nombre).toBe('THIAGO R.') // todo se guarda en mayúsculas
 
       // Intento de auto-ascenso: la política with check lo rechaza.
       await debeFallar(c, 'row-level security', `update public.perfiles set rol = 'superusuario' where id = $1`, [USUARIOS.thiago])
@@ -141,7 +141,7 @@ describe('auditoría', () => {
         `select usuario_id, tabla, accion, antes ->> 'nombre' as antes, despues ->> 'nombre' as despues
          from public.auditoria where tabla = 'perfiles' order by id desc limit 1`,
       )
-      expect(r.rows[0]).toEqual({ usuario_id: USUARIOS.lorena, tabla: 'perfiles', accion: 'update', antes: 'Lorena', despues: 'Lorena G.' })
+      expect(r.rows[0]).toEqual({ usuario_id: USUARIOS.lorena, tabla: 'perfiles', accion: 'update', antes: 'LORENA', despues: 'LORENA G.' })
     })
   })
 
@@ -149,7 +149,7 @@ describe('auditoría', () => {
     await como('lorenzo', async (c) => {
       await c.query(`update public.configuracion set telefono = '351 123'`)
       const r = await c.query(`select usuario, tabla, accion from public.v_auditoria order by id desc limit 1`)
-      expect(r.rows[0]).toEqual({ usuario: 'Lorenzo', tabla: 'configuracion', accion: 'update' })
+      expect(r.rows[0]).toEqual({ usuario: 'LORENZO', tabla: 'configuracion', accion: 'update' })
       await debeFallar(c, 'permission denied', `delete from public.auditoria`)
       await debeFallar(c, 'permission denied', `insert into public.auditoria (tabla, registro_id, accion) values ('x', '1', 'insert')`)
     })

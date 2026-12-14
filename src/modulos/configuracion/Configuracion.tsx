@@ -51,7 +51,7 @@ export function Configuracion() {
   }
 
   return (
-    <form onSubmit={enviar}>
+    <form onSubmit={enviar} className="sin-mayusculas">
       <p className="mb-4 text-tinta-2">Datos del negocio y reglas que el sistema usa en comprobantes, avisos y precios.</p>
 
       <Panel titulo="Datos del comprobante">

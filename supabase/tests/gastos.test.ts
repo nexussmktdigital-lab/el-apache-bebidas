@@ -15,7 +15,7 @@ async function vender(c: Client, producto_id: string, cantidad: number): Promise
 }
 
 async function gastar(c: Client, monto: number, categoria: string, extra: Record<string, unknown> = {}): Promise<string> {
-  const cat = (await c.query(`select id from public.gasto_categorias where nombre = $1`, [categoria])).rows[0].id
+  const cat = (await c.query(`select id from public.gasto_categorias where nombre = public.mayus($1)`, [categoria])).rows[0].id
   const r = await c.query(
     `insert into public.gastos (monto, categoria_id, medio_pago, pagado_a, detalle, fecha) values ($1, $2, $3, $4, $5, coalesce($6::date, public.hoy_ar())) returning id`,
     [monto, cat, extra.medio_pago ?? 'efectivo', extra.pagado_a ?? '', extra.detalle ?? '', extra.fecha ?? null],
@@ -33,7 +33,7 @@ describe('gastos', () => {
   it('arranca con las seis categorías del cliente', async () => {
     await como('lorena', async (c) => {
       const r = await c.query(`select nombre from public.gasto_categorias where activo order by nombre`)
-      expect(r.rows.map((x) => x.nombre)).toEqual(['Alquiler', 'Combustible', 'Mantenimiento', 'Otros', 'Servicios', 'Sueldos'])
+      expect(r.rows.map((x) => x.nombre)).toEqual(['ALQUILER', 'COMBUSTIBLE', 'MANTENIMIENTO', 'OTROS', 'SERVICIOS', 'SUELDOS'])
       await debeFallar(c, 'gasto_categorias_nombre_unico', `insert into public.gasto_categorias (nombre) values (' combustible ')`)
     })
   })
@@ -42,7 +42,7 @@ describe('gastos', () => {
     await como('lorena', async (c) => {
       const id = await gastar(c, 38000, 'Combustible', { pagado_a: 'YPF', detalle: 'Carga camioneta reparto' })
       const r = await c.query(`select monto::int, categoria, medio_pago::text, pagado_a, detalle, usuario, anulado from public.v_gastos where id = $1`, [id])
-      expect(r.rows[0]).toEqual({ monto: 38000, categoria: 'Combustible', medio_pago: 'efectivo', pagado_a: 'YPF', detalle: 'Carga camioneta reparto', usuario: 'Lorena', anulado: false })
+      expect(r.rows[0]).toEqual({ monto: 38000, categoria: 'COMBUSTIBLE', medio_pago: 'efectivo', pagado_a: 'YPF', detalle: 'CARGA CAMIONETA REPARTO', usuario: 'LORENA', anulado: false })
       await debeFallar(c, 'check', `insert into public.gastos (monto) values (0)`)
       await debeFallar(c, 'check', `insert into public.gastos (monto, medio_pago) values (100, 'cuenta_corriente')`)
     })
@@ -55,7 +55,7 @@ describe('gastos', () => {
       await debeFallar(c, 'motivo', `update public.gastos set anulado = true where id = $1`, [id])
       await c.query(`update public.gastos set anulado = true, anulado_motivo = 'Cargado dos veces' where id = $1`, [id])
       const r = await c.query(`select anulado, anulado_motivo, anulado_por_nombre from public.v_gastos where id = $1`, [id])
-      expect(r.rows[0]).toEqual({ anulado: true, anulado_motivo: 'Cargado dos veces', anulado_por_nombre: 'Lorena' })
+      expect(r.rows[0]).toEqual({ anulado: true, anulado_motivo: 'CARGADO DOS VECES', anulado_por_nombre: 'LORENA' })
       await debeFallar(c, 'no se puede volver a activar', `update public.gastos set anulado = false where id = $1`, [id])
       await debeFallar(c, 'permission denied', `delete from public.gastos where id = $1`, [id])
     })
@@ -129,18 +129,18 @@ describe('resúmenes del tablero', () => {
       await vender(c, a, 5) // 10000
       await vender(c, b, 2) // 4000
 
-      let top = await c.query(`select producto, cantidad::int, ventas::int, ganancia from public.productos_mas_vendidos(public.hoy_ar(), public.hoy_ar(), 50) where producto in ('Top A', 'Top B') order by ventas desc`)
+      let top = await c.query(`select producto, cantidad::int, ventas::int, ganancia from public.productos_mas_vendidos(public.hoy_ar(), public.hoy_ar(), 50) where producto in ('TOP A', 'TOP B') order by ventas desc`)
       expect(top.rows).toEqual([
-        { producto: 'Top A', cantidad: 5, ventas: 10000, ganancia: null },
-        { producto: 'Top B', cantidad: 2, ventas: 4000, ganancia: null },
+        { producto: 'TOP A', cantidad: 5, ventas: 10000, ganancia: null },
+        { producto: 'TOP B', cantidad: 2, ventas: 4000, ganancia: null },
       ])
 
       await cambiarUsuario(c, 'lorenzo')
-      top = await c.query(`select producto, ganancia::int from public.productos_mas_vendidos(public.hoy_ar(), public.hoy_ar(), 50) where producto = 'Top A'`)
+      top = await c.query(`select producto, ganancia::int from public.productos_mas_vendidos(public.hoy_ar(), public.hoy_ar(), 50) where producto = 'TOP A'`)
       expect(top.rows[0].ganancia).toBe(5000)
 
       const cat = await c.query(`select categoria, ventas::int, porcentaje::float from public.ventas_por_categoria(public.hoy_ar(), public.hoy_ar())`)
-      const fila = cat.rows.find((r) => r.categoria === 'Informes pruebas')
+      const fila = cat.rows.find((r) => r.categoria === 'INFORMES PRUEBAS')
       expect(fila.ventas).toBeGreaterThanOrEqual(14000)
       const suma = cat.rows.reduce((s, r) => s + Number(r.porcentaje), 0)
       expect(suma).toBeGreaterThan(99)

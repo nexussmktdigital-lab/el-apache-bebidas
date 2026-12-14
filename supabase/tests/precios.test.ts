@@ -25,13 +25,13 @@ async function leer(c: Client, id: string) {
 beforeAll(async () => {
   await comoYGuardar('lorena', async (c) => {
     const cats = await c.query(`insert into public.categorias (nombre) values ('Gaseosas'), ('Cervezas') returning id, nombre`)
-    catGaseosas = cats.rows.find((r) => r.nombre === 'Gaseosas').id
-    catCervezas = cats.rows.find((r) => r.nombre === 'Cervezas').id
+    catGaseosas = cats.rows.find((r) => r.nombre === 'GASEOSAS').id
+    catCervezas = cats.rows.find((r) => r.nombre === 'CERVEZAS').id
     const provs = await c.query(
       `insert into public.proveedores (nombre, telefono) values ('Distribuidora Centro', '351 1'), ('Mayorista del Norte', '351 2') returning id, nombre`,
     )
-    provCentro = provs.rows.find((r) => r.nombre === 'Distribuidora Centro').id
-    provNorte = provs.rows.find((r) => r.nombre === 'Mayorista del Norte').id
+    provCentro = provs.rows.find((r) => r.nombre === 'DISTRIBUIDORA CENTRO').id
+    provNorte = provs.rows.find((r) => r.nombre === 'MAYORISTA DEL NORTE').id
   })
 })
 
@@ -76,7 +76,7 @@ describe('alta y edición de productos', () => {
       })
       const p = await leer(c, id)
       expect(p).toMatchObject({
-        nombre: 'Coca-Cola 2,25 L',
+        nombre: 'COCA-COLA 2,25 L',
         codigo: 'COCA225',
         precio_venta: 17330,
         costo_actual: 14200,
@@ -130,7 +130,7 @@ describe('alta y edición de productos', () => {
       const mismo = await crearProducto(c, { id, nombre: 'Agua mineral 2 L', categoria_id: catGaseosas, costo_actual: 5600, margen_pct: 30, stock_minimo: 30 })
       expect(mismo).toBe(id)
       const p = await leer(c, id)
-      expect(p.nombre).toBe('Agua mineral 2 L')
+      expect(p.nombre).toBe('AGUA MINERAL 2 L')
       expect(p.precio_venta).toBe(7280) // 5600 × 1,3 = 7280
     })
   })
@@ -235,7 +235,7 @@ describe('permisos', () => {
   it('Thiago ve el producto y el precio de venta, pero ningún costo', async () => {
     await como('thiago', async (c) => {
       const p = await leer(c, id)
-      expect(p.nombre).toBe('Visible para todos')
+      expect(p.nombre).toBe('VISIBLE PARA TODOS')
       expect(p.precio_venta).toBe(1500)
       expect(p.costo_actual).toBeNull()
       expect(p.margen_pct).toBeNull()

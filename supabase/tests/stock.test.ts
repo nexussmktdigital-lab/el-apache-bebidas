@@ -54,8 +54,8 @@ describe('compras', () => {
       )
 
       const compra = await c.query(`select numero, total::int, proveedor, items, usuario, detalle from public.v_compras where id = $1`, [compraId])
-      expect(compra.rows[0]).toMatchObject({ total: 30 * 15000 + 10 * 13600, proveedor: 'Proveedor stock', items: 2, usuario: 'Lorena' })
-      expect(compra.rows[0].detalle).toContain('30 x Coca compra')
+      expect(compra.rows[0]).toMatchObject({ total: 30 * 15000 + 10 * 13600, proveedor: 'PROVEEDOR STOCK', items: 2, usuario: 'LORENA' })
+      expect(compra.rows[0].detalle).toContain('30 x COCA COMPRA')
 
       const s = await stock(c, coca)
       expect(s.stock_actual).toBe(30)
@@ -69,8 +69,8 @@ describe('compras', () => {
 
       const movs = await c.query(`select tipo, cantidad, producto, usuario from public.v_movimientos_stock where referencia_id = $1 order by producto`, [compraId])
       expect(movs.rows).toEqual([
-        { tipo: 'compra', cantidad: 30, producto: 'Coca compra', usuario: 'Lorena' },
-        { tipo: 'compra', cantidad: 10, producto: 'Sprite compra', usuario: 'Lorena' },
+        { tipo: 'compra', cantidad: 30, producto: 'COCA COMPRA', usuario: 'LORENA' },
+        { tipo: 'compra', cantidad: 10, producto: 'SPRITE COMPRA', usuario: 'LORENA' },
       ])
 
       const hist = await c.query(`select motivo, costo::int from public.precios_historial where producto_id = $1 order by id desc limit 1`, [coca])
@@ -156,7 +156,7 @@ describe('el stock sale de los movimientos', () => {
       expect(await lotes(c, p)).toEqual([{ vence: '2027-01-31', inicial: 7, disponible: 7, costo: 2500 }])
       expect((await stock(c, p)).stock_actual).toBe(7)
       const mov = await c.query(`select tipo, motivo_ajuste, nota from public.v_movimientos_stock where producto_id = $1`, [p])
-      expect(mov.rows[0]).toEqual({ tipo: 'ajuste', motivo_ajuste: 'conteo', nota: 'aparecieron en el depósito' })
+      expect(mov.rows[0]).toEqual({ tipo: 'ajuste', motivo_ajuste: 'conteo', nota: 'APARECIERON EN EL DEPÓSITO' })
     })
   })
 

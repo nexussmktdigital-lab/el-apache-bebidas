@@ -54,6 +54,21 @@ h3 {
   letter-spacing: -0.01em;
 }
 
+/* Lo que se escribe se guarda en MAYÚSCULAS (lo hace la base); acá solo se ve así mientras se tipea.
+   Emails, contraseñas, números y la Configuración del negocio quedan como se escriben. */
+input:not([type]),
+input[type='text'],
+input[type='search'],
+textarea {
+  text-transform: uppercase;
+}
+input::placeholder,
+textarea::placeholder,
+.sin-mayusculas input,
+.sin-mayusculas textarea {
+  text-transform: none;
+}
+
 /* Impresión: solo se imprime lo que está dentro de .solo-impresion (ver componentes/Impresion.tsx).
    En pantalla ese bloque no se ve. Sin márgenes de página para que el navegador no agregue
    la URL y la fecha arriba y abajo; el margen lo pone el propio comprobante. */

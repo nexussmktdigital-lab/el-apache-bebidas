@@ -59,8 +59,8 @@ describe('confirmar venta', () => {
       const id = await vender(c, [{ producto_id: coca, cantidad: 2 }, { producto_id: agua, cantidad: 1 }])
 
       const v = await venta(c, id)
-      expect(v).toMatchObject({ cliente: null, forma_pago: 'efectivo', estado: 'confirmada', total: 2 * 17330 + 7020, items: 2, usuario: 'Thiago', vence_el: null })
-      expect(v.detalle).toContain('2 x Coca venta')
+      expect(v).toMatchObject({ cliente: null, forma_pago: 'efectivo', estado: 'confirmada', total: 2 * 17330 + 7020, items: 2, usuario: 'THIAGO', vence_el: null })
+      expect(v.detalle).toContain('2 x COCA VENTA')
       // Sin permiso de costos: la vista no le muestra costo ni ganancia.
       expect(v.costo_total).toBeNull()
       expect(v.ganancia).toBeNull()
@@ -70,8 +70,8 @@ describe('confirmar venta', () => {
 
       const items = await c.query(`select descripcion, unidad, cantidad, precio_unitario::int, subtotal::int from public.venta_items where venta_id = $1 order by descripcion`, [id])
       expect(items.rows).toEqual([
-        { descripcion: 'Agua venta', unidad: 'unidad', cantidad: 1, precio_unitario: 7020, subtotal: 7020 },
-        { descripcion: 'Coca venta', unidad: 'unidad', cantidad: 2, precio_unitario: 17330, subtotal: 34660 },
+        { descripcion: 'AGUA VENTA', unidad: 'unidad', cantidad: 1, precio_unitario: 7020, subtotal: 7020 },
+        { descripcion: 'COCA VENTA', unidad: 'unidad', cantidad: 2, precio_unitario: 17330, subtotal: 34660 },
       ])
       expect((await c.query(`select * from public.venta_item_costos`)).rowCount).toBe(0)
       expect((await c.query(`select * from public.v_movimientos_stock where referencia_id = $1`, [id])).rowCount).toBe(0) // Thiago no ve movimientos
@@ -162,14 +162,14 @@ describe('cuenta corriente', () => {
       const id = await vender(c, [{ producto_id: p, cantidad: 3 }], 'cuenta_corriente', clienteId)
       const v = await venta(c, id)
       const en7 = (await c.query(`select (public.hoy_ar() + 7)::text as d`)).rows[0].d
-      expect(v.cliente).toBe('Kiosco El Trébol')
+      expect(v.cliente).toBe('KIOSCO EL TRÉBOL')
       expect(v.vence_el).toBe(en7)
 
       const cl = await cliente(c, clienteId)
-      expect(cl).toEqual({ nombre: 'Kiosco El Trébol', saldo: 3600, vence_el: en7, dias: 7, estado: 'al_dia' })
+      expect(cl).toEqual({ nombre: 'KIOSCO EL TRÉBOL', saldo: 3600, vence_el: en7, dias: 7, estado: 'al_dia' })
 
       const mov = await c.query(`select tipo, importe::int, venta_numero, vence_el::text, usuario from public.v_cc_movimientos where cliente_id = $1`, [clienteId])
-      expect(mov.rows).toEqual([{ tipo: 'venta', importe: 3600, venta_numero: v.numero, vence_el: en7, usuario: 'Thiago' }])
+      expect(mov.rows).toEqual([{ tipo: 'venta', importe: 3600, venta_numero: v.numero, vence_el: en7, usuario: 'THIAGO' }])
     })
   })
 
@@ -255,7 +255,7 @@ describe('anular venta', () => {
 
       const v = await venta(c, id)
       expect(v.estado).toBe('anulada')
-      expect(v.motivo_anulacion).toBe('El cliente devolvió todo')
+      expect(v.motivo_anulacion).toBe('EL CLIENTE DEVOLVIÓ TODO')
       expect(await stockDe(c, p)).toBe(7)
       const lotes = await c.query(`select fecha_vencimiento::text as vence, cantidad_disponible as d from public.lotes where producto_id = $1 order by fecha_vencimiento`, [p])
       expect(lotes.rows).toEqual([{ vence: '2026-12-01', d: 2 }, { vence: '2027-01-01', d: 5 }])
@@ -311,7 +311,7 @@ describe('clientes y permisos', () => {
   it('Thiago ve clientes con teléfono y dirección y registra pagos, pero no crea ni edita clientes', async () => {
     await como('thiago', async (c) => {
       const r = await c.query(`select nombre, telefono, zona from public.v_clientes where id = $1`, [clienteId])
-      expect(r.rows[0]).toEqual({ nombre: 'Kiosco El Trébol', telefono: '351 555-1234', zona: 'Alta Córdoba' })
+      expect(r.rows[0]).toEqual({ nombre: 'KIOSCO EL TRÉBOL', telefono: '351 555-1234', zona: 'ALTA CÓRDOBA' })
       await debeFallar(c, 'row-level security', `insert into public.clientes (nombre) values ('Nuevo de Thiago')`)
       expect((await c.query(`update public.clientes set zona = 'Otra' where id = $1`, [clienteId])).rowCount).toBe(0)
       await debeFallar(c, 'No tenés permiso', `select public.ajustar_cc($1, 100, 'x')`, [clienteId])

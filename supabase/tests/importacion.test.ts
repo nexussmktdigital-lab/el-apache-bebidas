@@ -14,14 +14,14 @@ describe('importación desde Excel', () => {
       expect(r.actualizados).toBe(1)
       expect(r.errores).toEqual([{ fila: '3', nombre: '', mensaje: 'Falta el nombre.' }])
       const p = await c.query(`select telefono, contacto from public.proveedores where lower(nombre) = 'imp proveedor uno'`)
-      expect(p.rows).toEqual([{ telefono: '351 1', contacto: 'Beto' }]) // el teléfono se conserva, el contacto se actualiza
+      expect(p.rows).toEqual([{ telefono: '351 1', contacto: 'BETO' }]) // el teléfono se conserva, el contacto se actualiza
     })
   })
 
   it('productos: crea con categoría, marca y proveedor por nombre, precio, stock inicial y vencimiento', async () => {
     await como('lorenzo', async (c) => {
       const filas = [
-        { fila: 2, nombre: 'Imp Coca 2,25', categoria: 'Imp Gaseosas', marca: 'Imp Coca', proveedor: 'Imp Distri', unidad_venta: 'pack', unidades_por_bulto: 6, codigo: 'IMP001', stock_actual: 18, stock_minimo: 20, costo: 14200, margen_pct: 22, fecha_vencimiento: '2027-03-15' },
+        { fila: 2, nombre: 'Imp Coca 2,25', categoria: 'IMP GASEOSAS', marca: 'IMP COCA', proveedor: 'IMP DISTRI', unidad_venta: 'pack', unidades_por_bulto: 6, codigo: 'IMP001', stock_actual: 18, stock_minimo: 20, costo: 14200, margen_pct: 22, fecha_vencimiento: '2027-03-15' },
         { fila: 3, nombre: 'Imp Brahma lata', categoria: 'Imp Cervezas', unidad_venta: 'Pack', unidades_por_bulto: 24, codigo: 'IMP002', stock_actual: 42, stock_minimo: 20, costo: 26800, precio_venta: 35000 },
         { fila: 4, nombre: 'Imp sin precio', categoria: 'Imp Cervezas', costo: 100 },
         { fila: 5, nombre: 'Imp unidad rara', categoria: 'Imp Cervezas', unidad_venta: 'bolsa', costo: 100, margen_pct: 10 },
@@ -35,12 +35,12 @@ describe('importación desde Excel', () => {
       ])
 
       const coca = (await c.query(`select categoria, marca, proveedor, unidad_venta::text, unidades_por_bulto, codigo, stock_actual, stock_minimo, costo_actual::int, precio_venta::int, vence_proximo::text from public.v_productos where codigo = 'IMP001'`)).rows[0]
-      expect(coca).toEqual({ categoria: 'Imp Gaseosas', marca: 'Imp Coca', proveedor: 'Imp Distri', unidad_venta: 'pack', unidades_por_bulto: 6, codigo: 'IMP001', stock_actual: 18, stock_minimo: 20, costo_actual: 14200, precio_venta: 17330, vence_proximo: '2027-03-15' })
+      expect(coca).toEqual({ categoria: 'IMP GASEOSAS', marca: 'IMP COCA', proveedor: 'IMP DISTRI', unidad_venta: 'pack', unidades_por_bulto: 6, codigo: 'IMP001', stock_actual: 18, stock_minimo: 20, costo_actual: 14200, precio_venta: 17330, vence_proximo: '2027-03-15' })
       const brahma = (await c.query(`select precio_venta::int, precio_manual::int, stock_actual from public.v_productos where codigo = 'IMP002'`)).rows[0]
       expect(brahma).toEqual({ precio_venta: 35000, precio_manual: 35000, stock_actual: 42 })
 
       const movs = await c.query(`select tipo, cantidad, nota from public.v_movimientos_stock where producto_id = (select id from public.productos where codigo = 'IMP001')`)
-      expect(movs.rows).toEqual([{ tipo: 'carga_inicial', cantidad: 18, nota: 'Carga inicial desde Excel' }])
+      expect(movs.rows).toEqual([{ tipo: 'carga_inicial', cantidad: 18, nota: 'CARGA INICIAL DESDE EXCEL' }])
       const hist = await c.query(`select motivo from public.precios_historial where producto_id = (select id from public.productos where codigo = 'IMP001') order by id desc limit 1`)
       expect(hist.rows[0].motivo).toBe('alta') // producto nuevo: el alta pisa el motivo de importación
     })
@@ -74,18 +74,18 @@ describe('importación desde Excel', () => {
       expect(r).toMatchObject({ creados: 2, actualizados: 0, con_saldo: 1 })
       expect(r.errores).toHaveLength(1)
 
-      const k = (await c.query(`select saldo::int, vence_el::text, estado, zona from public.v_clientes where nombre = 'Imp Kiosco'`)).rows[0]
+      const k = (await c.query(`select saldo::int, vence_el::text, estado, zona from public.v_clientes where nombre = 'IMP KIOSCO'`)).rows[0]
       expect(k.saldo).toBe(186000)
       expect(k.vence_el).toBe('2026-11-08') // debe desde 01/11 + 7 días de plazo
       expect(k.estado).toBe('vencida')
-      expect(k.zona).toBe('Imp Zona')
-      const mov = await c.query(`select tipo, importe::int, nota from public.v_cc_movimientos where cliente_id = (select id from public.clientes where nombre = 'Imp Kiosco')`)
-      expect(mov.rows).toEqual([{ tipo: 'saldo_inicial', importe: 186000, nota: 'Saldo inicial del sistema anterior' }])
+      expect(k.zona).toBe('IMP ZONA')
+      const mov = await c.query(`select tipo, importe::int, nota from public.v_cc_movimientos where cliente_id = (select id from public.clientes where nombre = 'IMP KIOSCO')`)
+      expect(mov.rows).toEqual([{ tipo: 'saldo_inicial', importe: 186000, nota: 'SALDO INICIAL DEL SISTEMA ANTERIOR' }])
 
       // Otra vez: actualiza datos y no vuelve a cargar el saldo.
       const r2 = (await c.query(`select public.importar_clientes($1::jsonb) as r`, [JSON.stringify([{ fila: 2, nombre: 'imp kiosco', telefono: '351 999', saldo: 186000 }])])).rows[0].r
       expect(r2).toMatchObject({ creados: 0, actualizados: 1, con_saldo: 0, saldo_saltado: 1 })
-      expect((await c.query(`select saldo::int, telefono from public.v_clientes where nombre = 'Imp Kiosco'`)).rows[0]).toEqual({ saldo: 186000, telefono: '351 999' })
+      expect((await c.query(`select saldo::int, telefono from public.v_clientes where nombre = 'IMP KIOSCO'`)).rows[0]).toEqual({ saldo: 186000, telefono: '351 999' })
     })
   })
 
