@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { coincide } from '@/lib/buscar'
 import { useQuery } from '@tanstack/react-query'
 import { MessageCircle, Plus, Search } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -84,13 +85,12 @@ export function Clientes() {
   const zonas = useMemo(() => [...new Set((clientes.data ?? []).map((c) => c.zona).filter(Boolean))].sort(), [clientes.data])
 
   const lista = useMemo(() => {
-    const q = busqueda.trim().toLowerCase()
     const orden: Record<EstadoCuenta, number> = { vencida: 0, por_vencer: 1, al_dia: 2 }
     return (clientes.data ?? [])
       .filter((c) => (filtro === 'inactivos' ? !c.activo : c.activo))
       .filter((c) => filtro !== 'deudores' || c.saldo > 0)
       .filter((c) => !zona || c.zona === zona)
-      .filter((c) => !q || `${c.nombre} ${c.zona} ${c.direccion} ${c.telefono}`.toLowerCase().includes(q))
+      .filter((c) => coincide(`${c.nombre} ${c.zona} ${c.direccion} ${c.telefono}`, busqueda))
       .sort((a, b) => {
         if (a.saldo > 0 && b.saldo > 0) {
           if (orden[a.estado] !== orden[b.estado]) return orden[a.estado] - orden[b.estado]

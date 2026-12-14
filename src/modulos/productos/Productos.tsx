@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { coincide } from '@/lib/buscar'
 import { Link } from 'react-router-dom'
 import { Plus, Search, TrendingUp, ListTree, Pencil, History, PackagePlus, EyeOff, Eye } from 'lucide-react'
 import { AjusteStock } from '@/modulos/stock/AjusteStock'
@@ -42,17 +43,13 @@ export function Productos() {
   const ajusta = puede(perfil.rol, 'ajustar_stock')
 
   const filtrados = useMemo(() => {
-    const q = normalizar(busqueda)
     return (productos.data ?? []).filter((p) => {
       if (estado === 'activos' && !p.activo) return false
       if (estado === 'inactivos' && p.activo) return false
       if (categoria && p.categoria_id !== categoria) return false
       if (proveedor && p.proveedor_id !== proveedor) return false
       if (soloAvisos && !(p.stock_bajo || p.bajo_costo)) return false
-      if (q) {
-        const texto = normalizar(`${p.nombre} ${p.codigo ?? ''} ${p.marca ?? ''} ${p.categoria ?? ''}`)
-        if (!texto.includes(q)) return false
-      }
+      if (!coincide(`${p.nombre} ${p.codigo ?? ''} ${p.marca ?? ''} ${p.categoria ?? ''}`, busqueda)) return false
       return true
     })
   }, [productos.data, busqueda, categoria, proveedor, estado, soloAvisos])
@@ -404,12 +401,4 @@ function Indicador({ etiqueta, valor, detalle, tono }: { etiqueta: string; valor
       {detalle && <div className="text-xs text-tinta-2">{detalle}</div>}
     </div>
   )
-}
-
-function normalizar(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .trim()
 }

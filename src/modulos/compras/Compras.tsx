@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
+import { BuscadorLista } from '@/componentes/BuscadorLista'
 import { useAvisar } from '@/componentes/Toast'
 import { aPesos, fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
 import { etiquetaUnidad, type CompraVista, type ProductoVista } from '@/tipos/supabase'
@@ -120,14 +121,23 @@ export function Compras() {
 
         <form onSubmit={agregar} className="grid gap-2.5 rounded-xl border border-borde bg-fondo/60 p-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end">
           <Campo etiqueta="Producto">
-            <Selector value={productoSel} onChange={(e) => elegirProducto(e.target.value)}>
-              <option value="">Elegí un producto</option>
-              {activos.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre} · {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · quedan {p.stock_actual}
-                </option>
-              ))}
-            </Selector>
+            <BuscadorLista
+              opciones={activos}
+              clave={(p) => p.id}
+              texto={(p) => `${p.nombre} ${p.codigo ?? ''} ${p.marca ?? ''} ${p.categoria ?? ''}`}
+              etiqueta={(p) => p.nombre}
+              render={(p) => (
+                <>
+                  <div className="font-semibold">{p.nombre}</div>
+                  <div className="text-xs text-tinta-3">
+                    {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · quedan {p.stock_actual}
+                  </div>
+                </>
+              )}
+              valor={productoSel}
+              onElegir={elegirProducto}
+              placeholder="Escribí nombre o código"
+            />
           </Campo>
           <Campo etiqueta={seleccionado ? `Cantidad (${etiquetaUnidad(seleccionado.unidad_venta, seleccionado.unidades_por_bulto)})` : 'Cantidad'}>
             <Entrada type="number" min={1} inputMode="numeric" value={cantidad} onChange={(e) => setCantidad(e.target.value)} />

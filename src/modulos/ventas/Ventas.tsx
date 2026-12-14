@@ -6,6 +6,8 @@ import { fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
 import { etiquetaUnidad, NOMBRE_FORMA_PAGO, type FormaPago, type ProductoVista, type VentaVista } from '@/tipos/supabase'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
+import { BuscadorLista } from '@/componentes/BuscadorLista'
+import { coincide, normalizar } from '@/lib/buscar'
 import { useAvisar } from '@/componentes/Toast'
 import { useProductos, mensajeError } from '@/modulos/productos/api'
 import { useClientes } from '@/modulos/clientes/api'
@@ -52,16 +54,16 @@ export function Ventas() {
   const ventas = useVentas(desde, hoy)
 
   const disponibles = useMemo(() => {
-    const q = normalizar(busqueda)
     return (productos.data ?? [])
       .filter((p) => p.activo)
-      .filter((p) => !q || normalizar(`${p.nombre} ${p.codigo ?? ''} ${p.marca ?? ''}`).includes(q))
+      .filter((p) => coincide(`${p.nombre} ${p.codigo ?? ''} ${p.marca ?? ''} ${p.categoria ?? ''}`, busqueda))
       .slice(0, 12)
   }, [productos.data, busqueda])
 
   const enCarrito = (id: string) => carrito.find((r) => r.producto.id === id)?.cantidad ?? 0
   const total = carrito.reduce((s, r) => s + r.cantidad * r.producto.precio_venta, 0)
   const clienteSel = clientes.data?.find((c) => c.id === clienteId) ?? null
+  const clientesActivos = useMemo(() => (clientes.data ?? []).filter((c) => c.activo), [clientes.data])
 
   function agregar(p: ProductoVista, cantidad = 1) {
     setError(null)
@@ -233,12 +235,15 @@ export function Ventas() {
           <div className="flex flex-col gap-3">
             <Campo etiqueta="Cliente">
               <div className="flex gap-1.5">
-                <Selector className="min-w-0 flex-1" value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
-                  <option value="">Sin cliente · venta de mostrador</option>
-                  {clientes.data?.filter((c) => c.activo).map((c) => (
-                    <option key={c.id} value={c.id}>{c.nombre}{c.zona ? ` · ${c.zona}` : ''}</option>
-                  ))}
-                </Selector>
+                <BuscadorLista
+                  opciones={clientesActivos}
+                  clave={(c) => c.id}
+                  texto={(c) => `${c.nombre} ${c.zona} ${c.direccion} ${c.telefono}`}
+                  etiqueta={(c) => `${c.nombre}${c.zona ? ` · ${c.zona}` : ''}`}
+                  valor={clienteId}
+                  onElegir={setClienteId}
+                  textoVacio="Sin cliente · venta de mostrador"
+                />
                 {creaClientes && (
                   <Boton type="button" onClick={() => setNuevoCliente(true)} title="Nuevo cliente">
                     <Plus size={16} /> Nuevo
@@ -391,10 +396,6 @@ function AnularVenta({ venta, onCerrar }: { venta: VentaVista; onCerrar: () => v
       </div>
     </Modal>
   )
-}
-
-function normalizar(s: string): string {
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
 }
 
 function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGanancias: boolean): HojaExcel<VentaVista> {
