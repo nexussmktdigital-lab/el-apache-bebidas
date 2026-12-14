@@ -1,9 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Boton, Campo, Entrada, Panel, Tabla, Vacio, Aviso } from '@/componentes/ui'
+import { Boton, Campo, Entrada, Panel, Selector, Tabla, Vacio, Aviso } from '@/componentes/ui'
+import { BotonExcel } from '@/componentes/BotonExcel'
 import { fecha, hoyISO, pesos, porcentaje } from '@/lib/formato'
-import { porMes, totalizar, useBalance } from './api'
+import { nombreArchivo, type HojaExcel } from '@/lib/excel'
+import type { BalanceFila } from '@/tipos/supabase'
+import { periodoAnterior, periodoDesde, porMes, totalizar, useBalance, variacion } from './api'
 
 type Vista = 'dia' | 'mes'
+type Comparar = 'anterior' | 'otra' | 'no'
+type Totales = ReturnType<typeof totalizar>
 
 function restarDias(iso: string, n: number): string {
   const [y, m, d] = iso.split('-').map(Number)
@@ -30,6 +35,12 @@ export function Informes() {
   const [hasta, setHasta] = useState(hoy)
   const [vista, setVista] = useState<Vista>('dia')
   const balance = useBalance(desde, hasta)
+  const [comparar, setComparar] = useState<Comparar>('anterior')
+  const [otraDesde, setOtraDesde] = useState(primerDiaMes(hoy, 12))
+  const rangoValido = desde <= hasta
+  const cmp = rangoValido ? (comparar === 'otra' ? periodoDesde(otraDesde, desde, hasta) : periodoAnterior(desde, hasta)) : null
+  const balanceCmp = useBalance(cmp?.desde ?? desde, cmp?.hasta ?? hasta, comparar !== 'no' && cmp != null)
+  const totalCmp = useMemo(() => (comparar !== 'no' && balanceCmp.data ? totalizar(balanceCmp.data) : null), [balanceCmp.data, comparar])
 
   const filas = useMemo(() => {
     const todas = balance.data ?? []
@@ -49,13 +60,8 @@ export function Informes() {
     ['Este año', () => { setDesde(`${hoy.slice(0, 4)}-01-01`); setHasta(hoy); setVista('mes') }],
   ]
 
-  const conceptos: Array<[string, number, 'bueno' | 'malo' | 'neutro']> = [
-    ['Ventas', total.ventas, 'neutro'],
-    ['Costo de lo vendido', total.costo, 'malo'],
-    ['Ganancia bruta', total.ganancia_bruta, 'bueno'],
-    ['Gastos', total.gastos, 'malo'],
-    ['Resultado', total.resultado, total.resultado >= 0 ? 'bueno' : 'malo'],
-  ]
+  const conceptos = CONCEPTOS.map((c) => ({ ...c, valor: total[c.clave], antes: totalCmp ? totalCmp[c.clave] : null }))
+  const nombreCmp = cmp ? `${fecha(cmp.desde)} al ${fecha(cmp.hasta)}` : ''
 
   return (
     <>
@@ -74,6 +80,18 @@ export function Informes() {
           <Campo etiqueta="Hasta">
             <Entrada type="date" value={hasta} min={desde} max={hoy} onChange={(e) => setHasta(e.target.value)} />
           </Campo>
+          <Campo etiqueta="Comparar con">
+            <Selector value={comparar} onChange={(e) => setComparar(e.target.value as Comparar)}>
+              <option value="anterior">Período anterior</option>
+              <option value="otra">Otra fecha</option>
+              <option value="no">Sin comparar</option>
+            </Selector>
+          </Campo>
+          {comparar === 'otra' && (
+            <Campo etiqueta="Que empiece el">
+              <Entrada type="date" value={otraDesde} max={hoy} onChange={(e) => e.target.value && setOtraDesde(e.target.value)} />
+            </Campo>
+          )}
           <div className="flex gap-1 rounded-lg bg-fondo p-1 text-sm md:ml-auto">
             {(['dia', 'mes'] as const).map((v) => (
               <button key={v} type="button" onClick={() => setVista(v)} className={`rounded-md px-3 py-1.5 font-medium ${vista === v ? 'bg-white text-azul shadow-tarjeta' : 'text-tinta-2'}`}>
@@ -81,7 +99,14 @@ export function Informes() {
               </button>
             ))}
           </div>
+          <BotonExcel
+            chico={false}
+            archivo={nombreArchivo('balance', `${desde}-al-${hasta}`)}
+            disabled={!balance.data || !rangoValido}
+            hojas={() => hojasBalance({ desde, hasta, total, cmp: totalCmp && cmp ? { ...cmp, total: totalCmp } : null, filas, vista })}
+          />
         </div>
+        {comparar !== 'no' && cmp && <div className="mt-2 text-xs text-tinta-2">Se compara con el {nombreCmp}.</div>}
       </Panel>
 
       {desde > hasta && <Aviso tono="mal">La fecha "desde" tiene que ser anterior a "hasta".</Aviso>}
@@ -93,18 +118,21 @@ export function Informes() {
             <>
               <Tabla>
                 <tbody>
-                  {conceptos.map(([nombre, valor, tono], i) => (
-                    <tr key={nombre}>
-                      <td className={i === 2 || i === 4 ? 'font-semibold' : ''}>{nombre}</td>
-                      <td className={`text-right font-semibold ${i === 4 ? (tono === 'bueno' ? 'text-ok' : 'text-mal') : ''}`}>{pesos(valor)}</td>
+                  {conceptos.map((c) => (
+                    <tr key={c.clave}>
+                      <td className={c.destacado ? 'font-semibold' : ''}>{c.nombre}</td>
+                      <td className={`text-right font-semibold ${c.clave === 'resultado' ? (c.valor >= 0 ? 'text-ok' : 'text-mal') : ''}`}>
+                        {pesos(c.valor)}
+                        {c.antes != null && <Diferencia ahora={c.valor} antes={c.antes} subirEsBueno={c.subirEsBueno} />}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </Tabla>
               <div className="mt-3 grid grid-cols-2 gap-2 text-[13px] text-tinta-2">
-                <div>Ventas: <b className="text-tinta">{total.ventas_cantidad}</b></div>
+                <div>Ventas: <b className="text-tinta">{total.ventas_cantidad}</b>{totalCmp && <span className="text-mudo"> (antes {totalCmp.ventas_cantidad})</span>}</div>
                 <div>Margen bruto: <b className="text-tinta">{margen != null ? porcentaje(margen) : '—'}</b></div>
-                <div>Gastos: <b className="text-tinta">{total.gastos_cantidad}</b></div>
+                <div>Gastos: <b className="text-tinta">{total.gastos_cantidad}</b>{totalCmp && <span className="text-mudo"> (antes {totalCmp.gastos_cantidad})</span>}</div>
                 <div>Días: <b className="text-tinta">{dias}</b></div>
               </div>
             </>
@@ -173,4 +201,74 @@ function GraficoBarras({ filas, vista }: { filas: Array<{ dia: string; ventas: n
       </div>
     </div>
   )
+}
+
+const CONCEPTOS: Array<{ clave: keyof Omit<BalanceFila, 'dia' | 'ventas_cantidad' | 'gastos_cantidad'>; nombre: string; subirEsBueno: boolean; destacado?: boolean }> = [
+  { clave: 'ventas', nombre: 'Ventas', subirEsBueno: true },
+  { clave: 'costo', nombre: 'Costo de lo vendido', subirEsBueno: false },
+  { clave: 'ganancia_bruta', nombre: 'Ganancia bruta', subirEsBueno: true, destacado: true },
+  { clave: 'gastos', nombre: 'Gastos', subirEsBueno: false },
+  { clave: 'resultado', nombre: 'Resultado', subirEsBueno: true, destacado: true },
+]
+
+/** Debajo de cada importe: cuánto era en el período comparado y la variación. */
+function Diferencia({ ahora, antes, subirEsBueno }: { ahora: number; antes: number; subirEsBueno: boolean }) {
+  const v = variacion(ahora, antes)
+  const color = ahora === antes ? 'text-mudo' : (ahora > antes) === subirEsBueno ? 'text-ok' : 'text-mal'
+  return (
+    <small className="block font-normal text-tinta-3">
+      antes {pesos(antes)}{' '}
+      <span className={color}>{v == null ? (ahora === 0 ? '' : '· nuevo') : `· ${v > 0 ? '+' : ''}${porcentaje(v)}`}</span>
+    </small>
+  )
+}
+
+function hojasBalance(p: {
+  desde: string
+  hasta: string
+  total: Totales
+  cmp: { desde: string; hasta: string; total: Totales } | null
+  filas: BalanceFila[]
+  vista: Vista
+}): HojaExcel<any>[] {
+  const periodo = `Del ${fecha(p.desde)} al ${fecha(p.hasta)}`
+  const margen = (t: Totales) => (t.ventas > 0 ? (t.ganancia_bruta / t.ventas) * 100 : null)
+  type Renglon = { nombre: string; ahora: number | null; antes: number | null; tipo: 'pesos' | 'numero' | 'porcentaje' }
+  const renglones: Renglon[] = [
+    ...CONCEPTOS.map((c) => ({ nombre: c.nombre, ahora: p.total[c.clave], antes: p.cmp ? p.cmp.total[c.clave] : null, tipo: 'pesos' as const })),
+    { nombre: 'Margen bruto %', ahora: margen(p.total), antes: p.cmp ? margen(p.cmp.total) : null, tipo: 'porcentaje' },
+    { nombre: 'Cantidad de ventas', ahora: p.total.ventas_cantidad, antes: p.cmp ? p.cmp.total.ventas_cantidad : null, tipo: 'numero' },
+    { nombre: 'Cantidad de gastos', ahora: p.total.gastos_cantidad, antes: p.cmp ? p.cmp.total.gastos_cantidad : null, tipo: 'numero' },
+  ]
+  const resumen: HojaExcel<Renglon> = {
+    nombre: 'Balance',
+    titulo: ['El Apache Bebidas · Balance', periodo, ...(p.cmp ? [`Comparado con el ${fecha(p.cmp.desde)} al ${fecha(p.cmp.hasta)}`] : [])],
+    filas: renglones,
+    columnas: [
+      { titulo: 'Concepto', valor: (r) => r.nombre, ancho: 22 },
+      { titulo: 'Período', valor: (r) => (r.ahora == null ? null : r.ahora), tipoFila: (r) => r.tipo, ancho: 16 },
+      ...(p.cmp
+        ? ([
+            { titulo: 'Comparado', valor: (r) => (r.antes == null ? null : r.antes), tipoFila: (r) => r.tipo, ancho: 16 },
+            { titulo: 'Diferencia', valor: (r) => (r.ahora == null || r.antes == null ? null : r.ahora - r.antes), tipoFila: (r) => r.tipo, ancho: 14 },
+            { titulo: 'Variación %', valor: (r) => (r.ahora == null || r.antes == null || r.tipo === 'porcentaje' ? null : variacion(r.ahora, r.antes)), tipo: 'porcentaje', ancho: 12 },
+          ] as HojaExcel<Renglon>['columnas'])
+        : []),
+    ],
+  }
+  const detalle: HojaExcel<BalanceFila> = {
+    nombre: p.vista === 'dia' ? 'Por día' : 'Por mes',
+    titulo: ['El Apache Bebidas · Balance ' + (p.vista === 'dia' ? 'por día' : 'por mes'), periodo],
+    filas: p.filas,
+    columnas: [
+      p.vista === 'dia' ? { titulo: 'Día', valor: (f) => f.dia, tipo: 'fecha', ancho: 12 } : { titulo: 'Mes', valor: (f) => nombreMes(f.dia), ancho: 16 },
+      { titulo: 'Ventas (cantidad)', valor: (f) => f.ventas_cantidad, tipo: 'numero', ancho: 10 },
+      { titulo: 'Ventas', valor: (f) => f.ventas, tipo: 'pesos', ancho: 14 },
+      { titulo: 'Costo', valor: (f) => f.costo, tipo: 'pesos', ancho: 14 },
+      { titulo: 'Ganancia bruta', valor: (f) => f.ganancia_bruta, tipo: 'pesos', ancho: 14 },
+      { titulo: 'Gastos', valor: (f) => f.gastos, tipo: 'pesos', ancho: 14 },
+      { titulo: 'Resultado', valor: (f) => f.resultado, tipo: 'pesos', ancho: 14 },
+    ],
+  }
+  return [resumen, detalle]
 }

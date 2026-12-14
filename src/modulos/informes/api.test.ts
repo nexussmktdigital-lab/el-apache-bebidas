@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { porMes, totalizar } from './api'
+import { diasEntre, periodoAnterior, periodoDesde, porMes, totalizar, variacion } from './api'
 
 const fila = (dia: string, ventas: number, costo: number, gastos: number) => ({
   dia,
@@ -23,5 +23,39 @@ describe('informes', () => {
       ['2026-10', 100, 50],
       ['2026-11', 1500, 500],
     ])
+  })
+})
+
+
+describe('comparación de períodos', () => {
+  it('cuenta los días incluyendo los dos extremos', () => {
+    expect(diasEntre('2026-12-14', '2026-12-14')).toBe(1)
+    expect(diasEntre('2026-12-08', '2026-12-14')).toBe(7)
+    expect(diasEntre('2026-02-20', '2026-03-05')).toBe(14)
+  })
+  it('un rango cualquiera se compara con los mismos días justo antes', () => {
+    expect(periodoAnterior('2026-12-14', '2026-12-14')).toEqual({ desde: '2026-12-13', hasta: '2026-12-13' })
+    expect(periodoAnterior('2026-12-08', '2026-12-14')).toEqual({ desde: '2026-12-01', hasta: '2026-12-07' })
+    expect(periodoAnterior('2026-11-15', '2026-12-14')).toEqual({ desde: '2026-10-16', hasta: '2026-11-14' })
+  })
+  it('"este mes" se compara con los mismos días del mes anterior', () => {
+    expect(periodoAnterior('2026-12-01', '2026-12-14')).toEqual({ desde: '2026-11-01', hasta: '2026-11-14' })
+    expect(periodoAnterior('2027-01-01', '2027-01-10')).toEqual({ desde: '2026-12-01', hasta: '2026-12-10' })
+    expect(periodoAnterior('2027-03-01', '2027-03-30')).toEqual({ desde: '2027-02-01', hasta: '2027-02-28' })
+  })
+  it('un mes completo se compara con el mes anterior completo', () => {
+    expect(periodoAnterior('2026-11-01', '2026-11-30')).toEqual({ desde: '2026-10-01', hasta: '2026-10-31' })
+    expect(periodoAnterior('2027-03-01', '2027-03-31')).toEqual({ desde: '2027-02-01', hasta: '2027-02-28' })
+  })
+  it('"este año" se compara con los mismos días del año anterior', () => {
+    expect(periodoAnterior('2027-01-01', '2027-05-20')).toEqual({ desde: '2026-01-01', hasta: '2026-05-20' })
+  })
+  it('otra fecha arma un período de la misma duración', () => {
+    expect(periodoDesde('2026-06-01', '2026-12-08', '2026-12-14')).toEqual({ desde: '2026-06-01', hasta: '2026-06-07' })
+  })
+  it('calcula la variación y no divide por cero', () => {
+    expect(variacion(1200, 1000)).toBe(20)
+    expect(variacion(500, -1000)).toBe(150)
+    expect(variacion(100, 0)).toBeNull()
   })
 })

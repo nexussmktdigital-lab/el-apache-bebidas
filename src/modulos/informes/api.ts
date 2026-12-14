@@ -69,3 +69,59 @@ export function porMes(filas: BalanceFila[]): BalanceFila[] {
   }
   return [...m.values()]
 }
+
+// ---------- Comparación de períodos
+
+const DIA = 86_400_000
+const aFecha = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return Date.UTC(y, m - 1, d)
+}
+const aISO = (t: number) => new Date(t).toISOString().slice(0, 10)
+const ultimoDia = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate() // m: 1-12
+
+/** Cantidad de días entre dos fechas, contando las dos. */
+export function diasEntre(desde: string, hasta: string): number {
+  return Math.round((aFecha(hasta) - aFecha(desde)) / DIA) + 1
+}
+
+/** Corre una fecha n días (n negativo para atrás). */
+export function sumarDias(iso: string, n: number): string {
+  return aISO(aFecha(iso) + n * DIA)
+}
+
+/**
+ * Período con el que se compara "el período anterior":
+ * - si arranca el 1 de un mes y termina en ese mismo mes, los mismos días del mes anterior
+ *   (el mes anterior completo si el período llega a fin de mes);
+ * - si arranca el 1 de enero y termina en ese año, los mismos días del año anterior;
+ * - si no, la misma cantidad de días justo antes.
+ */
+export function periodoAnterior(desde: string, hasta: string): { desde: string; hasta: string } {
+  const [y1, m1, d1] = desde.split('-').map(Number)
+  const [y2, m2, d2] = hasta.split('-').map(Number)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  if (d1 === 1 && y1 === y2 && m1 === m2) {
+    const ya = m1 === 1 ? y1 - 1 : y1
+    const ma = m1 === 1 ? 12 : m1 - 1
+    const fin = d2 === ultimoDia(y2, m2) ? ultimoDia(ya, ma) : Math.min(d2, ultimoDia(ya, ma))
+    return { desde: `${ya}-${pad(ma)}-01`, hasta: `${ya}-${pad(ma)}-${pad(fin)}` }
+  }
+  if (d1 === 1 && m1 === 1 && y1 === y2) {
+    const fin = Math.min(d2, ultimoDia(y1 - 1, m2))
+    return { desde: `${y1 - 1}-01-01`, hasta: `${y1 - 1}-${pad(m2)}-${pad(fin)}` }
+  }
+  const n = diasEntre(desde, hasta)
+  return { desde: sumarDias(desde, -n), hasta: sumarDias(desde, -1) }
+}
+
+/** Período que empieza en otra fecha elegida, con la misma cantidad de días. */
+export function periodoDesde(inicio: string, desde: string, hasta: string): { desde: string; hasta: string } {
+  return { desde: inicio, hasta: sumarDias(inicio, diasEntre(desde, hasta) - 1) }
+}
+
+/** Variación porcentual contra el período comparado; null si antes era 0. */
+export function variacion(ahora: number, antes: number): number | null {
+  if (antes === 0) return null
+  return ((ahora - antes) / Math.abs(antes)) * 100
+}
