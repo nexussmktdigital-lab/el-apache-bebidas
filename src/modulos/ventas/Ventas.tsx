@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from 'react'
-import { Minus, Plus, Printer, Search, Trash2, XCircle } from 'lucide-react'
+import { Fragment, useMemo, useState, type FormEvent } from 'react'
+import { ChevronDown, ChevronRight, Minus, Plus, Printer, Search, Trash2, XCircle } from 'lucide-react'
 import { usePerfil } from '@/app/AuthProvider'
 import { puede } from '@/lib/permisos'
 import { fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
@@ -12,7 +12,7 @@ import { useAvisar } from '@/componentes/Toast'
 import { useProductos, mensajeError } from '@/modulos/productos/api'
 import { useClientes } from '@/modulos/clientes/api'
 import { FormularioCliente } from '@/modulos/clientes/Clientes'
-import { useAnularVenta, useConfirmarVenta, useVentas } from './api'
+import { useAnularVenta, useConfirmarVenta, useVentaItems, useVentas } from './api'
 import { Comprobante } from './Comprobante'
 import { BotonExcel } from '@/componentes/BotonExcel'
 import { nombreArchivo, type HojaExcel } from '@/lib/excel'
@@ -46,6 +46,7 @@ export function Ventas() {
   const [comprobante, setComprobante] = useState<string | null>(null)
   const [rango, setRango] = useState<'hoy' | '7' | '30'>('hoy')
   const [anulando, setAnulando] = useState<VentaVista | null>(null)
+  const [abiertas, setAbiertas] = useState<Set<string>>(new Set())
   const [nuevoCliente, setNuevoCliente] = useState(false)
   const creaClientes = puede(perfil.rol, 'editar_clientes')
 
@@ -135,6 +136,21 @@ export function Ventas() {
 
   const lista = ventas.data ?? []
   const totalRango = lista.filter((v) => v.estado === 'confirmada').reduce((s, v) => s + v.total, 0)
+  const confirmadas = lista.filter((v) => v.estado === 'confirmada')
+  const porForma = (['efectivo', 'transferencia', 'cuenta_corriente'] as FormaPago[])
+    .map((f) => ({ forma: f, total: confirmadas.filter((v) => v.forma_pago === f).reduce((s, v) => s + v.total, 0) }))
+    .filter((x) => x.total > 0)
+  const columnas = veCostos ? 8 : 7
+
+  function alternar(id: string) {
+    setAbiertas((a) => {
+      const n = new Set(a)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+  }
+
   const gananciaRango = veCostos ? lista.filter((v) => v.estado === 'confirmada').reduce((s, v) => s + (v.ganancia ?? 0), 0) : null
 
   return (
@@ -300,6 +316,22 @@ export function Ventas() {
         {ventas.isLoading && <Vacio>Cargando…</Vacio>}
         {ventas.data?.length === 0 && <Vacio>Todavía no hay ventas en este período.</Vacio>}
         {lista.length > 0 && (
+          <div className="mb-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-tinta-2">
+            <span>
+              <b className="text-tinta">{confirmadas.length}</b> {confirmadas.length === 1 ? 'venta' : 'ventas'}
+              {lista.length > confirmadas.length && ` (y ${lista.length - confirmadas.length} anulada${lista.length - confirmadas.length === 1 ? '' : 's'})`}
+            </span>
+            {porForma.map((x) => (
+              <span key={x.forma}>
+                {NOMBRE_FORMA_PAGO[x.forma]}: <b className="text-tinta">{pesos(x.total)}</b>
+              </span>
+            ))}
+            <button type="button" className="text-azul hover:underline" onClick={() => setAbiertas(abiertas.size === lista.length ? new Set() : new Set(lista.map((v) => v.id)))}>
+              {abiertas.size === lista.length ? 'Cerrar todos los detalles' : 'Ver el detalle de todas'}
+            </button>
+          </div>
+        )}
+        {lista.length > 0 && (
           <Tabla>
             <thead>
               <tr>
@@ -315,15 +347,21 @@ export function Ventas() {
             </thead>
             <tbody>
               {lista.map((v) => (
-                <tr key={v.id} className={v.estado === 'anulada' ? 'opacity-60' : ''}>
+                <Fragment key={v.id}>
+                <tr className={v.estado === 'anulada' ? 'opacity-60' : ''}>
                   <td className="whitespace-nowrap">
                     {fechaHora(v.fecha)}
                     <small className="block text-mudo">N.º {v.numero}</small>
                   </td>
                   <td>{v.cliente ?? <Insignia tono="neutro">Sin cliente</Insignia>}</td>
-                  <td className="max-w-[300px] truncate text-tinta-2" title={v.detalle ?? ''}>{v.detalle}</td>
+                  <td className="max-w-[300px] text-tinta-2">
+                    <button type="button" className="flex w-full min-w-0 items-center gap-1 text-left hover:text-tinta" onClick={() => alternar(v.id)} aria-expanded={abiertas.has(v.id)} title="Ver el detalle">
+                      {abiertas.has(v.id) ? <ChevronDown size={15} className="shrink-0" /> : <ChevronRight size={15} className="shrink-0" />}
+                      <span className="truncate">{v.detalle}</span>
+                    </button>
+                  </td>
                   <td><Insignia tono={v.forma_pago === 'cuenta_corriente' ? 'aviso' : 'neutro'}>{NOMBRE_FORMA_PAGO[v.forma_pago]}</Insignia></td>
-                  <td className="text-right font-semibold">
+                  <td className="text-right font-semibold whitespace-nowrap">
                     {v.estado === 'anulada' ? <s>{pesos(v.total)}</s> : pesos(v.total)}
                     {v.estado === 'anulada' && <small className="block font-normal text-mal">Anulada</small>}
                   </td>
@@ -336,6 +374,14 @@ export function Ventas() {
                     )}
                   </td>
                 </tr>
+                {abiertas.has(v.id) && (
+                  <tr>
+                    <td colSpan={columnas} className="bg-fondo/60">
+                      <DetalleVenta venta={v} />
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               ))}
             </tbody>
           </Tabla>
@@ -346,6 +392,44 @@ export function Ventas() {
       {anulando && <AnularVenta venta={anulando} onCerrar={() => setAnulando(null)} />}
       {nuevoCliente && <FormularioCliente cliente={null} onCerrar={() => setNuevoCliente(false)} onGuardado={(id) => setClienteId(id)} />}
     </>
+  )
+}
+
+function DetalleVenta({ venta }: { venta: VentaVista }) {
+  const items = useVentaItems(venta.id)
+  if (items.isLoading) return <Vacio>Cargando…</Vacio>
+  if (items.error) return <Vacio>No se pudo cargar el detalle. Probá de nuevo.</Vacio>
+  // En el celular la tabla de ventas se desplaza de costado: el detalle queda fijo al ancho de la pantalla.
+  return (
+    <div className="sticky left-0 max-w-[calc(100vw-4.5rem)] py-1 md:max-w-none">
+      <table className="w-full text-[13px]">
+        <thead>
+          <tr className="text-left text-[11px] tracking-[0.1em] text-mudo uppercase">
+            <th className="py-1 font-medium">Producto</th>
+            <th className="py-1 text-right font-medium">Cantidad</th>
+            <th className="py-1 pl-2 text-right font-medium">Precio</th>
+            <th className="py-1 pl-2 text-right font-medium">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(items.data ?? []).map((i) => (
+            <tr key={i.id}>
+              <td className="py-0.5">{i.descripcion} <span className="text-tinta-3">({i.unidad})</span></td>
+              <td className="py-0.5 text-right">{i.cantidad}</td>
+              <td className="py-0.5 pl-2 text-right whitespace-nowrap">{pesos(i.precio_unitario)}</td>
+              <td className="py-0.5 pl-2 text-right font-semibold whitespace-nowrap">{pesos(i.subtotal)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {venta.vence_el && <div className="mt-1 text-[12.5px] text-tinta-2">Vence el {fecha(venta.vence_el)}</div>}
+      {venta.nota && <div className="mt-1 text-[12.5px] text-tinta-2">Nota: {venta.nota}</div>}
+      {venta.estado === 'anulada' && (
+        <div className="mt-1 text-[12.5px] text-mal">
+          Anulada{venta.anulada_por_nombre ? ` por ${venta.anulada_por_nombre}` : ''}{venta.motivo_anulacion ? `: ${venta.motivo_anulacion}` : ''}
+        </div>
+      )}
+    </div>
   )
 }
 
