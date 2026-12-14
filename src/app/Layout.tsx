@@ -7,6 +7,7 @@ import { puedeVer } from '@/lib/permisos'
 import { NOMBRE_ROL } from '@/lib/permisos'
 import { iniciales } from '@/lib/formato'
 import logo from '@/recursos/logo.webp'
+import { AvisosCuentas } from '@/modulos/clientes/AvisosCuentas'
 
 export function Layout() {
   const { perfil, salir } = useSesion()
@@ -52,6 +53,7 @@ export function Layout() {
             <Menu size={22} />
           </button>
           <h2 className="flex-1 truncate text-[17px] font-semibold md:text-[19px]">{tituloDeRuta(ubicacion.pathname)}</h2>
+          {puedeVer(rol, 'clientes') && <AvisosCuentas />}
           <div
             className="flex h-9 w-9 items-center justify-center rounded-full bg-azul font-titulo text-[13px] font-semibold text-white"
             title={`${perfil!.nombre} · ${NOMBRE_ROL[rol]}`}

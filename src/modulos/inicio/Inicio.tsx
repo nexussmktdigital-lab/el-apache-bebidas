@@ -11,6 +11,7 @@ import { PanelPorVencer } from '@/modulos/stock/PanelPorVencer'
 import { useVentasPorDia } from '@/modulos/ventas/api'
 import { useClientes } from '@/modulos/clientes/api'
 import { BotonWhatsApp, EstadoCuentaInsignia } from '@/modulos/clientes/Clientes'
+import { cuentasConAviso } from '@/modulos/clientes/avisos'
 
 // Tablero de inicio: resumen de hoy y avisos.
 
@@ -26,7 +27,7 @@ export function Inicio() {
   const h = ventasHoy.data?.[0]
   const porCobrar = (clientes.data ?? []).filter((c) => c.saldo > 0)
   const totalPorCobrar = porCobrar.reduce((s, c) => s + c.saldo, 0)
-  const porVencer = porCobrar.filter((c) => c.estado !== 'al_dia').sort((a, b) => (a.vence_el ?? '9').localeCompare(b.vence_el ?? '9'))
+  const porVencer = cuentasConAviso(porCobrar)
   const margen = h && h.ventas > 0 && h.ganancia != null ? Math.round((h.ganancia / h.ventas) * 100) : null
 
   return (
