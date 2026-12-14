@@ -6,6 +6,8 @@ import { useAvisar } from '@/componentes/Toast'
 import { aPesos, fecha, hoyISO, pesos } from '@/lib/formato'
 import { NOMBRE_FORMA_PAGO, type GastoVista } from '@/tipos/supabase'
 import { mensajeError } from '@/modulos/productos/api'
+import { BotonExcel } from '@/componentes/BotonExcel'
+import { nombreArchivo, type HojaExcel } from '@/lib/excel'
 import { useAnularGasto, useCargarGasto, useGastoCategorias, useGastos, useGuardarGastoCategoria } from './api'
 
 type Rango = 'hoy' | '7' | 'mes' | '30'
@@ -136,6 +138,7 @@ export function Gastos() {
                   <option key={c.id} value={c.id}>{c.nombre}</option>
                 ))}
               </Selector>
+              <BotonExcel archivo={nombreArchivo('gastos', desde === hoy ? hoy : `${desde}-al-${hoy}`)} disabled={lista.length === 0} hojas={() => [hojaGastos(lista, desde, hoy)]} />
             </div>
           }
         >
@@ -267,4 +270,22 @@ function CategoriasGasto({ onCerrar }: { onCerrar: () => void }) {
       <div className="mt-2 text-xs text-mudo">Una categoría desactivada no se ofrece para gastos nuevos, pero los gastos viejos la conservan.</div>
     </Modal>
   )
+}
+
+function hojaGastos(filas: GastoVista[], desde: string, hasta: string): HojaExcel<GastoVista> {
+  return {
+    nombre: 'Gastos',
+    titulo: ['El Apache Bebidas · Gastos', desde === hasta ? `Del ${fecha(desde)}` : `Del ${fecha(desde)} al ${fecha(hasta)}`, 'Los gastos anulados figuran con su estado y no se suman en los informes.'],
+    filas,
+    columnas: [
+      { titulo: 'Fecha', valor: (g) => g.fecha, tipo: 'fecha', ancho: 11 },
+      { titulo: 'Categoría', valor: (g) => g.categoria ?? 'Sin categoría', ancho: 18 },
+      { titulo: 'A quién', valor: (g) => g.pagado_a, ancho: 22 },
+      { titulo: 'Detalle', valor: (g) => g.detalle, ancho: 34 },
+      { titulo: 'Medio de pago', valor: (g) => NOMBRE_FORMA_PAGO[g.medio_pago], ancho: 15 },
+      { titulo: 'Monto', valor: (g) => g.monto, tipo: 'pesos', ancho: 13 },
+      { titulo: 'Estado', valor: (g) => (g.anulado ? `Anulado: ${g.anulado_motivo ?? ''}` : 'Vigente'), ancho: 16 },
+      { titulo: 'Cargó', valor: (g) => g.usuario, ancho: 14 },
+    ],
+  }
 }

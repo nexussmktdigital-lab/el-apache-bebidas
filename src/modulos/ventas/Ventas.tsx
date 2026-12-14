@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Minus, Plus, Printer, Search, Trash2, XCircle } from 'lucide-react'
 import { usePerfil } from '@/app/AuthProvider'
 import { puede } from '@/lib/permisos'
-import { fechaHora, hoyISO, pesos } from '@/lib/formato'
+import { fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
 import { etiquetaUnidad, NOMBRE_FORMA_PAGO, type FormaPago, type ProductoVista, type VentaVista } from '@/tipos/supabase'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
@@ -12,6 +12,8 @@ import { useClientes } from '@/modulos/clientes/api'
 import { FormularioCliente } from '@/modulos/clientes/Clientes'
 import { useAnularVenta, useConfirmarVenta, useVentas } from './api'
 import { Comprobante } from './Comprobante'
+import { BotonExcel } from '@/componentes/BotonExcel'
+import { nombreArchivo, type HojaExcel } from '@/lib/excel'
 
 interface Renglon {
   producto: ProductoVista
@@ -286,6 +288,7 @@ export function Ventas() {
                 {r === 'hoy' ? 'Hoy' : `${r} días`}
               </Boton>
             ))}
+            <BotonExcel archivo={nombreArchivo('ventas', desde === hoy ? hoy : `${desde}-al-${hoy}`)} disabled={lista.length === 0} hojas={() => [hojaVentas(lista, desde, hoy, veCostos)]} />
           </div>
         }
       >
@@ -392,4 +395,24 @@ function AnularVenta({ venta, onCerrar }: { venta: VentaVista; onCerrar: () => v
 
 function normalizar(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
+}
+
+function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGanancias: boolean): HojaExcel<VentaVista> {
+  return {
+    nombre: 'Ventas',
+    titulo: ['El Apache Bebidas · Ventas', desde === hasta ? `Del ${fecha(desde)}` : `Del ${fecha(desde)} al ${fecha(hasta)}`, 'Las ventas anuladas figuran con su estado y no se suman en los informes.'],
+    filas,
+    columnas: [
+      { titulo: 'Día', valor: (v) => v.dia, tipo: 'fecha', ancho: 11 },
+      { titulo: 'Hora', valor: (v) => fechaHora(v.fecha).split(', ')[1] ?? '', ancho: 7 },
+      { titulo: 'N.º', valor: (v) => v.numero, tipo: 'numero', ancho: 7 },
+      { titulo: 'Cliente', valor: (v) => v.cliente ?? 'Sin cliente', ancho: 26 },
+      { titulo: 'Detalle', valor: (v) => v.detalle, ancho: 50 },
+      { titulo: 'Forma de pago', valor: (v) => NOMBRE_FORMA_PAGO[v.forma_pago], ancho: 16 },
+      { titulo: 'Total', valor: (v) => v.total, tipo: 'pesos', ancho: 13 },
+      ...(veGanancias ? ([{ titulo: 'Ganancia', valor: (v) => (v.estado === 'anulada' ? null : v.ganancia), tipo: 'pesos', ancho: 13 }] as HojaExcel<VentaVista>['columnas']) : []),
+      { titulo: 'Estado', valor: (v) => (v.estado === 'anulada' ? `Anulada: ${v.motivo_anulacion ?? ''}` : 'Confirmada'), ancho: 16 },
+      { titulo: 'Atendió', valor: (v) => v.usuario, ancho: 14 },
+    ],
+  }
 }

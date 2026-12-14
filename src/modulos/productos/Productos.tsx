@@ -12,6 +12,10 @@ import { useAvisar } from '@/componentes/Toast'
 import { useCategorias, useEditarCostos, useEditarProducto, useProductos, useProveedores, useValorStock, mensajeError } from './api'
 import { FormularioProducto } from './FormularioProducto'
 import { AumentoMasivo } from './AumentoMasivo'
+import { BotonExcel } from '@/componentes/BotonExcel'
+import { hojaProductos } from './excel'
+import { hoyISO } from '@/lib/formato'
+import { nombreArchivo } from '@/lib/excel'
 
 type Estado = 'activos' | 'inactivos' | 'todos'
 
@@ -152,6 +156,7 @@ export function Productos() {
             )}
           </>
         }
+        extra={<BotonExcel archivo={nombreArchivo('productos', hoyISO())} disabled={filtrados.length === 0} hojas={() => [hojaProductos(filtrados, { veCostos, veGanancias })]} />}
       >
         {productos.isLoading && <Vacio>Cargando…</Vacio>}
         {productos.error && <Vacio>No pudimos cargar los productos. {mensajeError(productos.error)}</Vacio>}

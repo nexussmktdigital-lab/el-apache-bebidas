@@ -12,6 +12,8 @@ import { useAvisar } from '@/componentes/Toast'
 import { mensajeError } from '@/modulos/productos/api'
 import { useAjustarCc, useCcMovimientos, useClientes, useGuardarCliente, useRegistrarPago, type DatosCliente } from './api'
 import { enlaceWhatsApp, mensajeCuenta } from './whatsapp'
+import { BotonExcel } from '@/componentes/BotonExcel'
+import { nombreArchivo, type HojaExcel } from '@/lib/excel'
 
 type Filtro = 'deudores' | 'todos' | 'inactivos'
 
@@ -145,7 +147,10 @@ export function Clientes() {
         </div>
       </Panel>
 
-      <Panel titulo={`${lista.length} ${lista.length === 1 ? 'cliente' : 'clientes'}`}>
+      <Panel
+        titulo={`${lista.length} ${lista.length === 1 ? 'cliente' : 'clientes'}`}
+        extra={<BotonExcel archivo={nombreArchivo('cuentas-corrientes', hoyISO())} disabled={lista.length === 0} hojas={() => [hojaClientes(lista, filtro)]} />}
+      >
         {clientes.isLoading && <Vacio>Cargando…</Vacio>}
         {clientes.data && lista.length === 0 && <Vacio>{filtro === 'deudores' ? 'Nadie debe nada. ' : 'No hay clientes con esa búsqueda.'}</Vacio>}
         {lista.length > 0 && (
@@ -504,4 +509,32 @@ function AjusteSaldo({ cliente, onCerrar }: { cliente: ClienteVista; onCerrar: (
       </div>
     </Modal>
   )
+}
+
+/** "Vencida hace 3 días", "Vence mañana", "Al día": lo mismo que muestra la insignia, en texto. */
+export function textoEstadoCuenta(c: Pick<ClienteVista, 'saldo' | 'estado' | 'dias' | 'vence_el'>): string {
+  if (c.saldo <= 0) return 'Al día'
+  const d = c.dias ?? 0
+  if (c.estado === 'vencida') return `Vencida hace ${-d} ${-d === 1 ? 'día' : 'días'}`
+  if (c.estado === 'por_vencer') return d === 0 ? 'Vence hoy' : d === 1 ? 'Vence mañana' : `Vence en ${d} días`
+  return c.vence_el ? `Vence el ${fecha(c.vence_el)}` : 'Debe'
+}
+
+function hojaClientes(filas: ClienteVista[], filtro: Filtro): HojaExcel<ClienteVista> {
+  const que = filtro === 'deudores' ? 'Clientes con saldo' : filtro === 'todos' ? 'Todos los clientes activos' : 'Clientes desactivados'
+  return {
+    nombre: 'Cuentas corrientes',
+    titulo: ['El Apache Bebidas · Cuentas corrientes', `${que} al ${fecha(new Date())}`],
+    filas,
+    columnas: [
+      { titulo: 'Cliente', valor: (c) => c.nombre, ancho: 30 },
+      { titulo: 'Zona', valor: (c) => c.zona, ancho: 14 },
+      { titulo: 'Teléfono', valor: (c) => c.telefono, ancho: 15 },
+      { titulo: 'Dirección', valor: (c) => c.direccion, ancho: 30 },
+      { titulo: 'Saldo', valor: (c) => c.saldo, tipo: 'pesos', ancho: 13 },
+      { titulo: 'Vence el', valor: (c) => (c.saldo > 0 ? c.vence_el : null), tipo: 'fecha', ancho: 12 },
+      { titulo: 'Estado', valor: (c) => textoEstadoCuenta(c), ancho: 20 },
+      { titulo: 'Último pago', valor: (c) => c.ultimo_pago, tipo: 'fecha', ancho: 12 },
+    ],
+  }
 }
