@@ -118,7 +118,7 @@ export function Gastos() {
         </form>
       </Panel>
 
-      <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
         <Panel
           titulo={
             <>

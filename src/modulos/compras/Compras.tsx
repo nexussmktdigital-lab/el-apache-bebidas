@@ -222,7 +222,7 @@ export function Compras() {
         {error && <div className="mt-2 rounded-lg bg-mal-tinte px-3 py-2 text-[13px] text-mal">{error}</div>}
       </Panel>
 
-      <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
         <Panel titulo="Últimos ingresos">
           {compras.isLoading && <Vacio>Cargando…</Vacio>}
           {compras.data?.length === 0 && <Vacio>Todavía no hay compras registradas.</Vacio>}

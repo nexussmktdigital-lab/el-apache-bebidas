@@ -162,7 +162,7 @@ export function Ventas() {
     <>
       <p className="mb-4 text-tinta-2">Armá la venta con todos los productos que haga falta. Puede ir a nombre de un cliente o sin cliente. Al confirmar, el stock baja solo.</p>
 
-      <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
         <Panel titulo="Nueva venta">
           <form onSubmit={buscarEnter} className="relative">
             <Search size={16} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-mudo" />
