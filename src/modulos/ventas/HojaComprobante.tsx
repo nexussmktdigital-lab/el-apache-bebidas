@@ -1,8 +1,10 @@
 import { fechaHora, fecha, pesos } from '@/lib/formato'
-import { NOMBRE_FORMA_PAGO, type Configuracion, type ClienteVista, type VentaItem, type VentaVista } from '@/tipos/supabase'
+import { NOMBRE_FORMA_PAGO, type Configuracion, type ClienteVista, type VentaVista } from '@/tipos/supabase'
 import logo from '@/recursos/logo.webp'
+import logoBaguel from '@/recursos/baguel.png'
+import { esSoloFideosBaguel, nombreComprobante, type VentaItemConMarca } from './marcaComprobante'
 
-type Datos = { venta: VentaVista; items: VentaItem[]; conf: Configuracion; cliente: ClienteVista | null }
+type Datos = { venta: VentaVista; items: VentaItemConMarca[]; conf: Configuracion; cliente: ClienteVista | null }
 
 /**
  * Hoja A4 que se imprime: media hoja para el cliente y media para el negocio.
@@ -16,7 +18,7 @@ export function HojaComprobante(datos: Datos) {
         <ContenidoComprobante {...datos} copia="Copia cliente" />
       </div>
       <div className="copia-comprobante">
-        <ContenidoComprobante {...datos} copia={`Copia ${datos.conf.nombre_negocio}`} />
+        <ContenidoComprobante {...datos} copia={`Copia ${nombreComprobante(datos.items, datos.conf)}`} />
       </div>
     </>
   )
@@ -26,15 +28,20 @@ export function ContenidoComprobante({ venta: v, items, conf: c, cliente, copia 
   // `copia` solo viene al imprimir: va más chico para que entren dos comprobantes por hoja.
   const imp = Boolean(copia)
   const fila = imp ? 'py-[2px]' : 'py-1.5'
+  // Solo fideos Baguel: cambian el logo y el nombre. Su logo es apaisado y no dice "fideos", por eso el nombre va siempre.
+  const baguel = esSoloFideosBaguel(items)
+  const nombre = nombreComprobante(items, c)
+  const anchoLogo = baguel ? (imp ? 'w-[118px]' : 'w-[150px]') : imp ? 'w-[84px]' : c.comprobante_mostrar_datos ? 'w-[88px]' : 'w-[120px]'
   const chico = imp ? 'text-[10.5px]' : 'text-xs'
   return (
     <div className={imp ? 'bg-white text-[12px] leading-[1.35] text-black' : 'mx-auto max-w-[640px] bg-white text-[13px] text-black'}>
       <div className={`flex items-start justify-between gap-4 border-b border-black/20 ${imp ? 'pb-1.5' : 'pb-3'}`}>
         <div className="flex items-center gap-3">
-          <img src={logo} alt={c.nombre_negocio} className={imp ? 'w-[84px]' : c.comprobante_mostrar_datos ? 'w-[88px]' : 'w-[120px]'} />
+          <img src={baguel ? logoBaguel : logo} alt={nombre} className={anchoLogo} />
+          {baguel && !c.comprobante_mostrar_datos && <div className={`font-titulo font-bold leading-tight ${imp ? 'text-base' : 'text-lg'}`}>{nombre}</div>}
           {c.comprobante_mostrar_datos && (
             <div>
-              <div className="font-titulo text-lg font-bold leading-tight">{c.nombre_negocio}</div>
+              <div className="font-titulo text-lg font-bold leading-tight">{nombre}</div>
               <div className="text-xs">{c.sucursal}</div>
               {c.direccion && <div className="text-xs">{c.direccion}</div>}
               {c.telefono && <div className="text-xs">Tel. {c.telefono}</div>}

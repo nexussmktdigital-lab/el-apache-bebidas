@@ -10,6 +10,7 @@ import { telefonoWhatsApp } from '@/lib/formato'
 import { useVenta, useVentaItems } from './api'
 import { mensajeComprobante } from './whatsapp'
 import { ContenidoComprobante, HojaComprobante } from './HojaComprobante'
+import { nombreComprobante } from './marcaComprobante'
 
 /** Comprobante interno de una venta: se imprime, se guarda como PDF desde el navegador o se manda por WhatsApp. */
 export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: () => void }) {
@@ -36,6 +37,15 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
   const listo = Boolean(venta.data && items.data && conf.data && (!venta.data?.cliente_id || cliente.data))
   const v = venta.data
   const telefono = cliente.data?.telefono ?? ''
+  const nombre = conf.data && items.data ? nombreComprobante(items.data, conf.data) : ''
+
+  /** El navegador propone el título de la página como nombre del PDF: que sea el del comprobante. */
+  function imprimir() {
+    const titulo = document.title
+    document.title = `${nombre} - Comprobante ${String(v!.numero).padStart(6, '0')}`
+    window.addEventListener('afterprint', () => { document.title = titulo }, { once: true })
+    window.print()
+  }
 
   return (
     <Modal
@@ -45,11 +55,11 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
         <>
           <Boton onClick={onCerrar}>Cerrar</Boton>
           {listo && v!.estado !== 'anulada' && (
-            <a href={enlaceWhatsApp(telefono, mensajeComprobante(v!, items.data!, conf.data!))} target="_blank" rel="noopener">
+            <a href={enlaceWhatsApp(telefono, mensajeComprobante(v!, items.data!, { ...conf.data!, nombre_negocio: nombre }))} target="_blank" rel="noopener">
               <Boton variante="whatsapp"><MessageCircle size={16} /> Enviar por WhatsApp</Boton>
             </a>
           )}
-          <Boton variante="primario" onClick={() => window.print()} disabled={!listo}>
+          <Boton variante="primario" onClick={imprimir} disabled={!listo}>
             <Printer size={16} /> Imprimir o guardar PDF
           </Boton>
         </>

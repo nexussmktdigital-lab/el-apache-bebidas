@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
-import type { FormaPago, VentaItem, VentaVista, VentasPorDia } from '@/tipos/supabase'
+import type { FormaPago, VentaVista, VentasPorDia } from '@/tipos/supabase'
 import { claves as clavesProductos } from '@/modulos/productos/api'
+import type { VentaItemConMarca } from './marcaComprobante'
 
 export const clavesVentas = {
   ventas: ['ventas'] as const,
@@ -38,9 +39,9 @@ export function useVentaItems(id: string | null) {
     queryKey: clavesVentas.items(id ?? ''),
     enabled: Boolean(id),
     queryFn: async () => {
-      const { data, error } = await supabase.from('venta_items').select('*').eq('venta_id', id!).order('descripcion')
+      const { data, error } = await supabase.from('venta_items').select('*, producto:productos(marca:marcas(nombre), categoria:categorias(nombre))').eq('venta_id', id!).order('descripcion')
       if (error) throw error
-      return data as VentaItem[]
+      return data as VentaItemConMarca[]
     },
   })
 }
