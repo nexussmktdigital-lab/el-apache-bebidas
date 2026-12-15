@@ -78,6 +78,12 @@
 <td align="center">No</td>
 </tr>
 <tr>
+<td>Poner precios especiales y marcar clientes con precio especial</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">No</td>
+</tr>
+<tr>
 <td>Ver costos</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
@@ -133,11 +139,14 @@
 <ol>
 <li>En el buscador escribí parte del nombre o el código del producto. Sirven varias palabras en cualquier orden: &quot;speed 473&quot; encuentra &quot;SPEED 12X473ML&quot;. Si hay un solo resultado, <strong>Enter</strong> lo agrega; si hay varios, tocá el que corresponda.</li>
 <li>Ajustá la cantidad con <strong>+</strong> y <strong>−</strong> o escribiéndola. El sistema no deja vender más de lo que hay en stock.</li>
-<li>En <strong>Cliente</strong> escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La <strong>×</strong> lo saca. Si el cliente no existe, botón <strong>Nuevo</strong>.</li>
+<li>En <strong>Cliente</strong> escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La <strong>×</strong> lo saca. Si el cliente no existe, botón <strong>Nuevo</strong>. Si el cliente tiene <strong>precio especial</strong>, los precios cambian solos: ver más abajo.</li>
 <li>Elegí la <strong>forma de pago</strong>: efectivo, transferencia o cuenta corriente. La cuenta corriente siempre necesita un cliente.</li>
 <li><strong>Confirmar venta</strong>. El stock baja en ese momento y se abre el <strong>comprobante</strong> para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con <strong>Enviar por WhatsApp</strong> se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.</li>
 </ol>
 <p>En &quot;Ventas de hoy&quot; se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Arriba de la lista está la cantidad de ventas y el total en efectivo, transferencia y cuenta corriente. Tocando el detalle de una venta se despliegan sus productos, cantidades y precios; <strong>Ver el detalle de todas</strong> las abre juntas. Con <strong>Excel</strong> se descarga esa lista.</p>
+<h3>Clientes con precio especial</h3>
+<p>Si elegís un cliente marcado con precio especial, aparece un aviso y cada producto que tiene precio especial pasa a ese precio. En el renglón se ve el precio especial con el normal tachado al lado. Los productos sin precio especial van al precio normal. Si sacás el cliente, vuelven todos los precios normales.</p>
+<p>No hace falta hacer nada más: al confirmar, el sistema cobra el precio especial que corresponde. En el detalle de la venta esos productos figuran con la palabra &quot;especial&quot;.</p>
 <h3>Anular una venta</h3>
 <p>Solo si hubo un error o el cliente devolvió todo. Pide un motivo. El stock vuelve al depósito y, si era cuenta corriente, el importe se descuenta de la deuda del cliente. La venta no se borra: queda tachada con el motivo. Thiago solo puede anular ventas del mismo día; Lorenzo, cualquiera.</p>
 <hr>
@@ -149,6 +158,7 @@
 <li><strong>WhatsApp</strong>: arma el mensaje con el nombre, el saldo y el vencimiento y abre el chat del cliente. El texto se cambia en Configuración.</li>
 <li>Tocando el nombre se abre la <strong>ficha</strong>: datos, saldo, estado y todos los movimientos con el saldo acumulado.</li>
 <li><strong>Nuevo cliente</strong> y <strong>Editar datos</strong>: nombre, teléfono (con código de área, para WhatsApp), dirección, zona, CUIT y notas. Un cliente se desactiva, nunca se borra.</li>
+<li><strong>Precio especial</strong> (Lorenzo y Thiago): casilla en la ficha del cliente. Si está tildada, en cada venta a ese cliente se cobra el precio especial de los productos que lo tienen. En <strong>Mostrar &gt; Con precio especial</strong> se ven solo esos clientes.</li>
 <li><strong>Ajuste de saldo</strong> (Lorenzo y Thiago): para corregir un error o cargar una deuda vieja, siempre con motivo.</li>
 <li><strong>Excel</strong>: descarga la lista que se está viendo, con saldo, vencimiento y estado de cada cliente.</li>
 </ul>
@@ -161,6 +171,7 @@
 <li><strong>Costo</strong> por bulto; debajo se ve el costo por unidad.</li>
 <li><strong>% ganancia</strong>: el precio se calcula solo sobre el costo y se redondea a $10 <strong>para arriba</strong>.</li>
 <li><strong>Precio</strong>: si escribís un precio, queda &quot;a mano&quot; y deja de calcularse. Si queda por debajo del costo, aparece el aviso &quot;Bajo costo&quot;.</li>
+<li><strong>Precio especial</strong>: el que pagan los clientes con precio especial. Se pone siempre a mano: el aumento por porcentaje no lo cambia. Vacío quiere decir que el producto no tiene precio especial y esos clientes pagan el normal. Si queda por debajo del costo, aparece el aviso &quot;Especial bajo costo&quot;.</li>
 </ul>
 <p>Botones:</p>
 <ul>
@@ -217,6 +228,8 @@
 <p><strong>Cargué una compra con el costo equivocado.</strong> Corregí el costo en Productos y, si la cantidad estaba mal, hacé un ajuste de stock.</p>
 <p><strong>Un cliente me pagó por transferencia parte de la deuda.</strong> Cuentas corrientes → Registrar pago → importe, &quot;Transferencia&quot;, nota.</p>
 <p><strong>El precio me dio raro.</strong> Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).</p>
+<p><strong>¿Por qué a un cliente le salió otro precio?</strong> Fijate si tiene precio especial (sale la etiqueta junto al nombre en Cuentas corrientes). Esos clientes pagan el precio especial de cada producto que lo tenga.</p>
+<p><strong>Aumenté los precios y los especiales quedaron igual.</strong> Es así a propósito: los precios especiales se cambian siempre a mano, producto por producto, en la columna Precio especial o en la ficha.</p>
 <p><strong>Un producto dejó de venderse o es de temporada.</strong> Tocá el ojo en su fila para desactivarlo. No se borra: conserva su historial y se vuelve a activar cuando haga falta.</p>
 <p><strong>¿Se pierden los datos si se corta la luz o internet?</strong> No. Todo se guarda en el servidor en el momento; nada queda solo en la computadora. Lo que no se llegó a confirmar, no se guardó.</p>
 <p><strong>¿Quién hizo tal cosa?</strong> Usuarios → Últimos movimientos (Lorenzo), o el historial de movimientos de stock y de cuenta corriente, que siempre muestran el usuario.</p>

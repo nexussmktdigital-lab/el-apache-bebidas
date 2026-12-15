@@ -21,6 +21,7 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 | Cobrar cuentas corrientes y avisar por WhatsApp | Sí | Sí | Sí |
 | Ver precios de venta y stock | Sí | Sí | Sí |
 | Cargar y editar productos, cambiar precios | Sí | Sí | No |
+| Poner precios especiales y marcar clientes con precio especial | Sí | Sí | No |
 | Ver costos | Sí | Sí | No |
 | Compras y ajustes de stock | Sí | Sí | No |
 | Gastos | Sí | Sí | No |
@@ -53,11 +54,17 @@ Menú **Ventas y repartos**.
 
 1. En el buscador escribí parte del nombre o el código del producto. Sirven varias palabras en cualquier orden: "speed 473" encuentra "SPEED 12X473ML". Si hay un solo resultado, **Enter** lo agrega; si hay varios, tocá el que corresponda.
 2. Ajustá la cantidad con **+** y **−** o escribiéndola. El sistema no deja vender más de lo que hay en stock.
-3. En **Cliente** escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La **×** lo saca. Si el cliente no existe, botón **Nuevo**.
+3. En **Cliente** escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La **×** lo saca. Si el cliente no existe, botón **Nuevo**. Si el cliente tiene **precio especial**, los precios cambian solos: ver más abajo.
 4. Elegí la **forma de pago**: efectivo, transferencia o cuenta corriente. La cuenta corriente siempre necesita un cliente.
 5. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
 
 En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Arriba de la lista está la cantidad de ventas y el total en efectivo, transferencia y cuenta corriente. Tocando el detalle de una venta se despliegan sus productos, cantidades y precios; **Ver el detalle de todas** las abre juntas. Con **Excel** se descarga esa lista.
+
+### Clientes con precio especial
+
+Si elegís un cliente marcado con precio especial, aparece un aviso y cada producto que tiene precio especial pasa a ese precio. En el renglón se ve el precio especial con el normal tachado al lado. Los productos sin precio especial van al precio normal. Si sacás el cliente, vuelven todos los precios normales.
+
+No hace falta hacer nada más: al confirmar, el sistema cobra el precio especial que corresponde. En el detalle de la venta esos productos figuran con la palabra "especial".
 
 ### Anular una venta
 
@@ -74,6 +81,7 @@ Menú **Cuentas corrientes**. Arriba: total por cobrar, cuentas vencidas y por v
 - **WhatsApp**: arma el mensaje con el nombre, el saldo y el vencimiento y abre el chat del cliente. El texto se cambia en Configuración.
 - Tocando el nombre se abre la **ficha**: datos, saldo, estado y todos los movimientos con el saldo acumulado.
 - **Nuevo cliente** y **Editar datos**: nombre, teléfono (con código de área, para WhatsApp), dirección, zona, CUIT y notas. Un cliente se desactiva, nunca se borra.
+- **Precio especial** (Lorenzo y Thiago): casilla en la ficha del cliente. Si está tildada, en cada venta a ese cliente se cobra el precio especial de los productos que lo tienen. En **Mostrar > Con precio especial** se ven solo esos clientes.
 - **Ajuste de saldo** (Lorenzo y Thiago): para corregir un error o cargar una deuda vieja, siempre con motivo.
 - **Excel**: descarga la lista que se está viendo, con saldo, vencimiento y estado de cada cliente.
 
@@ -89,6 +97,7 @@ En la tabla se puede editar directo (Lorenzo y Thiago):
 - **Costo** por bulto; debajo se ve el costo por unidad.
 - **% ganancia**: el precio se calcula solo sobre el costo y se redondea a $10 **para arriba**.
 - **Precio**: si escribís un precio, queda "a mano" y deja de calcularse. Si queda por debajo del costo, aparece el aviso "Bajo costo".
+- **Precio especial**: el que pagan los clientes con precio especial. Se pone siempre a mano: el aumento por porcentaje no lo cambia. Vacío quiere decir que el producto no tiene precio especial y esos clientes pagan el normal. Si queda por debajo del costo, aparece el aviso "Especial bajo costo".
 
 Botones:
 
@@ -167,6 +176,10 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 **Un cliente me pagó por transferencia parte de la deuda.** Cuentas corrientes → Registrar pago → importe, "Transferencia", nota.
 
 **El precio me dio raro.** Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).
+
+**¿Por qué a un cliente le salió otro precio?** Fijate si tiene precio especial (sale la etiqueta junto al nombre en Cuentas corrientes). Esos clientes pagan el precio especial de cada producto que lo tenga.
+
+**Aumenté los precios y los especiales quedaron igual.** Es así a propósito: los precios especiales se cambian siempre a mano, producto por producto, en la columna Precio especial o en la ficha.
 
 **Un producto dejó de venderse o es de temporada.** Tocá el ojo en su fila para desactivarlo. No se borra: conserva su historial y se vuelve a activar cuando haga falta.
 
