@@ -30,6 +30,10 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 
 ---
 
+### Todo en MAYÚSCULAS
+
+Lo que se escribe (nombres de productos, clientes, proveedores, notas, detalles) se guarda en mayúsculas, aunque se tipee en minúsculas. Los emails, las contraseñas y los datos de Configuración quedan como se escriben.
+
 ## 2. Inicio (el tablero)
 
 Lo primero que se ve al entrar. Muestra el resumen de hoy:
@@ -47,13 +51,13 @@ Lo primero que se ve al entrar. Muestra el resumen de hoy:
 
 Menú **Ventas y repartos**.
 
-1. En el buscador escribí parte del nombre o el código del producto. Si hay un solo resultado, **Enter** lo agrega; si hay varios, tocá el que corresponda.
+1. En el buscador escribí parte del nombre o el código del producto. Sirven varias palabras en cualquier orden: "speed 473" encuentra "SPEED 12X473ML". Si hay un solo resultado, **Enter** lo agrega; si hay varios, tocá el que corresponda.
 2. Ajustá la cantidad con **+** y **−** o escribiéndola. El sistema no deja vender más de lo que hay en stock.
-3. Elegí el **cliente** (o dejá "Sin cliente" para una venta de mostrador). Si el cliente no existe, botón **Nuevo**.
+3. En **Cliente** escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La **×** lo saca. Si el cliente no existe, botón **Nuevo**.
 4. Elegí la **forma de pago**: efectivo, transferencia o cuenta corriente. La cuenta corriente siempre necesita un cliente.
 5. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
 
-En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Con **Excel** se descarga esa lista.
+En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Arriba de la lista está la cantidad de ventas y el total en efectivo, transferencia y cuenta corriente. Tocando el detalle de una venta se despliegan sus productos, cantidades y precios; **Ver el detalle de todas** las abre juntas. Con **Excel** se descarga esa lista.
 
 ### Anular una venta
 
@@ -105,8 +109,9 @@ El stock **nunca se escribe a mano**: cambia por compras, ventas, anulaciones y 
 Menú **Compras**. Para cargar la mercadería que llega.
 
 1. Elegí el proveedor (botón **Nuevo** si no está) y la fecha.
-2. Por cada producto: cantidad en packs, cajas o cajones, **costo por unidad** (botella o lata) y vencimiento si lo tiene. El sistema muestra el costo del bulto y el subtotal.
-3. **Agregar** cada renglón y al final **Ingresar stock**.
+2. En **Producto** escribí parte del nombre o el código y elegilo de la lista (con el mouse, o con las flechas y **Enter**).
+3. Por cada producto: cantidad en packs, cajas o cajones, **costo por unidad** (botella o lata) y vencimiento si lo tiene. El sistema muestra el costo del bulto y el subtotal.
+4. **Agregar** cada renglón y al final **Ingresar stock**.
 
 Al ingresar, el stock sube, el costo del producto pasa a ser el último costo de compra y el precio de venta se recalcula solo (si es con porcentaje). Cada ingreso queda como un lote con su vencimiento; al vender sale primero lo que vence antes.
 
