@@ -153,6 +153,7 @@ export type Database = {
           actualizado_por: string | null
           creado_en: string
           creado_por: string | null
+          cuenta_corriente: boolean
           cuit: string
           direccion: string
           id: string
@@ -168,6 +169,7 @@ export type Database = {
           actualizado_por?: string | null
           creado_en?: string
           creado_por?: string | null
+          cuenta_corriente?: boolean
           cuit?: string
           direccion?: string
           id?: string
@@ -183,6 +185,7 @@ export type Database = {
           actualizado_por?: string | null
           creado_en?: string
           creado_por?: string | null
+          cuenta_corriente?: boolean
           cuit?: string
           direccion?: string
           id?: string
@@ -1084,6 +1087,7 @@ export type Database = {
           activo: boolean | null
           actualizado_en: string | null
           creado_en: string | null
+          cuenta_corriente: boolean | null
           cuit: string | null
           dias: number | null
           direccion: string | null
@@ -1091,6 +1095,7 @@ export type Database = {
           id: string | null
           nombre: string | null
           notas: string | null
+          precio_especial: boolean | null
           saldo: number | null
           telefono: string | null
           ultimo_pago: string | null

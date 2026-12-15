@@ -42,6 +42,8 @@ export interface DatosCliente {
   activo: boolean
   /** Paga el precio especial de los productos que lo tienen. */
   precio_especial: boolean
+  /** Al venderle, la forma de pago arranca en cuenta corriente. */
+  cuenta_corriente: boolean
 }
 
 export function useGuardarCliente() {

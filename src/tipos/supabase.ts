@@ -165,6 +165,7 @@ export type ClienteVista = {
   creado_en: string
   actualizado_en: string
   precio_especial: boolean
+  cuenta_corriente: boolean
 }
 
 export type VentaVista = {

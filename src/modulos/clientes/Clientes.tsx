@@ -16,7 +16,7 @@ import { enlaceWhatsApp, mensajeCuenta } from './whatsapp'
 import { BotonExcel } from '@/componentes/BotonExcel'
 import { nombreArchivo, type HojaExcel } from '@/lib/excel'
 
-type Filtro = 'deudores' | 'todos' | 'especiales' | 'inactivos'
+type Filtro = 'deudores' | 'todos' | 'cuenta_corriente' | 'especiales' | 'inactivos'
 
 export function useConfiguracion() {
   return useQuery({
@@ -89,6 +89,7 @@ export function Clientes() {
     return (clientes.data ?? [])
       .filter((c) => (filtro === 'inactivos' ? !c.activo : c.activo))
       .filter((c) => filtro !== 'deudores' || c.saldo > 0)
+      .filter((c) => filtro !== 'cuenta_corriente' || c.cuenta_corriente)
       .filter((c) => filtro !== 'especiales' || c.precio_especial)
       .filter((c) => !zona || c.zona === zona)
       .filter((c) => coincide(`${c.nombre} ${c.zona} ${c.direccion} ${c.telefono}`, busqueda))
@@ -129,6 +130,7 @@ export function Clientes() {
             <Selector value={filtro} onChange={(e) => setFiltro(e.target.value as Filtro)}>
               <option value="deudores">Solo con saldo</option>
               <option value="todos">Todos los activos</option>
+              <option value="cuenta_corriente">De cuenta corriente</option>
               <option value="especiales">Con precio especial</option>
               <option value="inactivos">Desactivados</option>
             </Selector>
@@ -174,6 +176,7 @@ export function Clientes() {
                     <tr key={c.id} className={c.activo ? '' : 'opacity-60'}>
                       <td>
                         <button type="button" className="text-left font-semibold text-azul hover:underline" onClick={() => setFicha(c)}>{c.nombre}</button>
+                        {c.cuenta_corriente && <> <Insignia tono="azul">Cuenta corriente</Insignia></>}
                         {c.precio_especial && <> <Insignia tono="aviso">Precio especial</Insignia></>}
                         {c.direccion && <small className="block text-mudo">{c.direccion}</small>}
                       </td>
@@ -196,7 +199,12 @@ export function Clientes() {
                   <button type="button" className="flex w-full items-start justify-between gap-2 text-left" onClick={() => setFicha(c)}>
                     <div className="min-w-0">
                       <div className="truncate font-semibold">{c.nombre}</div>
-                      {c.precio_especial && <Insignia tono="aviso">Precio especial</Insignia>}
+                      {(c.cuenta_corriente || c.precio_especial) && (
+                        <div className="flex flex-wrap gap-1">
+                          {c.cuenta_corriente && <Insignia tono="azul">Cuenta corriente</Insignia>}
+                          {c.precio_especial && <Insignia tono="aviso">Precio especial</Insignia>}
+                        </div>
+                      )}
                       <div className="text-xs text-tinta-3">{[c.zona, c.telefono].filter(Boolean).join(' · ') || '—'}</div>
                     </div>
                     <div className="text-right">
@@ -260,6 +268,7 @@ function FichaCliente({ cliente, onCerrar, onEditar, onPagar }: { cliente: Clien
           {cliente.telefono && <div>Tel. {cliente.telefono}</div>}
           {cliente.cuit && <div>CUIT {cliente.cuit}</div>}
           {cliente.notas && <div className="mt-1 italic">{cliente.notas}</div>}
+          {cliente.cuenta_corriente && <div className="mt-1"><Insignia tono="azul">Cuenta corriente</Insignia></div>}
           {cliente.precio_especial && <div className="mt-1"><Insignia tono="aviso">Precio especial</Insignia></div>}
           {!cliente.activo && <div className="mt-1"><Insignia tono="neutro">Desactivado</Insignia></div>}
         </div>
@@ -314,7 +323,7 @@ function FichaCliente({ cliente, onCerrar, onEditar, onPagar }: { cliente: Clien
   )
 }
 
-export function FormularioCliente({ cliente, onCerrar, onGuardado }: { cliente: ClienteVista | null; onCerrar: () => void; onGuardado?: (id: string) => void }) {
+export function FormularioCliente({ cliente, onCerrar, onGuardado }: { cliente: ClienteVista | null; onCerrar: () => void; onGuardado?: (id: string, datos: DatosCliente) => void }) {
   const guardar = useGuardarCliente()
   const avisar = useAvisar()
   const [f, setF] = useState<DatosCliente>({
@@ -327,6 +336,7 @@ export function FormularioCliente({ cliente, onCerrar, onGuardado }: { cliente: 
     notas: cliente?.notas ?? '',
     activo: cliente?.activo ?? true,
     precio_especial: cliente?.precio_especial ?? false,
+    cuenta_corriente: cliente?.cuenta_corriente ?? false,
   })
   const [error, setError] = useState<string | null>(null)
   const set = <K extends keyof DatosCliente>(k: K, v: DatosCliente[K]) => setF((p) => ({ ...p, [k]: v }))
@@ -337,7 +347,7 @@ export function FormularioCliente({ cliente, onCerrar, onGuardado }: { cliente: 
     guardar.mutate({ ...f, nombre: f.nombre.trim() }, {
       onSuccess: (id) => {
         avisar(cliente ? 'Cliente guardado' : 'Cliente cargado', 'ok')
-        onGuardado?.(id)
+        onGuardado?.(id, f)
         onCerrar()
       },
       onError: (err) => setError(mensajeError(err)),
@@ -377,6 +387,13 @@ export function FormularioCliente({ cliente, onCerrar, onGuardado }: { cliente: 
             Cliente activo
           </label>
         )}
+        <label className="flex items-start gap-2 rounded-lg border border-borde bg-fondo/60 px-3 py-2.5 text-sm md:col-span-2">
+          <input type="checkbox" checked={f.cuenta_corriente} onChange={(e) => set('cuenta_corriente', e.target.checked)} className="mt-0.5 h-4 w-4 accent-azul" />
+          <span>
+            <b>Cuenta corriente</b>
+            <small className="block text-tinta-3">Al elegirlo en Vender, la venta va sola a su cuenta corriente. Si se le cobra de contado, el sistema pide confirmarlo.</small>
+          </span>
+        </label>
         <label className="flex items-start gap-2 rounded-lg border border-borde bg-fondo/60 px-3 py-2.5 text-sm md:col-span-2">
           <input type="checkbox" checked={f.precio_especial} onChange={(e) => set('precio_especial', e.target.checked)} className="mt-0.5 h-4 w-4 accent-azul" />
           <span>
@@ -534,7 +551,7 @@ export function textoEstadoCuenta(c: Pick<ClienteVista, 'saldo' | 'estado' | 'di
 }
 
 function hojaClientes(filas: ClienteVista[], filtro: Filtro): HojaExcel<ClienteVista> {
-  const que = filtro === 'deudores' ? 'Clientes con saldo' : filtro === 'todos' ? 'Todos los clientes activos' : filtro === 'especiales' ? 'Clientes con precio especial' : 'Clientes desactivados'
+  const que = filtro === 'deudores' ? 'Clientes con saldo' : filtro === 'todos' ? 'Todos los clientes activos' : filtro === 'cuenta_corriente' ? 'Clientes de cuenta corriente' : filtro === 'especiales' ? 'Clientes con precio especial' : 'Clientes desactivados'
   return {
     nombre: 'Cuentas corrientes',
     titulo: ['El Apache Bebidas · Cuentas corrientes', `${que} al ${fecha(new Date())}`],
@@ -548,6 +565,7 @@ function hojaClientes(filas: ClienteVista[], filtro: Filtro): HojaExcel<ClienteV
       { titulo: 'Vence el', valor: (c) => (c.saldo > 0 ? c.vence_el : null), tipo: 'fecha', ancho: 12 },
       { titulo: 'Estado', valor: (c) => textoEstadoCuenta(c), ancho: 20 },
       { titulo: 'Último pago', valor: (c) => c.ultimo_pago, tipo: 'fecha', ancho: 12 },
+      { titulo: 'Cuenta corriente', valor: (c) => (c.cuenta_corriente ? 'Sí' : 'No'), ancho: 15 },
       { titulo: 'Precio especial', valor: (c) => (c.precio_especial ? 'Sí' : 'No'), ancho: 14 },
     ],
   }
