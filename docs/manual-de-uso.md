@@ -22,10 +22,11 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 | Ver precios de venta y stock | Sí | Sí | Sí |
 | Cargar y editar productos, cambiar precios | Sí | Sí | No |
 | Poner precios especiales y marcar clientes con precio especial | Sí | Sí | No |
+| Marcar clientes de cuenta corriente | Sí | Sí | No |
 | Ver costos | Sí | Sí | No |
 | Compras y ajustes de stock | Sí | Sí | No |
 | Gastos | Sí | Sí | No |
-| Anular ventas | Cualquiera | Solo las del día | No |
+| Anular ventas y corregir la forma de pago | Cualquiera | Solo las del día | No |
 | Ver ganancias e informes | Sí | No | No |
 | Usuarios, configuración e importación | Sí | No | No |
 
@@ -55,8 +56,9 @@ Menú **Ventas y repartos**.
 1. En el buscador escribí parte del nombre o el código del producto. Sirven varias palabras en cualquier orden: "speed 473" encuentra "SPEED 12X473ML". Si hay un solo resultado, **Enter** lo agrega; si hay varios, tocá el que corresponda.
 2. Ajustá la cantidad con **+** y **−** o escribiéndola. El sistema no deja vender más de lo que hay en stock.
 3. En **Cliente** escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La **×** lo saca. Si el cliente no existe, botón **Nuevo**. Si el cliente tiene **precio especial**, los precios cambian solos: ver más abajo.
-4. Elegí la **forma de pago**: efectivo, transferencia o cuenta corriente. La cuenta corriente siempre necesita un cliente.
-5. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
+4. Tocá la **forma de pago**: efectivo, transferencia o cuenta corriente. No viene ninguna elegida, salvo que el cliente sea de cuenta corriente: ahí se elige sola. La cuenta corriente siempre necesita un cliente.
+5. Mirá el **cartel** de arriba del botón: dice si el importe se cobra ahora o se suma a la cuenta corriente, y de quién.
+6. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
 
 En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Arriba de la lista está la cantidad de ventas y el total en efectivo, transferencia y cuenta corriente. Tocando el detalle de una venta se despliegan sus productos, cantidades y precios; **Ver el detalle de todas** las abre juntas. Con **Excel** se descarga esa lista.
 
@@ -65,6 +67,20 @@ En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), 
 Si elegís un cliente marcado con precio especial, aparece un aviso y cada producto que tiene precio especial pasa a ese precio. En el renglón se ve el precio especial con el normal tachado al lado. Los productos sin precio especial van al precio normal. Si sacás el cliente, vuelven todos los precios normales.
 
 No hace falta hacer nada más: al confirmar, el sistema cobra el precio especial que corresponde. En el detalle de la venta esos productos figuran con la palabra "especial".
+
+### Clientes de cuenta corriente
+
+Si elegís un cliente marcado como **cuenta corriente**, la forma de pago pasa sola a cuenta corriente. Si igual elegís efectivo o transferencia, al confirmar el sistema pregunta: **Va a la cuenta corriente** o **Sí, pagó con efectivo**. Así no queda como contado una venta que iba a la cuenta.
+
+### Corregir la forma de pago
+
+Si una venta quedó con la forma de pago equivocada, no hace falta anularla. En la lista de ventas, debajo de la forma de pago, tocá **Corregir**, elegí la correcta y escribí el motivo. Si la venta no es de hoy, primero tocá **7 días** o **30 días**.
+
+- Si pasa a cuenta corriente, el importe se suma a la deuda del cliente. El vencimiento se cuenta desde el día de la venta. Si la venta no tenía cliente, hay que elegirlo.
+- Si sale de cuenta corriente, el importe se descuenta de la deuda.
+- El número, la fecha, los precios y el stock no cambian. En el detalle de la venta queda quién la corrigió, cómo estaba y el motivo.
+
+Thiago puede corregir las ventas del día; Lorenzo, cualquiera.
 
 ### Anular una venta
 
@@ -81,6 +97,7 @@ Menú **Cuentas corrientes**. Arriba: total por cobrar, cuentas vencidas y por v
 - **WhatsApp**: arma el mensaje con el nombre, el saldo y el vencimiento y abre el chat del cliente. El texto se cambia en Configuración.
 - Tocando el nombre se abre la **ficha**: datos, saldo, estado y todos los movimientos con el saldo acumulado.
 - **Nuevo cliente** y **Editar datos**: nombre, teléfono (con código de área, para WhatsApp), dirección, zona, CUIT y notas. Un cliente se desactiva, nunca se borra.
+- **Cuenta corriente** (Lorenzo y Thiago): casilla en la ficha del cliente, también al crearlo. Si está tildada, al elegirlo en Vender la venta va sola a su cuenta corriente. Los clientes que ya tenían movimientos de cuenta corriente vienen marcados. En **Mostrar > De cuenta corriente** se ven solo esos clientes.
 - **Precio especial** (Lorenzo y Thiago): casilla en la ficha del cliente. Si está tildada, en cada venta a ese cliente se cobra el precio especial de los productos que lo tienen. En **Mostrar > Con precio especial** se ven solo esos clientes.
 - **Ajuste de saldo** (Lorenzo y Thiago): para corregir un error o cargar una deuda vieja, siempre con motivo.
 - **Excel**: descarga la lista que se está viendo, con saldo, vencimiento y estado de cada cliente.
@@ -176,6 +193,8 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 **Un cliente me pagó por transferencia parte de la deuda.** Cuentas corrientes → Registrar pago → importe, "Transferencia", nota.
 
 **El precio me dio raro.** Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).
+
+**Cargué como contado una venta que era de cuenta corriente.** En la lista de ventas tocá **Corregir** debajo de la forma de pago (Lorenzo cualquier venta, Thiago las del día). No hace falta anularla.
 
 **¿Por qué a un cliente le salió otro precio?** Fijate si tiene precio especial (sale la etiqueta junto al nombre en Cuentas corrientes). Esos clientes pagan el precio especial de cada producto que lo tenga.
 
