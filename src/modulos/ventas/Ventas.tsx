@@ -12,6 +12,7 @@ import { useAvisar } from '@/componentes/Toast'
 import { useProductos, mensajeError } from '@/modulos/productos/api'
 import { useClientes } from '@/modulos/clientes/api'
 import { FormularioCliente } from '@/modulos/clientes/Clientes'
+import { CorregirFormaPago } from './CorregirFormaPago'
 import { SelectorFormaPago } from './SelectorFormaPago'
 import { useAnularVenta, useConfirmarVenta, useVentaItems, useVentas } from './api'
 import { Comprobante } from './Comprobante'
@@ -32,6 +33,7 @@ export function Ventas() {
   const perfil = usePerfil()
   const veCostos = puede(perfil.rol, 'ver_ganancias')
   const anula = puede(perfil.rol, 'anular_ventas')
+  const anulaAntiguas = puede(perfil.rol, 'anular_ventas_antiguas')
   const avisar = useAvisar()
 
   const productos = useProductos()
@@ -47,6 +49,7 @@ export function Ventas() {
   const [comprobante, setComprobante] = useState<string | null>(null)
   const [rango, setRango] = useState<'hoy' | '7' | '30'>('hoy')
   const [anulando, setAnulando] = useState<VentaVista | null>(null)
+  const [corrigiendo, setCorrigiendo] = useState<VentaVista | null>(null)
   const [avisoContado, setAvisoContado] = useState(false)
   const [abiertas, setAbiertas] = useState<Set<string>>(new Set())
   const [nuevoCliente, setNuevoCliente] = useState(false)
@@ -383,6 +386,9 @@ export function Ventas() {
                   </td>
                   <td className="whitespace-nowrap">
                     <Insignia tono={v.forma_pago === 'cuenta_corriente' ? 'aviso' : 'neutro'}>{NOMBRE_FORMA_PAGO[v.forma_pago]}</Insignia>
+                    {anula && v.estado === 'confirmada' && (v.dia === hoy || anulaAntiguas) && (
+                      <button type="button" className="mt-0.5 block text-[12px] text-azul hover:underline" onClick={() => setCorrigiendo(v)} title="Corregir la forma de pago">Corregir</button>
+                    )}
                   </td>
                   <td className="text-right font-semibold whitespace-nowrap">
                     {v.estado === 'anulada' ? <s>{pesos(v.total)}</s> : pesos(v.total)}
@@ -413,6 +419,7 @@ export function Ventas() {
 
       {comprobante && <Comprobante ventaId={comprobante} onCerrar={() => setComprobante(null)} />}
       {anulando && <AnularVenta venta={anulando} onCerrar={() => setAnulando(null)} />}
+      {corrigiendo && <CorregirFormaPago venta={corrigiendo} clientes={clientesActivos} onCerrar={() => setCorrigiendo(null)} />}
       {avisoContado && clienteSel && forma && (
         <Modal
           titulo="Este cliente es de cuenta corriente"
@@ -468,6 +475,11 @@ function DetalleVenta({ venta }: { venta: VentaVista }) {
       </table>
       {venta.vence_el && <div className="mt-1 text-[12.5px] text-tinta-2">Vence el {fecha(venta.vence_el)}</div>}
       {venta.nota && <div className="mt-1 text-[12.5px] text-tinta-2">Nota: {venta.nota}</div>}
+      {venta.forma_pago_anterior && (
+        <div className="mt-1 text-[12.5px] text-tinta-2">
+          Forma de pago corregida{venta.forma_pago_corregida_por_nombre ? ` por ${venta.forma_pago_corregida_por_nombre}` : ''}: estaba en {NOMBRE_FORMA_PAGO[venta.forma_pago_anterior].toLowerCase()}. {venta.forma_pago_motivo}
+        </div>
+      )}
       {venta.estado === 'anulada' && (
         <div className="mt-1 text-[12.5px] text-mal">
           Anulada{venta.anulada_por_nombre ? ` por ${venta.anulada_por_nombre}` : ''}{venta.motivo_anulacion ? `: ${venta.motivo_anulacion}` : ''}

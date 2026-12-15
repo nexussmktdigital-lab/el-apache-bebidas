@@ -959,6 +959,10 @@ export type Database = {
           estado: Database["public"]["Enums"]["estado_venta"]
           fecha: string
           forma_pago: Database["public"]["Enums"]["forma_pago"]
+          forma_pago_anterior: Database["public"]["Enums"]["forma_pago"] | null
+          forma_pago_corregida_en: string | null
+          forma_pago_corregida_por: string | null
+          forma_pago_motivo: string | null
           id: string
           motivo_anulacion: string | null
           nota: string
@@ -977,6 +981,10 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_venta"]
           fecha?: string
           forma_pago: Database["public"]["Enums"]["forma_pago"]
+          forma_pago_anterior?: Database["public"]["Enums"]["forma_pago"] | null
+          forma_pago_corregida_en?: string | null
+          forma_pago_corregida_por?: string | null
+          forma_pago_motivo?: string | null
           id?: string
           motivo_anulacion?: string | null
           nota?: string
@@ -995,6 +1003,10 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_venta"]
           fecha?: string
           forma_pago?: Database["public"]["Enums"]["forma_pago"]
+          forma_pago_anterior?: Database["public"]["Enums"]["forma_pago"] | null
+          forma_pago_corregida_en?: string | null
+          forma_pago_corregida_por?: string | null
+          forma_pago_motivo?: string | null
           id?: string
           motivo_anulacion?: string | null
           nota?: string
@@ -1308,6 +1320,10 @@ export type Database = {
           estado: Database["public"]["Enums"]["estado_venta"] | null
           fecha: string | null
           forma_pago: Database["public"]["Enums"]["forma_pago"] | null
+          forma_pago_anterior: Database["public"]["Enums"]["forma_pago"] | null
+          forma_pago_corregida_en: string | null
+          forma_pago_corregida_por_nombre: string | null
+          forma_pago_motivo: string | null
           ganancia: number | null
           id: string | null
           items: number | null
@@ -1429,6 +1445,15 @@ export type Database = {
         Returns: undefined
       }
       es_superusuario: { Args: never; Returns: boolean }
+      corregir_forma_pago: {
+        Args: {
+          p_cliente_id?: string
+          p_forma: Database["public"]["Enums"]["forma_pago"]
+          p_motivo: string
+          p_venta_id: string
+        }
+        Returns: undefined
+      }
       fecha_ar: { Args: { t: string }; Returns: string }
       guardar_producto: { Args: { p: Json }; Returns: string }
       hoy_ar: { Args: never; Returns: string }

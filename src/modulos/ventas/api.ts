@@ -89,6 +89,17 @@ export function useConfirmarVenta() {
   })
 }
 
+export function useCorregirFormaPago() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (p: { venta_id: string; forma_pago: FormaPago; motivo: string; cliente_id?: string }) => {
+      const { error } = await supabase.rpc('corregir_forma_pago', { p_venta_id: p.venta_id, p_forma: p.forma_pago, p_motivo: p.motivo, p_cliente_id: p.cliente_id })
+      if (error) throw error
+    },
+    onSuccess: () => invalidarVentas(qc),
+  })
+}
+
 export function useAnularVenta() {
   const qc = useQueryClient()
   return useMutation({

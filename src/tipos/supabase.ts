@@ -190,6 +190,10 @@ export type VentaVista = {
   detalle: string | null
   costo_total: number | null
   ganancia: number | null
+  forma_pago_anterior: FormaPago | null
+  forma_pago_motivo: string | null
+  forma_pago_corregida_en: string | null
+  forma_pago_corregida_por_nombre: string | null
 }
 
 export type CcMovimientoVista = {
