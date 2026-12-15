@@ -40,6 +40,8 @@ export interface DatosCliente {
   cuit: string
   notas: string
   activo: boolean
+  /** Paga el precio especial de los productos que lo tienen. */
+  precio_especial: boolean
 }
 
 export function useGuardarCliente() {

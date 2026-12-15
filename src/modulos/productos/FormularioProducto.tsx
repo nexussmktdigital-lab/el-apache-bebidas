@@ -53,6 +53,7 @@ export function FormularioProducto({
     costo_actual: producto?.costo_actual ?? 0,
     margen_pct: producto?.margen_pct ?? 25,
     precio_manual: producto?.precio_manual ?? null,
+    precio_especial: producto?.precio_especial ?? null,
   })
   const [modo, setModo] = useState<Modo>(producto?.precio_manual != null ? 'manual' : 'porcentaje')
   const [pestana, setPestana] = useState<'datos' | 'historial' | 'stock'>('datos')
@@ -65,6 +66,8 @@ export function FormularioProducto({
   const precio = calcularPrecio(f.costo_actual, f.margen_pct, modo === 'manual' ? f.precio_manual : null, redondeo.data ?? 10)
   const bajoCosto = f.costo_actual > 0 && precio < f.costo_actual
   const margenPesos = precio - f.costo_actual
+  const especial = f.precio_especial ?? null
+  const margenEspecial = especial != null ? especial - f.costo_actual : null
 
   async function agregarALista(tipo: 'categoria' | 'marca' | 'proveedor') {
     const nombre = window.prompt(`Nombre de la nueva ${tipo}:`)?.trim()
@@ -85,6 +88,7 @@ export function FormularioProducto({
     if (!f.nombre.trim()) return setError('Escribí el nombre del producto.')
     if (f.unidades_por_bulto < 1) return setError('Las unidades por bulto tienen que ser 1 o más.')
     if (modo === 'manual' && (f.precio_manual == null || f.precio_manual < 0)) return setError('Escribí el precio de venta.')
+    if (especial != null && especial < 0) return setError('El precio especial no puede ser negativo.')
     guardar.mutate(
       { ...f, nombre: f.nombre.trim(), precio_manual: modo === 'manual' ? f.precio_manual : null },
       {
@@ -177,10 +181,19 @@ export function FormularioProducto({
           {historial.data?.map((h) => (
             <div key={h.id} className="flex items-center justify-between gap-3 border-b border-[#F0F0F3] py-2 last:border-b-0">
               <div>
-                <b>{pesos(h.precio_venta)}</b>{' '}
-                <span className="text-tinta-2">
-                  {h.precio_manual != null ? 'a mano' : `costo ${pesos(h.costo)} + ${porcentaje(h.margen_pct)}`}
-                </span>
+                {h.motivo === 'precio especial' ? (
+                  <>
+                    <b>{h.precio_especial != null ? pesos(h.precio_especial) : 'Sin precio especial'}</b> <span className="text-tinta-2">precio especial</span>
+                  </>
+                ) : (
+                  <>
+                    <b>{pesos(h.precio_venta)}</b>{' '}
+                    <span className="text-tinta-2">
+                      {h.precio_manual != null ? 'a mano' : `costo ${pesos(h.costo)} + ${porcentaje(h.margen_pct)}`}
+                      {h.precio_especial != null && ` · especial ${pesos(h.precio_especial)}`}
+                    </span>
+                  </>
+                )}
                 <small className="block text-mudo">
                   {fechaHora(h.fecha)} · {h.motivo}
                 </small>
@@ -284,6 +297,24 @@ export function FormularioProducto({
               </span>
             </div>
             {bajoCosto && <div className="mt-2"><Aviso tono="mal">Atención: el precio queda por debajo del costo.</Aviso></div>}
+          </div>
+
+          <div className="rounded-xl border border-borde bg-fondo/60 p-3.5">
+            <div className="mb-2.5 text-sm font-semibold">Precio especial</div>
+            <div className="grid gap-3 md:grid-cols-3 md:items-end">
+              <Campo etiqueta="Precio especial (opcional)" ayuda="Lo pagan los clientes con precio especial. Vacío: pagan el precio de venta normal.">
+                <Entrada inputMode="numeric" value={especial ?? ''} onChange={(e) => set('precio_especial', aPesos(e.target.value))} placeholder="Sin precio especial" />
+              </Campo>
+              {especial != null && margenEspecial != null && (
+                <div className="pb-6 text-sm text-tinta-2 md:col-span-2">
+                  Margen con precio especial: <b>{pesos(margenEspecial)}</b>
+                  {especial > 0 ? ` (${porcentaje((margenEspecial / especial) * 100)} del precio)` : ''}
+                </div>
+              )}
+            </div>
+            {especial != null && f.costo_actual > 0 && especial < f.costo_actual && (
+              <div className="mt-2"><Aviso tono="mal">Atención: el precio especial queda por debajo del costo.</Aviso></div>
+            )}
           </div>
 
           {error && <div className="rounded-lg bg-mal-tinte px-3 py-2 text-[13px] text-mal">{error}</div>}

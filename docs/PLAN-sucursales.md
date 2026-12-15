@@ -76,9 +76,7 @@ Este plan es una propuesta: no se empieza a escribir código hasta tener el OK.
 
 ### Fase B. Solo si se cotiza y se aprueba aparte
 
-- **Listas de precios especiales.**
-  - Una lista (por ejemplo "Mayoristas") tiene un precio a mano por producto y un grupo de clientes.
-  - Al vender a un cliente de la lista, sale ese precio. Si el producto no tiene precio especial, sale el normal.
+- **Precio especial** (definido con el usuario el 15/12/2026; diseño completo en la sección "Precio especial").
 - **Caja diaria por sucursal.**
   - Apertura con el efectivo inicial.
   - Durante el día: ingresos (ventas en efectivo y cobros de cuentas corrientes en efectivo) y egresos (gastos en efectivo).
@@ -120,3 +118,45 @@ Las reglas se aplican en la base con RLS, por `sucursal_id`: un usuario de Liceo
 2. Copia de seguridad justo antes de cada migración.
 3. `db push` a producción **solo con tu OK en cada uno**.
 4. Las migraciones se hacen de forma que Alta Córdoba siga vendiendo sin cortes: primero se agrega la estructura con todo asignado a Alta Córdoba y después se activan las pantallas.
+
+## Precio especial (propuesta del 15/12/2026)
+
+Cada producto tiene tres precios: costo, precio de venta normal y **precio especial**, que se pone a mano. Algunos clientes están marcados como **cliente con precio especial**. Cuando se le vende a uno de esos clientes, el sistema usa el precio especial de cada producto sin que nadie tenga que hacer nada.
+
+**Decisiones del usuario (15/12/2026)**
+
+- Hay una sola lista de clientes con precio especial.
+- Los precios especiales se cambian siempre a mano. El aumento por porcentaje no los toca.
+
+**Cómo funciona**
+
+- **Producto:** en la ficha aparece el campo "Precio especial", opcional.
+  - Si un producto no tiene precio especial, a estos clientes se les cobra el precio normal.
+  - Si el precio especial queda por debajo del costo, aparece el mismo aviso que con el precio normal.
+- **Cliente:** en la ficha aparece la casilla "Precio especial". En Cuentas corrientes se puede filtrar para ver solo esos clientes.
+- **Vender:**
+  - Al elegir un cliente con precio especial, los precios del carrito cambian solos y cada renglón muestra la etiqueta "precio especial".
+  - Si se saca el cliente, vuelven los precios normales.
+- **El servidor decide el precio:** `confirmar_venta` toma el precio especial si el cliente está marcado y el producto lo tiene. Así nadie puede forzar un precio desde el navegador. La venta guarda el precio cobrado, como hoy.
+- **Lo demás:**
+  - El comprobante, el mensaje de WhatsApp, la ganancia y los informes usan el precio que se cobró.
+  - El Excel de productos suma la columna "Precio especial".
+  - El precio especial es el mismo en las dos sucursales.
+
+**Cambios en la base**
+
+```
+productos          + precio_especial bigint null   (a mano; null = no tiene)
+clientes           + precio_especial boolean not null default false
+precios_historial  + precio_especial               (queda el historial de cada cambio)
+v_productos        + precio_especial
+confirmar_venta    usa el precio especial cuando corresponde
+```
+
+**Permisos**
+
+| | Superusuario | Administración | Ventas y cobros |
+|---|---|---|---|
+| Poner o cambiar el precio especial | Sí | Sí | No |
+| Marcar un cliente con precio especial | Sí | Sí | No |
+| Vender con precio especial | Sí, automático | Sí, automático | Sí, automático |

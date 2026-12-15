@@ -84,6 +84,8 @@ export interface DatosProducto {
   costo_actual: number
   margen_pct: number
   precio_manual: number | null
+  /** Precio a mano para los clientes con precio especial; null = no tiene. */
+  precio_especial?: number | null
 }
 
 function invalidarProductos(qc: ReturnType<typeof useQueryClient>) {
@@ -105,11 +107,11 @@ export function useGuardarProducto() {
   })
 }
 
-/** Cambios chicos desde la tabla: mínimo, activo. */
+/** Cambios chicos desde la tabla: mínimo, activo, precio especial. */
 export function useEditarProducto() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (p: { id: string; cambios: { stock_minimo?: number; activo?: boolean } }) => {
+    mutationFn: async (p: { id: string; cambios: { stock_minimo?: number; activo?: boolean; precio_especial?: number | null } }) => {
       const { error } = await supabase.from('productos').update(p.cambios).eq('id', p.id)
       if (error) throw error
     },

@@ -62,8 +62,13 @@ export function Ventas() {
   }, [productos.data, busqueda])
 
   const enCarrito = (id: string) => carrito.find((r) => r.producto.id === id)?.cantidad ?? 0
-  const total = carrito.reduce((s, r) => s + r.cantidad * r.producto.precio_venta, 0)
   const clienteSel = clientes.data?.find((c) => c.id === clienteId) ?? null
+  // Cliente con precio especial: se usa el precio especial del producto, si lo tiene.
+  // Es solo para mostrar: el precio que se cobra lo decide el servidor al confirmar.
+  const conEspecial = Boolean(clienteSel?.precio_especial)
+  const esEspecial = (p: ProductoVista) => conEspecial && p.precio_especial != null
+  const precioDe = (p: ProductoVista) => (esEspecial(p) ? p.precio_especial! : p.precio_venta)
+  const total = carrito.reduce((s, r) => s + r.cantidad * precioDe(r.producto), 0)
   const clientesActivos = useMemo(() => (clientes.data ?? []).filter((c) => c.activo), [clientes.data])
 
   function agregar(p: ProductoVista, cantidad = 1) {
@@ -193,7 +198,7 @@ export function Ventas() {
                       {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · quedan {p.stock_actual - enCarrito(p.id)}
                     </div>
                   </div>
-                  <b className="whitespace-nowrap">{pesos(p.precio_venta)}</b>
+                  <PrecioRenglon p={p} especial={esEspecial(p)} />
                 </button>
               ))}
             </div>
@@ -235,8 +240,8 @@ export function Ventas() {
                       />{' '}
                       <Boton chico onClick={() => cambiar(r.producto.id, 1)} aria-label="Más"><Plus size={14} /></Boton>
                     </td>
-                    <td className="text-right">{pesos(r.producto.precio_venta)}</td>
-                    <td className="text-right font-semibold">{pesos(r.cantidad * r.producto.precio_venta)}</td>
+                    <td className="text-right"><PrecioRenglon p={r.producto} especial={esEspecial(r.producto)} /></td>
+                    <td className="text-right font-semibold">{pesos(r.cantidad * precioDe(r.producto))}</td>
                     <td className="text-right">
                       <Boton chico variante="fantasma" onClick={() => setCarrito((c) => c.filter((x) => x.producto.id !== r.producto.id))} aria-label="Quitar"><Trash2 size={14} /></Boton>
                     </td>
@@ -267,6 +272,11 @@ export function Ventas() {
                 )}
               </div>
             </Campo>
+            {conEspecial && (
+              <Aviso tono="aviso">
+                <b>{clienteSel!.nombre}</b> tiene precio especial: los productos que lo tienen ya figuran con ese precio.
+              </Aviso>
+            )}
             <Campo etiqueta="Forma de pago">
               <Selector value={forma} onChange={(e) => setForma(e.target.value as FormaPago)}>
                 {(Object.keys(NOMBRE_FORMA_PAGO) as FormaPago[]).map((f) => (
@@ -416,7 +426,10 @@ function DetalleVenta({ venta }: { venta: VentaVista }) {
             <tr key={i.id}>
               <td className="py-0.5">{i.descripcion} <span className="text-tinta-3">({i.unidad})</span></td>
               <td className="py-0.5 text-right">{i.cantidad}</td>
-              <td className="py-0.5 pl-2 text-right whitespace-nowrap">{pesos(i.precio_unitario)}</td>
+              <td className="py-0.5 pl-2 text-right whitespace-nowrap">
+                {i.precio_especial && <span className="mr-1 text-[11px] font-semibold text-aviso">especial</span>}
+                {pesos(i.precio_unitario)}
+              </td>
               <td className="py-0.5 pl-2 text-right font-semibold whitespace-nowrap">{pesos(i.subtotal)}</td>
             </tr>
           ))}
@@ -500,4 +513,17 @@ function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGananci
       { titulo: 'Atendió', valor: (v) => v.usuario, ancho: 14 },
     ],
   }
+}
+
+/** Precio de un producto en Vender; con precio especial muestra la etiqueta y el precio normal tachado. */
+function PrecioRenglon({ p, especial }: { p: ProductoVista; especial: boolean }) {
+  if (!especial) return <b className="whitespace-nowrap">{pesos(p.precio_venta)}</b>
+  return (
+    <span className="inline-flex flex-col items-end leading-tight">
+      <b className="whitespace-nowrap text-aviso">{pesos(p.precio_especial)}</b>
+      <small className="whitespace-nowrap text-tinta-3">
+        precio especial · <s>{pesos(p.precio_venta)}</s>
+      </small>
+    </span>
+  )
 }

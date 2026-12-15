@@ -25,6 +25,7 @@ export function hojaProductos(filas: ProductoVista[], ve: { veCostos: boolean; v
           ] as HojaExcel<ProductoVista>['columnas'])
         : []),
       { titulo: 'Precio de venta', valor: (p) => p.precio_venta, tipo: 'pesos', ancho: 15 },
+      { titulo: 'Precio especial', valor: (p) => p.precio_especial, tipo: 'pesos', ancho: 15 },
       ...(ve.veCostos ? ([{ titulo: 'Precio a mano', valor: (p) => (p.precio_manual != null ? 'Sí' : 'No'), ancho: 13 }] as HojaExcel<ProductoVista>['columnas']) : []),
       ...(ve.veGanancias
         ? ([
@@ -32,7 +33,7 @@ export function hojaProductos(filas: ProductoVista[], ve: { veCostos: boolean; v
             { titulo: 'Margen %', valor: (p) => p.margen_real_pct, tipo: 'porcentaje', ancho: 10 },
           ] as HojaExcel<ProductoVista>['columnas'])
         : []),
-      { titulo: 'Avisos', valor: (p) => [p.stock_bajo && 'Stock en el mínimo', p.bajo_costo && 'Precio bajo costo'].filter(Boolean).join(' · '), ancho: 22 },
+      { titulo: 'Avisos', valor: (p) => [p.stock_bajo && 'Stock en el mínimo', p.bajo_costo && 'Precio bajo costo', p.especial_bajo_costo && 'Precio especial bajo costo'].filter(Boolean).join(' · '), ancho: 22 },
       { titulo: 'Próximo vencimiento', valor: (p) => p.vence_proximo, tipo: 'fecha', ancho: 18 },
       { titulo: 'Estado', valor: (p) => (p.activo ? 'Activo' : 'Desactivado'), ancho: 12 },
     ],

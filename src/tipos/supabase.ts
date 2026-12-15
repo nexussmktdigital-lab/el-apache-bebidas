@@ -51,6 +51,8 @@ export type ProductoVista = {
   bajo_costo: boolean | null
   actualizado_en: string
   vence_proximo: string | null
+  precio_especial: number | null
+  especial_bajo_costo: boolean | null
 }
 
 export type ValorStock = { productos: number; valor_costo: number; en_minimo: number }
@@ -162,6 +164,7 @@ export type ClienteVista = {
   ultimo_pago: string | null
   creado_en: string
   actualizado_en: string
+  precio_especial: boolean
 }
 
 export type VentaVista = {

@@ -48,13 +48,13 @@ export function Productos() {
       if (estado === 'inactivos' && p.activo) return false
       if (categoria && p.categoria_id !== categoria) return false
       if (proveedor && p.proveedor_id !== proveedor) return false
-      if (soloAvisos && !(p.stock_bajo || p.bajo_costo)) return false
+      if (soloAvisos && !(p.stock_bajo || p.bajo_costo || p.especial_bajo_costo)) return false
       if (!coincide(`${p.nombre} ${p.codigo ?? ''} ${p.marca ?? ''} ${p.categoria ?? ''}`, busqueda)) return false
       return true
     })
   }, [productos.data, busqueda, categoria, proveedor, estado, soloAvisos])
 
-  const avisos = (productos.data ?? []).filter((p) => p.activo && (p.stock_bajo || p.bajo_costo)).length
+  const avisos = (productos.data ?? []).filter((p) => p.activo && (p.stock_bajo || p.bajo_costo || p.especial_bajo_costo)).length
 
   return (
     <>
@@ -174,6 +174,7 @@ export function Productos() {
                     {veCostos && <th className="text-right!">Costo<br /><span className="font-normal normal-case tracking-normal">por bulto · por unidad</span></th>}
                     {veCostos && <th className="text-right!">% ganancia</th>}
                     <th className="text-right!">Precio</th>
+                    <th className="text-right!">Precio<br /><span className="font-normal normal-case tracking-normal">especial</span></th>
                     {veGanancias && <th className="text-right!">Margen</th>}
                     <th>Estado</th>
                     {edita && <th></th>}
@@ -206,6 +207,7 @@ export function Productos() {
                   </div>
                   <div className="text-right">
                     <div className="font-titulo text-[17px] font-semibold">{pesos(p.precio_venta)}</div>
+                    {p.precio_especial != null && <div className="text-xs text-azul">especial {pesos(p.precio_especial)}</div>}
                     {veCostos && p.costo_actual != null && <div className="text-xs text-tinta-3">costo {pesos(p.costo_actual)}</div>}
                   </div>
                 </button>
@@ -281,6 +283,21 @@ function Fila({
       },
     )
   }
+  const guardarEspecial = (v: string) => {
+    const limpio = v.replace(/\D/g, '')
+    const n = limpio === '' ? null : Number.parseInt(limpio, 10)
+    if (n === p.precio_especial || (n != null && !Number.isFinite(n))) return
+    editarProducto.mutate(
+      { id: p.id, cambios: { precio_especial: n } },
+      {
+        onSuccess: () =>
+          n == null
+            ? avisar(`${p.nombre}: sin precio especial`)
+            : avisar(p.costo_actual != null && n < p.costo_actual ? 'Atención: el precio especial queda por debajo del costo' : `Precio especial de ${p.nombre}: ${pesos(n)}`, p.costo_actual != null && n < p.costo_actual ? 'mal' : 'ok'),
+        onError: (e) => avisar(mensajeError(e), 'mal'),
+      },
+    )
+  }
   const guardarCosto = (v: string) => {
     const n = Number.parseInt(v.replace(/\D/g, ''), 10)
     if (!Number.isFinite(n) || n < 0 || n === p.costo_actual) return
@@ -339,6 +356,15 @@ function Fila({
           <b>{pesos(p.precio_venta)}</b>
         )}
       </td>
+      <td className="text-right">
+        {edita ? (
+          <input key={p.precio_especial ?? 'sin'} type="text" inputMode="numeric" defaultValue={p.precio_especial ?? ''} placeholder="—" className={claseNum} onBlur={(e) => guardarEspecial(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} aria-label="Precio especial" title="Vacío: los clientes con precio especial pagan el precio normal" />
+        ) : p.precio_especial != null ? (
+          <span className="text-azul">{pesos(p.precio_especial)}</span>
+        ) : (
+          <span className="text-mudo">—</span>
+        )}
+      </td>
       {veGanancias && (
         <td className="text-right whitespace-nowrap">
           {pesos(p.margen_pesos)}
@@ -387,7 +413,8 @@ function Estados({ p }: { p: ProductoVista }) {
       {!p.activo && <Insignia tono="neutro">Desactivado</Insignia>}
       {p.activo && p.stock_bajo && <Insignia tono="mal">Stock bajo</Insignia>}
       {p.activo && p.bajo_costo && <Insignia tono="mal">Bajo costo</Insignia>}
-      {p.activo && !p.stock_bajo && !p.bajo_costo && <Insignia tono="ok">Bien</Insignia>}
+      {p.activo && p.especial_bajo_costo && <Insignia tono="mal">Especial bajo costo</Insignia>}
+      {p.activo && !p.stock_bajo && !p.bajo_costo && !p.especial_bajo_costo && <Insignia tono="ok">Bien</Insignia>}
       {p.precio_manual != null && <Insignia tono="neutro">Precio a mano</Insignia>}
     </>
   )

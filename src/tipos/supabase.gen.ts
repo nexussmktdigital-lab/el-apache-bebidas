@@ -147,6 +147,7 @@ export type Database = {
       }
       clientes: {
         Row: {
+          precio_especial: boolean
           activo: boolean
           actualizado_en: string
           actualizado_por: string | null
@@ -161,6 +162,7 @@ export type Database = {
           zona: string
         }
         Insert: {
+          precio_especial?: boolean
           activo?: boolean
           actualizado_en?: string
           actualizado_por?: string | null
@@ -175,6 +177,7 @@ export type Database = {
           zona?: string
         }
         Update: {
+          precio_especial?: boolean
           activo?: boolean
           actualizado_en?: string
           actualizado_por?: string | null
@@ -638,6 +641,7 @@ export type Database = {
       }
       precios_historial: {
         Row: {
+          precio_especial: number | null
           costo: number
           fecha: string
           id: number
@@ -649,6 +653,7 @@ export type Database = {
           usuario_id: string | null
         }
         Insert: {
+          precio_especial?: number | null
           costo: number
           fecha?: string
           id?: never
@@ -660,6 +665,7 @@ export type Database = {
           usuario_id?: string | null
         }
         Update: {
+          precio_especial?: number | null
           costo?: number
           fecha?: string
           id?: never
@@ -731,6 +737,7 @@ export type Database = {
       }
       productos: {
         Row: {
+          precio_especial: number | null
           activo: boolean
           actualizado_en: string
           actualizado_por: string | null
@@ -749,6 +756,7 @@ export type Database = {
           unidades_por_bulto: number
         }
         Insert: {
+          precio_especial?: number | null
           activo?: boolean
           actualizado_en?: string
           actualizado_por?: string | null
@@ -767,6 +775,7 @@ export type Database = {
           unidades_por_bulto?: number
         }
         Update: {
+          precio_especial?: number | null
           activo?: boolean
           actualizado_en?: string
           actualizado_por?: string | null
@@ -872,6 +881,7 @@ export type Database = {
       }
       venta_items: {
         Row: {
+          precio_especial: boolean
           cantidad: number
           descripcion: string
           id: string
@@ -882,6 +892,7 @@ export type Database = {
           venta_id: string
         }
         Insert: {
+          precio_especial?: boolean
           cantidad: number
           descripcion: string
           id?: string
@@ -892,6 +903,7 @@ export type Database = {
           venta_id: string
         }
         Update: {
+          precio_especial?: boolean
           cantidad?: number
           descripcion?: string
           id?: string
