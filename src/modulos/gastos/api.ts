@@ -33,6 +33,7 @@ function invalidar(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: clavesGastos.gastos })
   void qc.invalidateQueries({ queryKey: clavesGastos.categorias })
   void qc.invalidateQueries({ queryKey: ['balance'] })
+  void qc.invalidateQueries({ queryKey: ['caja'] })
   void qc.invalidateQueries({ queryKey: ['auditoria'] })
 }
 

@@ -68,6 +68,7 @@ export function invalidarVentas(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: ['lotes-por-vencer'] })
   void qc.invalidateQueries({ queryKey: ['clientes'] })
   void qc.invalidateQueries({ queryKey: ['cc-movimientos'] })
+  void qc.invalidateQueries({ queryKey: ['caja'] })
   void qc.invalidateQueries({ queryKey: ['auditoria'] })
 }
 

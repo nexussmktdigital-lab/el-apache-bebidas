@@ -16,6 +16,7 @@ import { CorregirFormaPago } from './CorregirFormaPago'
 import { SelectorFormaPago } from './SelectorFormaPago'
 import { useAnularVenta, useConfirmarVenta, useVentaItems, useVentas } from './api'
 import { Comprobante } from './Comprobante'
+import { AvisoCajaCerrada } from '@/modulos/caja/AvisoCajaCerrada'
 import { BotonExcel } from '@/componentes/BotonExcel'
 import { nombreArchivo, type HojaExcel } from '@/lib/excel'
 
@@ -180,6 +181,7 @@ export function Ventas() {
   return (
     <>
       <p className="mb-4 text-tinta-2">Armá la venta con todos los productos que haga falta. Puede ir a nombre de un cliente o sin cliente. Al confirmar, el stock baja solo.</p>
+      <AvisoCajaCerrada />
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
         <Panel titulo="Nueva venta">

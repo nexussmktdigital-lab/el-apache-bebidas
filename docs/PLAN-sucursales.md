@@ -77,10 +77,7 @@ Este plan es una propuesta: no se empieza a escribir código hasta tener el OK.
 ### Fase B. Solo si se cotiza y se aprueba aparte
 
 - **Precio especial** (definido con el usuario el 15/12/2026; diseño completo en la sección "Precio especial").
-- **Caja diaria por sucursal.**
-  - Apertura con el efectivo inicial.
-  - Durante el día: ingresos (ventas en efectivo y cobros de cuentas corrientes en efectivo) y egresos (gastos en efectivo).
-  - Cierre con lo contado: el sistema muestra la diferencia y queda registrado quién abrió y quién cerró.
+- **Caja diaria** (hecha el 15/12/2026; diseño completo en la sección "Caja diaria").
 
 ## Cambios en la base (fases 1 y 2)
 
@@ -160,3 +157,27 @@ confirmar_venta    usa el precio especial cuando corresponde
 | Poner o cambiar el precio especial | Sí | Sí | No |
 | Marcar un cliente con precio especial | Sí | Sí | No |
 | Vender con precio especial | Sí, automático | Sí, automático | Sí, automático |
+
+## Caja diaria (hecha el 15/12/2026)
+
+Cada día se abre la caja con el efectivo que hay y se cierra contando lo que quedó. El sistema calcula cuánto efectivo tendría que haber y guarda la diferencia.
+
+**Definiciones**
+
+- Una sola caja por local: el efectivo que cobra Patricia entra en la misma.
+- Se puede vender y cobrar con la caja cerrada, con un aviso. Ese efectivo queda sin caja y se suma a lo que se propone al abrir.
+- Abren, cierran, cargan movimientos y ven el historial Lorenzo y Thiago. Patricia ve solo la caja abierta, sin el detalle de los gastos.
+- Una caja cerrada no se modifica.
+
+**Cómo está hecho** (migración `20261215000014_caja_diaria.sql`)
+
+```
+cajas              una fila por caja; una sola abierta a la vez
+caja_movimientos   libro de movimientos: no se modifica ni se borra
+abrir_caja · movimiento_caja · cerrar_caja
+v_cajas (totales) · v_caja_movimientos · v_caja_apertura (efectivo propuesto)
+```
+
+Las ventas, los cobros y los gastos dejan su renglón solos, con disparadores, en la caja que está abierta en ese momento. De una venta de otra caja, solo la anulación en efectivo mueve la caja de hoy; corregir la forma de pago, anular un gasto viejo o cargar un gasto con fecha anterior a la apertura, no.
+
+Con la sucursal Liceo, cada sucursal tiene su caja: se suma `sucursal_id` a `cajas` y el índice de "una sola abierta" pasa a ser por sucursal.

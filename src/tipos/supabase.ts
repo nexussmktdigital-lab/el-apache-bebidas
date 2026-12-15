@@ -274,3 +274,51 @@ export type TopProducto = {
 }
 
 export type VentasCategoria = { categoria: string; ventas: number; porcentaje: number }
+
+// ---- Caja diaria ----
+
+export type OrigenCaja = Enums['origen_caja']
+
+/** Totales con signo: lo que sale viene en negativo. */
+export type CajaVista = {
+  id: string
+  dia: string
+  efectivo_inicial: number
+  abierta_en: string
+  abierta_por_nombre: string | null
+  cerrada_en: string | null
+  cerrada_por_nombre: string | null
+  efectivo_contado: number | null
+  diferencia: number | null
+  nota_cierre: string
+  esperado: number
+  ventas: number
+  devoluciones: number
+  cobros: number
+  gastos: number
+  entradas: number
+  salidas: number
+  ventas_transferencia: number
+  cobros_transferencia: number
+  ventas_cuenta_corriente: number
+}
+
+export type CajaMovimientoVista = {
+  id: number
+  caja_id: string | null
+  fecha: string
+  origen: OrigenCaja
+  medio: FormaPago
+  importe: number
+  motivo: string
+  venta_id: string | null
+  venta_numero: number | null
+  cliente: string | null
+  gasto_categoria: string | null
+  gasto_pagado_a: string | null
+  gasto_detalle: string | null
+  usuario: string | null
+}
+
+/** Último cierre, para proponer con cuánto abrir. sin_caja: efectivo que se movió después, sin caja abierta. */
+export type CajaApertura = { cerrada_en: string; efectivo_contado: number; sin_caja: number }

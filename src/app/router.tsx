@@ -11,6 +11,7 @@ import { Movimientos } from '@/modulos/stock/Movimientos'
 import { Compras } from '@/modulos/compras/Compras'
 import { Ventas } from '@/modulos/ventas/Ventas'
 import { Clientes } from '@/modulos/clientes/Clientes'
+import { Caja } from '@/modulos/caja/Caja'
 import { Gastos } from '@/modulos/gastos/Gastos'
 import { Informes } from '@/modulos/informes/Informes'
 import { Importacion } from '@/modulos/importacion/Importacion'
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
           { path: '/productos/listas', element: <RutaPorRol pantalla="productos"><RutaPorAccion accion="editar_productos"><Listas /></RutaPorAccion></RutaPorRol> },
           { path: '/productos/movimientos', element: <RutaPorRol pantalla="productos"><RutaPorAccion accion="ajustar_stock"><Movimientos /></RutaPorAccion></RutaPorRol> },
           { path: '/compras', element: <RutaPorRol pantalla="compras"><Compras /></RutaPorRol> },
+          { path: '/caja', element: <RutaPorRol pantalla="caja"><Caja /></RutaPorRol> },
           { path: '/gastos', element: <RutaPorRol pantalla="gastos"><Gastos /></RutaPorRol> },
           { path: '/informes', element: <RutaPorRol pantalla="informes"><Informes /></RutaPorRol> },
           { path: '/usuarios', element: <RutaPorRol pantalla="usuarios"><Usuarios /></RutaPorRol> },

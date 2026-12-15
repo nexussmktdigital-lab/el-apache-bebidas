@@ -136,6 +136,7 @@ const NOMBRE_TABLA: Record<string, string> = {
   categorias: 'una categoría',
   marcas: 'una marca',
   proveedores: 'un proveedor',
+  cajas: 'la caja',
 }
 
 type Registro = Record<string, unknown>
@@ -158,6 +159,7 @@ function describir(m: Auditoria): string {
     if (antes && antes.activo !== despues.activo) return despues.activo ? `reactivó el producto ${nombre}` : `desactivó el producto ${nombre}`
     return `editó el producto ${nombre}`
   }
+  if (tabla === 'cajas') return m.accion === 'insert' ? 'abrió la caja' : 'cerró la caja'
   const verbo = m.accion === 'insert' ? 'creó' : m.accion === 'update' ? 'modificó' : 'eliminó'
   return `${verbo} ${que}`
 }

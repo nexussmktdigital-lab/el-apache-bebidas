@@ -6,6 +6,7 @@ import {
   Package,
   Truck,
   Wallet,
+  Banknote,
   BarChart3,
   ShieldCheck,
   Settings,
@@ -46,6 +47,7 @@ export const GRUPOS: GrupoNav[] = [
   {
     titulo: 'Administración',
     items: [
+      { pantalla: 'caja', ruta: '/caja', titulo: 'Caja diaria', corto: 'Caja', icono: Banknote },
       { pantalla: 'gastos', ruta: '/gastos', titulo: 'Gastos', corto: 'Gastos', icono: Wallet },
       { pantalla: 'informes', ruta: '/informes', titulo: 'Informes', corto: 'Informes', icono: BarChart3 },
       { pantalla: 'usuarios', ruta: '/usuarios', titulo: 'Usuarios', corto: 'Usuarios', icono: ShieldCheck },

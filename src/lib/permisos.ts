@@ -7,6 +7,7 @@ export type Pantalla =
   | 'inicio'
   | 'ventas'
   | 'clientes'
+  | 'caja'
   | 'productos'
   | 'compras'
   | 'gastos'
@@ -28,14 +29,15 @@ export type Accion =
   | 'editar_clientes'
   | 'registrar_pagos'
   | 'cargar_gastos'
+  | 'manejar_caja'
   | 'ver_informes'
   | 'administrar_usuarios'
   | 'importar_datos'
 
 const PANTALLAS: Record<RolUsuario, Pantalla[]> = {
-  superusuario: ['inicio', 'ventas', 'clientes', 'productos', 'compras', 'gastos', 'informes', 'usuarios', 'configuracion', 'importacion'],
-  administracion: ['inicio', 'ventas', 'clientes', 'productos', 'compras', 'gastos'],
-  reparto: ['inicio', 'ventas', 'clientes', 'productos'],
+  superusuario: ['inicio', 'ventas', 'clientes', 'productos', 'compras', 'caja', 'gastos', 'informes', 'usuarios', 'configuracion', 'importacion'],
+  administracion: ['inicio', 'ventas', 'clientes', 'productos', 'compras', 'caja', 'gastos'],
+  reparto: ['inicio', 'ventas', 'clientes', 'productos', 'caja'],
 }
 
 const ACCIONES: Record<RolUsuario, Accion[]> = {
@@ -52,6 +54,7 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'editar_clientes',
     'registrar_pagos',
     'cargar_gastos',
+    'manejar_caja',
     'ver_informes',
     'administrar_usuarios',
     'importar_datos',
@@ -67,6 +70,7 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'editar_clientes',
     'registrar_pagos',
     'cargar_gastos',
+    'manejar_caja',
   ],
   reparto: ['vender', 'registrar_pagos'],
 }
@@ -87,6 +91,6 @@ export const NOMBRE_ROL: Record<RolUsuario, string> = {
 
 export const DESCRIPCION_ROL: Record<RolUsuario, string> = {
   superusuario: 'Ve y hace todo, incluidos ganancias, informes, usuarios y configuración.',
-  administracion: 'Productos, compras, ventas, cuentas corrientes y gastos. Ve costos y cambia precios, pero no ve ganancias.',
+  administracion: 'Productos, compras, ventas, cuentas corrientes, caja y gastos. Ve costos y cambia precios, pero no ve ganancias.',
   reparto: 'Solo vende y cobra. No ve costos, no cambia precios.',
 }

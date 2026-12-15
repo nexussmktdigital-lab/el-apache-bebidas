@@ -10,12 +10,15 @@ describe('permisos por rol', () => {
     expect(puedeVer('reparto', 'informes')).toBe(false)
     expect(puedeVer('reparto', 'compras')).toBe(false)
     expect(puedeVer('reparto', 'gastos')).toBe(false)
+    expect(puedeVer('reparto', 'caja')).toBe(true)
+    expect(puede('reparto', 'manejar_caja')).toBe(false)
   })
 
   it('Administración (Thiago) ve costos pero no ganancias, informes ni usuarios', () => {
     expect(puede('administracion', 'ver_costos')).toBe(true)
     expect(puede('administracion', 'ver_ganancias')).toBe(false)
     expect(puede('administracion', 'anular_ventas')).toBe(true)
+    expect(puede('administracion', 'manejar_caja')).toBe(true)
     expect(puede('administracion', 'anular_ventas_antiguas')).toBe(false)
     expect(puedeVer('administracion', 'informes')).toBe(false)
     expect(puedeVer('administracion', 'usuarios')).toBe(false)

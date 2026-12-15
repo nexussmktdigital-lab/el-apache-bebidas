@@ -47,6 +47,88 @@ export type Database = {
         }
         Relationships: []
       }
+      caja_movimientos: {
+        Row: {
+          caja_id: string | null
+          cc_movimiento_id: number | null
+          fecha: string
+          gasto_id: string | null
+          id: number
+          importe: number
+          medio: Database["public"]["Enums"]["forma_pago"]
+          motivo: string
+          origen: Database["public"]["Enums"]["origen_caja"]
+          usuario_id: string | null
+          venta_id: string | null
+        }
+        Insert: {
+          caja_id?: string | null
+          cc_movimiento_id?: number | null
+          fecha?: string
+          gasto_id?: string | null
+          id?: number
+          importe: number
+          medio: Database["public"]["Enums"]["forma_pago"]
+          motivo?: string
+          origen: Database["public"]["Enums"]["origen_caja"]
+          usuario_id?: string | null
+          venta_id?: string | null
+        }
+        Update: {
+          caja_id?: string | null
+          cc_movimiento_id?: number | null
+          fecha?: string
+          gasto_id?: string | null
+          id?: number
+          importe?: number
+          medio?: Database["public"]["Enums"]["forma_pago"]
+          motivo?: string
+          origen?: Database["public"]["Enums"]["origen_caja"]
+          usuario_id?: string | null
+          venta_id?: string | null
+        }
+        Relationships: []
+      }
+      cajas: {
+        Row: {
+          abierta_en: string
+          abierta_por: string | null
+          cerrada_en: string | null
+          cerrada_por: string | null
+          dia: string
+          diferencia: number | null
+          efectivo_contado: number | null
+          efectivo_esperado: number | null
+          efectivo_inicial: number
+          id: string
+          nota_cierre: string
+        }
+        Insert: {
+          abierta_en?: string
+          abierta_por?: string | null
+          cerrada_en?: string | null
+          cerrada_por?: string | null
+          dia?: string
+          efectivo_contado?: number | null
+          efectivo_esperado?: number | null
+          efectivo_inicial: number
+          id?: string
+          nota_cierre?: string
+        }
+        Update: {
+          abierta_en?: string
+          abierta_por?: string | null
+          cerrada_en?: string | null
+          cerrada_por?: string | null
+          dia?: string
+          efectivo_contado?: number | null
+          efectivo_esperado?: number | null
+          efectivo_inicial?: number
+          id?: string
+          nota_cierre?: string
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           activo: boolean
@@ -1047,6 +1129,58 @@ export type Database = {
         }
         Relationships: []
       }
+      v_caja_apertura: {
+        Row: {
+          cerrada_en: string | null
+          efectivo_contado: number | null
+          sin_caja: number | null
+        }
+        Relationships: []
+      }
+      v_caja_movimientos: {
+        Row: {
+          caja_id: string | null
+          cliente: string | null
+          fecha: string | null
+          gasto_categoria: string | null
+          gasto_detalle: string | null
+          gasto_pagado_a: string | null
+          id: number | null
+          importe: number | null
+          medio: Database["public"]["Enums"]["forma_pago"] | null
+          motivo: string | null
+          origen: Database["public"]["Enums"]["origen_caja"] | null
+          usuario: string | null
+          venta_id: string | null
+          venta_numero: number | null
+        }
+        Relationships: []
+      }
+      v_cajas: {
+        Row: {
+          abierta_en: string | null
+          abierta_por_nombre: string | null
+          cerrada_en: string | null
+          cerrada_por_nombre: string | null
+          cobros: number | null
+          cobros_transferencia: number | null
+          devoluciones: number | null
+          dia: string | null
+          diferencia: number | null
+          efectivo_contado: number | null
+          efectivo_inicial: number | null
+          entradas: number | null
+          esperado: number | null
+          gastos: number | null
+          id: string | null
+          nota_cierre: string | null
+          salidas: number | null
+          ventas: number | null
+          ventas_cuenta_corriente: number | null
+          ventas_transferencia: number | null
+        }
+        Relationships: []
+      }
       v_cc_movimientos: {
         Row: {
           cliente_id: string | null
@@ -1363,6 +1497,7 @@ export type Database = {
       }
     }
     Functions: {
+      abrir_caja: { Args: { p_efectivo_inicial: number }; Returns: string }
       ajustar_cc: {
         Args: {
           p_cliente_id: string
@@ -1445,6 +1580,10 @@ export type Database = {
         Returns: undefined
       }
       es_superusuario: { Args: never; Returns: boolean }
+      cerrar_caja: {
+        Args: { p_caja_id: string; p_efectivo_contado: number; p_nota?: string }
+        Returns: number
+      }
       corregir_forma_pago: {
         Args: {
           p_cliente_id?: string
@@ -1509,6 +1648,10 @@ export type Database = {
       }
       redondeo_configurado: { Args: never; Returns: number }
       registrar_compra: { Args: { p: Json }; Returns: string }
+      movimiento_caja: {
+        Args: { p_monto: number; p_motivo: string; p_tipo: string }
+        Returns: number
+      }
       registrar_pago: {
         Args: {
           p_cliente_id: string
@@ -1534,6 +1677,15 @@ export type Database = {
       estado_venta: "confirmada" | "anulada"
       forma_pago: "efectivo" | "transferencia" | "cuenta_corriente"
       motivo_ajuste: "rotura" | "vencido" | "conteo" | "otro"
+      origen_caja:
+        | "venta"
+        | "correccion"
+        | "anulacion"
+        | "cobro"
+        | "gasto"
+        | "gasto_anulado"
+        | "entrada"
+        | "salida"
       rol_usuario: "superusuario" | "administracion" | "reparto"
       tipo_cc: "saldo_inicial" | "venta" | "pago" | "anulacion_venta" | "ajuste"
       tipo_movimiento:
@@ -1673,6 +1825,16 @@ export const Constants = {
       estado_venta: ["confirmada", "anulada"],
       forma_pago: ["efectivo", "transferencia", "cuenta_corriente"],
       motivo_ajuste: ["rotura", "vencido", "conteo", "otro"],
+      origen_caja: [
+        "venta",
+        "correccion",
+        "anulacion",
+        "cobro",
+        "gasto",
+        "gasto_anulado",
+        "entrada",
+        "salida",
+      ],
       rol_usuario: ["superusuario", "administracion", "reparto"],
       tipo_cc: ["saldo_inicial", "venta", "pago", "anulacion_venta", "ajuste"],
       tipo_movimiento: [

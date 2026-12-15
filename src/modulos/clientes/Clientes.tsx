@@ -14,6 +14,7 @@ import { mensajeError } from '@/modulos/productos/api'
 import { useAjustarCc, useCcMovimientos, useClientes, useGuardarCliente, useRegistrarPago, type DatosCliente } from './api'
 import { enlaceWhatsApp, mensajeCuenta } from './whatsapp'
 import { BotonExcel } from '@/componentes/BotonExcel'
+import { AvisoCajaCerrada } from '@/modulos/caja/AvisoCajaCerrada'
 import { nombreArchivo, type HojaExcel } from '@/lib/excel'
 
 type Filtro = 'deudores' | 'todos' | 'cuenta_corriente' | 'especiales' | 'inactivos'
@@ -468,6 +469,7 @@ function RegistrarPago({ cliente, onCerrar }: { cliente: ClienteVista; onCerrar:
           {cliente.saldo > 0 && <Boton chico onClick={() => setImporte(String(cliente.saldo))}>Todo el saldo</Boton>}
           {cliente.saldo > 0 && <Boton chico onClick={() => setImporte(String(Math.round(cliente.saldo / 2)))}>La mitad</Boton>}
         </div>
+        {medio === 'efectivo' && <AvisoCajaCerrada />}
         <Campo etiqueta="Nota" ayuda="Opcional. Ej.: cobrado en el reparto.">
           <Entrada value={nota} onChange={(e) => setNota(e.target.value)} />
         </Campo>

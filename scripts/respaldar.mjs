@@ -20,7 +20,8 @@ if (!ref) {
 const TABLAS = [
   'configuracion', 'perfiles', 'categorias', 'marcas', 'proveedores', 'productos', 'producto_costos',
   'precios_historial', 'compras', 'compra_items', 'lotes', 'movimientos_stock', 'clientes', 'ventas',
-  'venta_items', 'venta_item_costos', 'cc_movimientos', 'gasto_categorias', 'gastos', 'auditoria',
+  'venta_items', 'venta_item_costos', 'cc_movimientos', 'gasto_categorias', 'gastos', 'cajas',
+  'caja_movimientos', 'auditoria',
 ]
 
 const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
