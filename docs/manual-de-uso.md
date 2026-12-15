@@ -26,6 +26,8 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 | Ver costos | Sí | Sí | No |
 | Compras y ajustes de stock | Sí | Sí | No |
 | Gastos | Sí | Sí | No |
+| Abrir y cerrar la caja, cargar entradas y salidas, ver cajas anteriores | Sí | Sí | No |
+| Ver la caja abierta | Sí | Sí | Sí |
 | Anular ventas y corregir la forma de pago | Cualquiera | Solo las del día | No |
 | Ver ganancias e informes | Sí | No | No |
 | Usuarios, configuración e importación | Sí | No | No |
@@ -61,6 +63,12 @@ Menú **Ventas y repartos**.
 6. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
 
 En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Arriba de la lista está la cantidad de ventas y el total en efectivo, transferencia y cuenta corriente. Tocando el detalle de una venta se despliegan sus productos, cantidades y precios; **Ver el detalle de todas** las abre juntas. Con **Excel** se descarga esa lista.
+
+### Comprobante de Fideos Baguel
+
+Si **todos** los productos de la venta son fideos Baguel, el comprobante sale solo con el logo y el nombre de **Fideos Baguel**: en pantalla, impreso, en el PDF y por WhatsApp. Con un solo producto de otra cosa, sale como El Apache Bebidas.
+
+El sistema lo reconoce por la ficha del producto: marca **BAGUEL** y categoría **FIDEOS**. Al cargar un fideo nuevo, poné las dos.
 
 ### Clientes con precio especial
 
@@ -145,9 +153,27 @@ Una compra no se borra. Si hubo un error, se corrige con un ajuste de stock y, s
 
 ---
 
-## 7. Gastos
+## 7. Gastos y caja diaria
+
+### Gastos
 
 Menú **Gastos** (Lorenzo y Thiago). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón **Categorías**. Un gasto no se edita: se anula con motivo y se carga de nuevo. Todo gasto entra en el balance. Con **Excel** se descarga la lista del período elegido.
+
+### Caja diaria
+
+Menú **Caja diaria**. Hay una sola caja para todo el local: el efectivo que cobra Patricia también entra ahí.
+
+1. **Abrir la caja** (Lorenzo o Thiago): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.
+2. Durante el día se suman solos las **ventas** y los **cobros** en efectivo, y se restan los **gastos** en efectivo. Las transferencias y las ventas en cuenta corriente se muestran aparte, porque no pasan por el cajón.
+3. **Entra plata** y **Sale plata**: para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.
+4. **Cerrar caja**: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota.
+
+Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día. En **Cajas anteriores** (Lorenzo y Thiago) están las cajas cerradas, con sus movimientos, la diferencia y la nota, y se descargan con **Excel**.
+
+- **Con la caja cerrada** se puede vender y cobrar igual: aparece un aviso. Ese efectivo no queda en ninguna caja, pero el sistema lo suma a lo que propone en la próxima apertura.
+- **Anular una venta en efectivo** de otro día resta de la caja de hoy, porque se devuelve la plata. Si no se devolvió nada, cargá el mismo importe en **Entra plata** con el motivo.
+- **Corregir la forma de pago** de una venta de otro día no mueve la caja de hoy.
+- Un **gasto con fecha anterior** a la apertura, o anular un gasto de otra caja, tampoco la mueve.
 
 ---
 
@@ -195,6 +221,8 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 **El precio me dio raro.** Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).
 
 **Cargué como contado una venta que era de cuenta corriente.** En la lista de ventas tocá **Corregir** debajo de la forma de pago (Lorenzo cualquier venta, Thiago las del día). No hace falta anularla.
+
+**Cerré la caja y me olvidé una venta.** Cargá la venta igual. Si ya abriste otra caja, entra en esa; si no, se tiene en cuenta en la próxima apertura.
 
 **¿Por qué a un cliente le salió otro precio?** Fijate si tiene precio especial (sale la etiqueta junto al nombre en Cuentas corrientes). Esos clientes pagan el precio especial de cada producto que lo tenga.
 

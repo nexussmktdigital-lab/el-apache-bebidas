@@ -108,6 +108,18 @@
 <td align="center">No</td>
 </tr>
 <tr>
+<td>Abrir y cerrar la caja, cargar entradas y salidas, ver cajas anteriores</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Ver la caja abierta</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+</tr>
+<tr>
 <td>Anular ventas y corregir la forma de pago</td>
 <td align="center">Cualquiera</td>
 <td align="center">Solo las del día</td>
@@ -151,6 +163,9 @@
 <li><strong>Confirmar venta</strong>. El stock baja en ese momento y se abre el <strong>comprobante</strong> para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con <strong>Enviar por WhatsApp</strong> se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.</li>
 </ol>
 <p>En &quot;Ventas de hoy&quot; se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Arriba de la lista está la cantidad de ventas y el total en efectivo, transferencia y cuenta corriente. Tocando el detalle de una venta se despliegan sus productos, cantidades y precios; <strong>Ver el detalle de todas</strong> las abre juntas. Con <strong>Excel</strong> se descarga esa lista.</p>
+<h3>Comprobante de Fideos Baguel</h3>
+<p>Si <strong>todos</strong> los productos de la venta son fideos Baguel, el comprobante sale solo con el logo y el nombre de <strong>Fideos Baguel</strong>: en pantalla, impreso, en el PDF y por WhatsApp. Con un solo producto de otra cosa, sale como El Apache Bebidas.</p>
+<p>El sistema lo reconoce por la ficha del producto: marca <strong>BAGUEL</strong> y categoría <strong>FIDEOS</strong>. Al cargar un fideo nuevo, poné las dos.</p>
 <h3>Clientes con precio especial</h3>
 <p>Si elegís un cliente marcado con precio especial, aparece un aviso y cada producto que tiene precio especial pasa a ese precio. En el renglón se ve el precio especial con el normal tachado al lado. Los productos sin precio especial van al precio normal. Si sacás el cliente, vuelven todos los precios normales.</p>
 <p>No hace falta hacer nada más: al confirmar, el sistema cobra el precio especial que corresponde. En el detalle de la venta esos productos figuran con la palabra &quot;especial&quot;.</p>
@@ -214,8 +229,24 @@
 <p>Al ingresar, el stock sube, el costo del producto pasa a ser el último costo de compra y el precio de venta se recalcula solo (si es con porcentaje). Cada ingreso queda como un lote con su vencimiento; al vender sale primero lo que vence antes.</p>
 <p>Una compra no se borra. Si hubo un error, se corrige con un ajuste de stock y, si hace falta, el costo del producto.</p>
 <hr>
-<h2>7. Gastos</h2>
+<h2>7. Gastos y caja diaria</h2>
+<h3>Gastos</h3>
 <p>Menú <strong>Gastos</strong> (Lorenzo y Thiago). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón <strong>Categorías</strong>. Un gasto no se edita: se anula con motivo y se carga de nuevo. Todo gasto entra en el balance. Con <strong>Excel</strong> se descarga la lista del período elegido.</p>
+<h3>Caja diaria</h3>
+<p>Menú <strong>Caja diaria</strong>. Hay una sola caja para todo el local: el efectivo que cobra Patricia también entra ahí.</p>
+<ol>
+<li><strong>Abrir la caja</strong> (Lorenzo o Thiago): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.</li>
+<li>Durante el día se suman solos las <strong>ventas</strong> y los <strong>cobros</strong> en efectivo, y se restan los <strong>gastos</strong> en efectivo. Las transferencias y las ventas en cuenta corriente se muestran aparte, porque no pasan por el cajón.</li>
+<li><strong>Entra plata</strong> y <strong>Sale plata</strong>: para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.</li>
+<li><strong>Cerrar caja</strong>: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota.</li>
+</ol>
+<p>Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día. En <strong>Cajas anteriores</strong> (Lorenzo y Thiago) están las cajas cerradas, con sus movimientos, la diferencia y la nota, y se descargan con <strong>Excel</strong>.</p>
+<ul>
+<li><strong>Con la caja cerrada</strong> se puede vender y cobrar igual: aparece un aviso. Ese efectivo no queda en ninguna caja, pero el sistema lo suma a lo que propone en la próxima apertura.</li>
+<li><strong>Anular una venta en efectivo</strong> de otro día resta de la caja de hoy, porque se devuelve la plata. Si no se devolvió nada, cargá el mismo importe en <strong>Entra plata</strong> con el motivo.</li>
+<li><strong>Corregir la forma de pago</strong> de una venta de otro día no mueve la caja de hoy.</li>
+<li>Un <strong>gasto con fecha anterior</strong> a la apertura, o anular un gasto de otra caja, tampoco la mueve.</li>
+</ul>
 <hr>
 <h2>8. Informes</h2>
 <p>Menú <strong>Informes</strong> (solo Lorenzo). Balance del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado. Atajos para hoy, 7 días, este mes, mes anterior, 30 días y este año; o rango a mano. Vista por día o por mes. Las ventas anuladas y los gastos anulados no cuentan. Cada importe muestra debajo cuánto era en el <strong>período comparado</strong> y la variación en %. &quot;Comparar con&quot;: <strong>Período anterior</strong> (este mes se compara con los mismos días del mes anterior; un rango cualquiera, con los mismos días justo antes), <strong>Otra fecha</strong> (elegís desde qué día, con la misma cantidad de días) o <strong>Sin comparar</strong>. <strong>Excel</strong> descarga el balance con la comparación y el detalle por día o por mes.</p>
@@ -247,6 +278,7 @@
 <p><strong>Un cliente me pagó por transferencia parte de la deuda.</strong> Cuentas corrientes → Registrar pago → importe, &quot;Transferencia&quot;, nota.</p>
 <p><strong>El precio me dio raro.</strong> Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).</p>
 <p><strong>Cargué como contado una venta que era de cuenta corriente.</strong> En la lista de ventas tocá <strong>Corregir</strong> debajo de la forma de pago (Lorenzo cualquier venta, Thiago las del día). No hace falta anularla.</p>
+<p><strong>Cerré la caja y me olvidé una venta.</strong> Cargá la venta igual. Si ya abriste otra caja, entra en esa; si no, se tiene en cuenta en la próxima apertura.</p>
 <p><strong>¿Por qué a un cliente le salió otro precio?</strong> Fijate si tiene precio especial (sale la etiqueta junto al nombre en Cuentas corrientes). Esos clientes pagan el precio especial de cada producto que lo tenga.</p>
 <p><strong>Aumenté los precios y los especiales quedaron igual.</strong> Es así a propósito: los precios especiales se cambian siempre a mano, producto por producto, en la columna Precio especial o en la ficha.</p>
 <p><strong>Un producto dejó de venderse o es de temporada.</strong> Tocá el ojo en su fila para desactivarlo. No se borra: conserva su historial y se vuelve a activar cuando haga falta.</p>
