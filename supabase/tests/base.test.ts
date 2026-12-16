@@ -6,6 +6,8 @@ describe('perfiles y roles', () => {
     await como('servidor', async (c) => {
       const r = await c.query(`select nombre, rol::text, activo from public.perfiles order by nombre`)
       expect(r.rows).toEqual([
+        { nombre: 'CAMI', rol: 'reparto', activo: true },
+        { nombre: 'ENCARGADA', rol: 'administracion', activo: true },
         { nombre: 'EX EMPLEADO', rol: 'administracion', activo: false },
         { nombre: 'LORENA', rol: 'administracion', activo: true },
         { nombre: 'LORENZO', rol: 'superusuario', activo: true },

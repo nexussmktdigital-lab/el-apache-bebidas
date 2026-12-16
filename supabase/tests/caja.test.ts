@@ -164,7 +164,7 @@ describe('caja diaria', () => {
       await debeFallar(c, 'no tenés permiso', `select public.movimiento_caja('entrada', 100, 'x')`)
       await debeFallar(c, 'permission denied', `insert into public.caja_movimientos (caja_id, origen, medio, importe) values ($1, 'venta', 'efectivo', 1)`, [id])
       await debeFallar(c, 'permission denied', `update public.cajas set efectivo_inicial = 1`)
-      await debeFallar(c, 'permission denied', `select public.caja_tomar()`)
+      await debeFallar(c, 'permission denied', `select public.caja_tomar(public.mi_sucursal())`)
     })
     await como('anon', (c) => debeFallar(c, 'permission denied', `select * from public.v_cajas`))
     await como('inactivo', async (c) => {

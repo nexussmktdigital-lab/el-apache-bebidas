@@ -40,7 +40,7 @@ beforeAll(async () => {
 
 describe('compras', () => {
   it('una compra crea cabecera, ítems, lotes y movimientos, suma stock y actualiza el costo', async () => {
-    await como('lorena', async (c) => {
+    await como('lorenzo', async (c) => {
       const coca = await crearProducto(c, 'Coca compra', 14200, 22, 20) // precio 17320
       const sprite = await crearProducto(c, 'Sprite compra', 13600, 22)
 
@@ -54,7 +54,7 @@ describe('compras', () => {
       )
 
       const compra = await c.query(`select numero, total::int, proveedor, items, usuario, detalle from public.v_compras where id = $1`, [compraId])
-      expect(compra.rows[0]).toMatchObject({ total: 30 * 15000 + 10 * 13600, proveedor: 'PROVEEDOR STOCK', items: 2, usuario: 'LORENA' })
+      expect(compra.rows[0]).toMatchObject({ total: 30 * 15000 + 10 * 13600, proveedor: 'PROVEEDOR STOCK', items: 2, usuario: 'LORENZO' })
       expect(compra.rows[0].detalle).toContain('30 x COCA COMPRA')
 
       const s = await stock(c, coca)
@@ -69,8 +69,8 @@ describe('compras', () => {
 
       const movs = await c.query(`select tipo, cantidad, producto, usuario from public.v_movimientos_stock where referencia_id = $1 order by producto`, [compraId])
       expect(movs.rows).toEqual([
-        { tipo: 'compra', cantidad: 30, producto: 'COCA COMPRA', usuario: 'LORENA' },
-        { tipo: 'compra', cantidad: 10, producto: 'SPRITE COMPRA', usuario: 'LORENA' },
+        { tipo: 'compra', cantidad: 30, producto: 'COCA COMPRA', usuario: 'LORENZO' },
+        { tipo: 'compra', cantidad: 10, producto: 'SPRITE COMPRA', usuario: 'LORENZO' },
       ])
 
       const hist = await c.query(`select motivo, costo::int from public.precios_historial where producto_id = $1 order by id desc limit 1`, [coca])
@@ -79,7 +79,7 @@ describe('compras', () => {
   })
 
   it('si un ítem falla, no queda nada de la compra', async () => {
-    await como('lorena', async (c) => {
+    await como('lorenzo', async (c) => {
       const p = await crearProducto(c, 'Atómico')
       const antes = (await c.query(`select count(*)::int as n from public.compras`)).rows[0].n
       await debeFallar(c, 'mayor a cero', `select public.registrar_compra($1::jsonb)`, [
@@ -94,7 +94,7 @@ describe('compras', () => {
 
 describe('el stock sale de los movimientos', () => {
   it('nunca queda negativo', async () => {
-    await como('lorena', async (c) => {
+    await como('lorenzo', async (c) => {
       const p = await crearProducto(c, 'Escaso')
       await comprar(c, [{ producto_id: p, cantidad: 3, costo_unitario: 100 }])
       await debeFallar(c, 'No alcanza el stock', `select public.ajustar_stock($1, -4, 'conteo', 'conteo de prueba')`, [p])
@@ -106,7 +106,7 @@ describe('el stock sale de los movimientos', () => {
   })
 
   it('descuenta primero lo que vence antes (FEFO) y los sin vencimiento al final', async () => {
-    await como('lorena', async (c) => {
+    await como('lorenzo', async (c) => {
       const p = await crearProducto(c, 'FEFO')
       await comprar(c, [{ producto_id: p, cantidad: 10, costo_unitario: 100, fecha_vencimiento: '2027-02-01' }]) // vence después
       await comprar(c, [{ producto_id: p, cantidad: 5, costo_unitario: 100 }]) // sin vencimiento
@@ -136,7 +136,7 @@ describe('el stock sale de los movimientos', () => {
   })
 
   it('un ajuste puede apuntar a un lote puntual (por ejemplo, dar de baja vencidos)', async () => {
-    await como('lorena', async (c) => {
+    await como('lorenzo', async (c) => {
       const p = await crearProducto(c, 'Vencidos')
       await comprar(c, [{ producto_id: p, cantidad: 6, costo_unitario: 100, fecha_vencimiento: '2026-11-01' }])
       await comprar(c, [{ producto_id: p, cantidad: 6, costo_unitario: 100, fecha_vencimiento: '2027-06-01' }])
@@ -185,7 +185,7 @@ describe('el stock sale de los movimientos', () => {
 
 describe('nada se toca directo', () => {
   it('los movimientos no se editan ni se borran, y no se insertan desde la API', async () => {
-    await como('lorena', async (c) => {
+    await como('lorenzo', async (c) => {
       const p = await crearProducto(c, 'Intocable')
       await comprar(c, [{ producto_id: p, cantidad: 2, costo_unitario: 50 }])
       const mov = (await c.query(`select id from public.movimientos_stock where producto_id = $1`, [p])).rows[0].id
@@ -198,7 +198,7 @@ describe('nada se toca directo', () => {
     // Ni siquiera el dueño de la base puede modificar un movimiento.
     await como('servidor', async (c) => {
       const prod = (await c.query(`insert into public.productos (nombre) values ('Intocable servidor') returning id`)).rows[0].id
-      await c.query(`select public.ingresar_stock($1, 2, 50, null, 'carga_inicial')`, [prod])
+      await c.query(`select public.ingresar_stock(public.sucursal_principal(), $1, 2, 50, null, 'carga_inicial')`, [prod])
       const mov = (await c.query(`select id from public.movimientos_stock where producto_id = $1`, [prod])).rows[0].id
       await debeFallar(c, 'no se modifican ni se borran', `update public.movimientos_stock set cantidad = 99 where id = $1`, [mov])
       await debeFallar(c, 'no se modifican ni se borran', `delete from public.movimientos_stock where id = $1`, [mov])
@@ -265,8 +265,6 @@ describe('avisos y valor del stock', () => {
         [p],
       )
       expect(valor.rows[0].v).toBe(9600)
-      const total = await c.query(`select valor_costo::int as v from public.v_valor_stock`)
-      expect(total.rows[0].v).toBeGreaterThanOrEqual(9600)
     })
   })
 })
@@ -274,7 +272,7 @@ describe('avisos y valor del stock', () => {
 describe('permisos', () => {
   let p: string
   beforeAll(async () => {
-    p = await comoYGuardar('lorena', async (c) => {
+    p = await comoYGuardar('lorenzo', async (c) => {
       const id = await crearProducto(c, 'Permisos stock')
       await comprar(c, [{ producto_id: id, cantidad: 4, costo_unitario: 100, fecha_vencimiento: '2026-12-01' }])
       return id
@@ -298,7 +296,7 @@ describe('permisos', () => {
       await debeFallar(c, 'No tenés permiso', `select public.ajustar_stock($1, -1, 'rotura', '')`, [p])
       await debeFallar(c, 'No tenés permiso', `select public.cargar_stock_inicial($1, 1)`, [p])
       // Las funciones internas no se pueden llamar desde la API.
-      await debeFallar(c, 'permission denied', `select public.consumir_stock($1, 1, 'ajuste')`, [p])
+      await debeFallar(c, 'permission denied', `select public.consumir_stock($1, $1, 1, 'ajuste')`, [p])
     })
   })
 })

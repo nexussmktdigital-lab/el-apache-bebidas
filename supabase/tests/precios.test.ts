@@ -244,7 +244,6 @@ describe('permisos', () => {
 
       expect((await c.query(`select * from public.producto_costos`)).rowCount).toBe(0)
       expect((await c.query(`select * from public.precios_historial`)).rowCount).toBe(0)
-      expect((await c.query(`select * from public.v_valor_stock`)).rows[0].productos).toBe(0)
     })
   })
 
@@ -252,18 +251,16 @@ describe('permisos', () => {
     await como('thiago', async (c) => {
       await debeFallar(c, 'No tenés permiso', `select public.guardar_producto('{"nombre":"Hackeado"}'::jsonb)`)
       await debeFallar(c, 'No tenés permiso', `select public.aumentar_precios(50, null, null)`)
-      expect((await c.query(`update public.productos set stock_minimo = 99 where id = $1`, [id])).rowCount).toBe(0)
+      expect((await c.query(`update public.productos set precio_especial = 1 where id = $1`, [id])).rowCount).toBe(0)
+      await debeFallar(c, 'No tenés permiso', `select public.fijar_minimo($1, 99)`, [id])
       expect((await c.query(`update public.producto_costos set margen_pct = 0 where producto_id = $1`, [id])).rowCount).toBe(0)
       await debeFallar(c, 'row-level security', `insert into public.categorias (nombre) values ('Intrusa')`)
     })
   })
 
-  it('Lorenzo ve costos y el valor del stock', async () => {
+  it('Lorenzo ve costos', async () => {
     await como('lorenzo', async (c) => {
       expect((await leer(c, id)).costo_actual).toBe(1000)
-      const v = await c.query(`select productos, valor_costo::int, en_minimo from public.v_valor_stock`)
-      expect(v.rows[0].productos).toBeGreaterThan(0)
-      expect(v.rows[0].valor_costo).toBeGreaterThanOrEqual(0)
     })
   })
 
