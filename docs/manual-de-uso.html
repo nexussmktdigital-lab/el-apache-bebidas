@@ -33,7 +33,7 @@
 <body>
 <main>
 <h1>Manual de uso · Sistema de gestión El Apache Bebidas</h1>
-<p>Sucursal Alta Córdoba · Reparto. Versión 1, noviembre de 2026. Desarrollado por NEXUSS Agencia Digital.</p>
+<p>Sucursales Alta Córdoba y Liceo. Versión 2, diciembre de 2026. Desarrollado por NEXUSS Agencia Digital.</p>
 <p>Este manual explica cómo usar el sistema en el trabajo de todos los días. Está pensado para leerse en diez minutos y tenerlo a mano. Si algo no funciona como dice acá, escribile a NEXUSS por WhatsApp al 3574 432907.</p>
 <hr>
 <h2>1. Entrar al sistema</h2>
@@ -50,10 +50,16 @@
 <th></th>
 <th align="center">Lorenzo</th>
 <th align="center">Thiago</th>
-<th align="center">Patricia</th>
+<th align="center">Patricia y vendedoras de Liceo</th>
 </tr>
 </thead>
 <tbody><tr>
+<td>Sucursal donde trabaja</td>
+<td align="center">Las dos</td>
+<td align="center">Alta Córdoba</td>
+<td align="center">Cada una en la suya</td>
+</tr>
+<tr>
 <td>Vender y emitir comprobantes</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
@@ -96,9 +102,15 @@
 <td align="center">No</td>
 </tr>
 <tr>
-<td>Compras y ajustes de stock</td>
+<td>Ajustes de stock</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Compras, traslados y carga inicial de stock</td>
+<td align="center">Sí</td>
+<td align="center">No</td>
 <td align="center">No</td>
 </tr>
 <tr>
@@ -138,6 +150,14 @@
 <td align="center">No</td>
 </tr>
 </tbody></table>
+<h3>Dos sucursales</h3>
+<ul>
+<li>Los <strong>productos, los precios y los clientes son los mismos</strong> en las dos: se cargan una sola vez. La cuenta corriente de un cliente también es una sola, compre donde compre.</li>
+<li>El <strong>stock, el mínimo, las ventas, las compras, los gastos y la caja</strong> van por sucursal.</li>
+<li><strong>Lorenzo</strong> elige la sucursal arriba a la derecha: <strong>Alta Córdoba</strong>, <strong>Liceo</strong> o <strong>Todas</strong>. Lo que carga queda en la sucursal elegida. Con <strong>Todas</strong> ve todo junto, y para vender, comprar o abrir la caja el sistema le pide elegir una. El sistema recuerda la última que eligió.</li>
+<li><strong>El resto del equipo</strong> ve y carga solo lo de su sucursal, sin elegir nada. El nombre aparece debajo del logo.</li>
+<li>En Productos y al vender, debajo del stock propio se ve <strong>cuánto hay en la otra sucursal</strong>.</li>
+</ul>
 <hr>
 <h3>Todo en MAYÚSCULAS</h3>
 <p>Lo que se escribe (nombres de productos, clientes, proveedores, notas, detalles) se guarda en mayúsculas, aunque se tipee en minúsculas. Los emails, las contraseñas y los datos de Configuración quedan como se escriben.</p>
@@ -151,6 +171,7 @@
 <li><strong>Campana de avisos</strong> (arriba a la derecha, en todas las pantallas): muestra cuántas cuentas están vencidas o por vencer. La primera vez que cada uno entra en el día, la lista se abre sola, con el botón de WhatsApp de cada cliente.</li>
 <li>Más abajo: ventas de los últimos 30 días, ventas por categoría y productos más vendidos.</li>
 </ul>
+<p>Todo corresponde a la sucursal de cada uno; Lorenzo, a la que tenga elegida. <strong>Por cobrar</strong> y <strong>Cuentas por vencer</strong> son siempre de las dos, porque los clientes se comparten.</p>
 <hr>
 <h2>3. Vender</h2>
 <p>Menú <strong>Ventas y repartos</strong>.</p>
@@ -180,7 +201,7 @@
 </ul>
 <p>Thiago puede corregir las ventas del día; Lorenzo, cualquiera.</p>
 <h3>Anular una venta</h3>
-<p>Solo si hubo un error o el cliente devolvió todo. Pide un motivo. El stock vuelve al depósito y, si era cuenta corriente, el importe se descuenta de la deuda del cliente. La venta no se borra: queda tachada con el motivo. Thiago solo puede anular ventas del mismo día; Lorenzo, cualquiera.</p>
+<p>Solo si hubo un error o el cliente devolvió todo. Pide un motivo. El stock vuelve a la sucursal que hizo la venta y, si era cuenta corriente, el importe se descuenta de la deuda del cliente. La venta no se borra: queda tachada con el motivo. Thiago solo puede anular ventas del mismo día; Lorenzo, cualquiera.</p>
 <hr>
 <h2>4. Cuentas corrientes</h2>
 <p>Menú <strong>Cuentas corrientes</strong>. Arriba: total por cobrar, cuentas vencidas y por vencer. La lista muestra primero las vencidas, después las que están por vencer y por último las al día.</p>
@@ -200,7 +221,7 @@
 <p>Menú <strong>Productos y stock</strong>. Buscador por nombre, código o marca; filtros por categoría, proveedor y estado; &quot;Solo con avisos&quot; muestra los que están en el mínimo o con precio bajo costo. El botón <strong>Excel</strong> de la lista descarga los productos filtrados, con stock y precios (y costos solo para quien los ve).</p>
 <p>En la tabla se puede editar directo (Lorenzo y Thiago):</p>
 <ul>
-<li><strong>Mínimo</strong>: cuando el stock llega a ese número, el sistema avisa.</li>
+<li><strong>Mínimo</strong>: cuando el stock llega a ese número, el sistema avisa. Es distinto en cada sucursal; Lorenzo tiene que elegir una para cambiarlo.</li>
 <li><strong>Costo</strong> por bulto; debajo se ve el costo por unidad.</li>
 <li><strong>% ganancia</strong>: el precio se calcula solo sobre el costo y se redondea a $10 <strong>para arriba</strong>.</li>
 <li><strong>Precio</strong>: si escribís un precio, queda &quot;a mano&quot; y deja de calcularse. Si queda por debajo del costo, aparece el aviso &quot;Bajo costo&quot;.</li>
@@ -211,15 +232,27 @@
 <li><strong>Nuevo producto</strong>: nombre, categoría, marca, proveedor, se vende por (unidad, pack, caja o cajón) y cuántas unidades trae, código, mínimo, costo y precio.</li>
 <li><strong>Ojo</strong> (en cada fila): desactiva el producto. Deja de aparecer en Ventas y Compras pero no se borra; sirve para lo que se vende por temporada, como el carbón. Se vuelve a activar desde el filtro Estado &gt; Desactivados, con el mismo botón.</li>
 <li><strong>Stock</strong> (en cada fila): ajuste manual. &quot;Sale stock&quot; por rotura, vencido o conteo; &quot;Entra stock&quot; por un conteo. Siempre con motivo; queda en el historial.</li>
+<li><strong>Carga inicial</strong> (solo Lorenzo): el stock de arranque de una sucursal. Ver más abajo.</li>
 <li><strong>Movimientos</strong>: todas las entradas y salidas de mercadería, con quién las hizo.</li>
 <li><strong>Aumentar precios</strong>: sube o baja un porcentaje a una categoría, un proveedor o todos los productos.</li>
 <li><strong>Categorías, marcas y proveedores</strong>: altas, ediciones y bajas de esas listas.</li>
 <li><strong>Editar</strong> abre la ficha completa, con las pestañas Stock y lotes e Historial de precios.</li>
 </ul>
-<p>El stock <strong>nunca se escribe a mano</strong>: cambia por compras, ventas, anulaciones y ajustes.</p>
+<p>El stock <strong>nunca se escribe a mano</strong>: cambia por compras, ventas, anulaciones, traslados y ajustes.</p>
+<h3>Carga inicial de una sucursal</h3>
+<p>Solo Lorenzo, una vez, para arrancar Liceo. Elegí <strong>Liceo</strong> arriba, entrá a <strong>Productos y stock &gt; Carga inicial</strong> y escribí cuánto hay de cada producto (y el vencimiento, si lo tiene). Se puede guardar de a partes: lo que quede vacío sigue en la lista.</p>
+<p>Cada producto se carga una sola vez. Hacé primero la carga inicial y después los traslados: un producto que ya recibió un traslado no aparece en la lista y se corrige con <strong>Stock</strong> (ajuste).</p>
+<h3>Traslados entre sucursales</h3>
+<p>Menú <strong>Traslados</strong> (solo Lorenzo).</p>
+<ol>
+<li>Elegí de qué sucursal <strong>sale</strong> y a cuál <strong>va</strong>.</li>
+<li>Agregá los productos con su cantidad. Al buscar se ve cuánto hay en cada lado; no deja trasladar más de lo que hay.</li>
+<li><strong>Trasladar</strong>. El stock baja en una y sube en la otra en el momento, con el mismo costo y el mismo vencimiento.</li>
+</ol>
+<p>Un traslado no es una venta ni una compra: no cambia los informes. Queda en el <strong>historial</strong>, con quién lo hizo, y se descarga con <strong>Excel</strong>. No se borra: si hubo un error, se carga otro en sentido contrario.</p>
 <hr>
 <h2>6. Compras</h2>
-<p>Menú <strong>Compras</strong>. Para cargar la mercadería que llega.</p>
+<p>Menú <strong>Compras</strong> (solo Lorenzo). Para cargar la mercadería que llega. Entra en la sucursal elegida arriba.</p>
 <ol>
 <li>Elegí el proveedor (botón <strong>Nuevo</strong> si no está) y la fecha.</li>
 <li>En <strong>Producto</strong> escribí parte del nombre o el código y elegilo de la lista (con el mouse, o con las flechas y <strong>Enter</strong>).</li>
@@ -233,9 +266,9 @@
 <h3>Gastos</h3>
 <p>Menú <strong>Gastos</strong> (Lorenzo y Thiago). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón <strong>Categorías</strong>. Un gasto no se edita: se anula con motivo y se carga de nuevo. Todo gasto entra en el balance. Con <strong>Excel</strong> se descarga la lista del período elegido.</p>
 <h3>Caja diaria</h3>
-<p>Menú <strong>Caja diaria</strong>. Hay una sola caja para todo el local: el efectivo que cobra Patricia también entra ahí.</p>
+<p>Menú <strong>Caja diaria</strong>. Hay una caja por sucursal: el efectivo que cobra cada persona entra en la caja de la suya. La de Liceo la abre y la cierra Lorenzo.</p>
 <ol>
-<li><strong>Abrir la caja</strong> (Lorenzo o Thiago): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.</li>
+<li><strong>Abrir la caja</strong> (Lorenzo, o Thiago en Alta Córdoba): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.</li>
 <li>Durante el día se suman solos las <strong>ventas</strong> y los <strong>cobros</strong> en efectivo, y se restan los <strong>gastos</strong> en efectivo. Las transferencias y las ventas en cuenta corriente se muestran aparte, porque no pasan por el cajón.</li>
 <li><strong>Entra plata</strong> y <strong>Sale plata</strong>: para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.</li>
 <li><strong>Cerrar caja</strong>: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota.</li>
@@ -249,13 +282,15 @@
 </ul>
 <hr>
 <h2>8. Informes</h2>
-<p>Menú <strong>Informes</strong> (solo Lorenzo). Balance del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado. Atajos para hoy, 7 días, este mes, mes anterior, 30 días y este año; o rango a mano. Vista por día o por mes. Las ventas anuladas y los gastos anulados no cuentan. Cada importe muestra debajo cuánto era en el <strong>período comparado</strong> y la variación en %. &quot;Comparar con&quot;: <strong>Período anterior</strong> (este mes se compara con los mismos días del mes anterior; un rango cualquiera, con los mismos días justo antes), <strong>Otra fecha</strong> (elegís desde qué día, con la misma cantidad de días) o <strong>Sin comparar</strong>. <strong>Excel</strong> descarga el balance con la comparación y el detalle por día o por mes.</p>
+<p>Menú <strong>Informes</strong> (solo Lorenzo). Muestra la sucursal elegida arriba. Con <strong>Todas</strong> suma las dos y agrega la tabla <strong>Por sucursal</strong>: ventas, costo, gastos, resultado y stock de cada una, lado a lado.</p>
+<p> Balance del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado. Atajos para hoy, 7 días, este mes, mes anterior, 30 días y este año; o rango a mano. Vista por día o por mes. Las ventas anuladas y los gastos anulados no cuentan. Cada importe muestra debajo cuánto era en el <strong>período comparado</strong> y la variación en %. &quot;Comparar con&quot;: <strong>Período anterior</strong> (este mes se compara con los mismos días del mes anterior; un rango cualquiera, con los mismos días justo antes), <strong>Otra fecha</strong> (elegís desde qué día, con la misma cantidad de días) o <strong>Sin comparar</strong>. <strong>Excel</strong> descarga el balance con la comparación y el detalle por día o por mes.</p>
 <hr>
 <h2>9. Usuarios y configuración</h2>
-<p>Menú <strong>Usuarios</strong> (solo Lorenzo): cambiar el rol de una persona o desactivar su acceso, y ver los últimos movimientos (quién hizo qué). Los usuarios nuevos los da de alta NEXUSS.</p>
+<p>Menú <strong>Usuarios</strong> (solo Lorenzo): cambiar el rol o la sucursal de una persona, o desactivar su acceso, y ver los últimos movimientos (quién hizo qué). Los usuarios nuevos los da de alta NEXUSS.</p>
 <p>Menú <strong>Configuración</strong> (solo Lorenzo):</p>
 <ul>
 <li>Datos del comprobante y si se muestran además del logo.</li>
+<li><strong>Sucursales</strong>: nombre, dirección y teléfono de cada una. Si se muestran los datos en el comprobante, salen los de la sucursal que hizo la venta.</li>
 <li>Vencimiento de la cuenta corriente (7 días) y aviso previo (1 día).</li>
 <li>Aviso de productos por vencer (15 días).</li>
 <li>Texto del mensaje de WhatsApp, con {cliente}, {saldo} y {vencimiento}.</li>
@@ -270,7 +305,7 @@
 <li>Elegí el archivo. El sistema muestra una vista previa y marca las filas con errores: corregilas en el Excel y volvé a elegirlo.</li>
 <li><strong>Importar</strong>. Primero proveedores, después productos y por último clientes. Al final muestra cuántos se crearon, cuántos se actualizaron y si alguno falló.</li>
 </ol>
-<p>Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el stock y el saldo inicial se cargan una sola vez.</p>
+<p>Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el stock y el saldo inicial se cargan una sola vez. El stock de la planilla va a Alta Córdoba; el de Liceo se carga con <strong>Carga inicial</strong> (sección 5).</p>
 <hr>
 <h2>11. Preguntas frecuentes</h2>
 <p><strong>Vendí mal, ¿qué hago?</strong> Anulá la venta con el motivo y hacela de nuevo.</p>
@@ -279,6 +314,8 @@
 <p><strong>El precio me dio raro.</strong> Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).</p>
 <p><strong>Cargué como contado una venta que era de cuenta corriente.</strong> En la lista de ventas tocá <strong>Corregir</strong> debajo de la forma de pago (Lorenzo cualquier venta, Thiago las del día). No hace falta anularla.</p>
 <p><strong>Cerré la caja y me olvidé una venta.</strong> Cargá la venta igual. Si ya abriste otra caja, entra en esa; si no, se tiene en cuenta en la próxima apertura.</p>
+<p><strong>Un cliente de Alta Córdoba compra o paga en Liceo.</strong> Se carga donde está: la venta baja el stock de esa sucursal y el efectivo entra en su caja. La deuda es una sola y en la ficha del cliente se ve dónde fue cada movimiento.</p>
+<p><strong>No encuentro una venta o un gasto (Lorenzo).</strong> Fijate qué sucursal tenés elegida arriba a la derecha, o poné <strong>Todas</strong>.</p>
 <p><strong>¿Por qué a un cliente le salió otro precio?</strong> Fijate si tiene precio especial (sale la etiqueta junto al nombre en Cuentas corrientes). Esos clientes pagan el precio especial de cada producto que lo tenga.</p>
 <p><strong>Aumenté los precios y los especiales quedaron igual.</strong> Es así a propósito: los precios especiales se cambian siempre a mano, producto por producto, en la columna Precio especial o en la ficha.</p>
 <p><strong>Un producto dejó de venderse o es de temporada.</strong> Tocá el ojo en su fila para desactivarlo. No se borra: conserva su historial y se vuelve a activar cuando haga falta.</p>

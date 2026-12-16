@@ -1,6 +1,6 @@
 # Plan: segunda sucursal (Liceo) y pedidos del 14/12/2026
 
-Este plan es una propuesta: no se empieza a escribir código hasta tener el OK.
+**Estado al 16/12/2026:** fases 1, 2 y 3 hechas y probadas en esta máquina. Falta aplicarlas en producción, con OK aparte: los pasos están en `docs/puesta-en-marcha.md`, sección 8.
 
 ## Qué entra en cada contrato
 
@@ -28,13 +28,13 @@ Este plan es una propuesta: no se empieza a escribir código hasta tener el OK.
 
 **Arranque de Liceo**
 - Los stocks y los mínimos arrancan en 0.
-- Los usuarios los confirma Lorenzo.
+- Usuarios (16/12/2026): Lorenzo es superusuario de las dos sucursales y hay dos personas en Liceo, solo con Ventas y cobros. No hay administración en Liceo, así que la caja, los gastos y los clientes nuevos de esa sucursal los carga Lorenzo.
 
 **Mayúsculas**
 - Se pasa a mayúsculas todo lo ya cargado, y todo lo que se escriba de ahora en más se guarda en mayúsculas.
 - Quedan afuera los emails y la Configuración del negocio (nombre, leyenda y pie del comprobante).
 
-**Cliente que llama a Liceo y retira o recibe por Alta Córdoba** (propuesta, a confirmar)
+**Cliente que llama a Liceo y retira o recibe por Alta Córdoba** (hecho así, falta que el cliente lo confirme)
 - Clientes y cuentas corrientes son compartidos: un solo listado y un solo saldo por cliente.
 - La venta la carga la sucursal de donde sale la mercadería. Liceo le pasa el pedido a Alta Córdoba y la venta se carga allá, así baja el stock que realmente se entrega.
 - Un cobro de cuenta corriente se puede registrar en cualquiera de las dos y queda marcado en la sucursal que recibió la plata.
