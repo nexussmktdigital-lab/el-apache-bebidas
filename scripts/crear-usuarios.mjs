@@ -1,7 +1,8 @@
 // Crea usuarios en Supabase Auth con su nombre y rol.
 // Uso:  node scripts/crear-usuarios.mjs <project-ref> <archivo.json> [salida.txt]
 //
-// El archivo JSON es una lista: [{ "email": "...", "nombre": "...", "rol": "superusuario|administracion|reparto", "clave": "opcional" }]
+// El archivo JSON es una lista: [{ "email": "...", "nombre": "...", "rol": "superusuario|administracion|reparto", "sucursal": "Liceo", "clave": "opcional" }]
+// La sucursal es el nombre tal como figura en Configuración; sin indicarla va a la principal. El superusuario no lleva.
 // Si no se indica clave, se genera una al azar. Las claves se escriben en el archivo de salida
 // (por defecto supabase/usuarios.local.txt, ignorado por git) y NUNCA en la consola.
 //
@@ -24,6 +25,10 @@ const ROLES = ['superusuario', 'administracion', 'reparto']
 for (const u of usuarios) {
   if (!u.email || !u.nombre || !ROLES.includes(u.rol)) {
     console.error(`Usuario inválido: ${JSON.stringify(u)}`)
+    process.exit(1)
+  }
+  if (u.rol === 'superusuario' && u.sucursal) {
+    console.error(`${u.email}: el superusuario trabaja en todas las sucursales, no lleva una.`)
     process.exit(1)
   }
 }
@@ -57,14 +62,14 @@ for (const u of usuarios) {
     password: clave,
     email_confirm: true,
     // El rol va en app_metadata: solo lo puede escribir el servidor (ver migración alta_solo_por_admin).
-    app_metadata: { nombre: u.nombre, rol: u.rol },
+    app_metadata: { nombre: u.nombre, rol: u.rol, ...(u.sucursal ? { sucursal: u.sucursal } : {}) },
     user_metadata: { nombre: u.nombre },
   })
   if (error) {
     console.error(`✗ ${u.email}: ${error.message}`)
     continue
   }
-  appendFileSync(salida, `${u.nombre} (${u.rol})\n  email: ${u.email}\n  clave: ${clave}\n  id: ${data.user.id}\n`)
+  appendFileSync(salida, `${u.nombre} (${u.rol}${u.sucursal ? `, ${u.sucursal}` : ''})\n  email: ${u.email}\n  clave: ${clave}\n  id: ${data.user.id}\n`)
   console.log(`✓ ${u.email} (${u.rol})`)
   creados++
 }
