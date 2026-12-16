@@ -50,9 +50,11 @@ begin
     select id into v_cat from public.categorias where nombre = fila.categoria;
     select id into v_marca from public.marcas where nombre = fila.marca;
     select id into v_prov from public.proveedores where nombre = fila.proveedor;
-    insert into public.productos (nombre, categoria_id, marca_id, proveedor_id, unidad_venta, unidades_por_bulto, codigo, stock_minimo)
-    values (fila.nombre, v_cat, v_marca, v_prov, fila.unidad::public.unidad_venta, fila.bulto, fila.codigo, fila.minimo)
+    insert into public.productos (nombre, categoria_id, marca_id, proveedor_id, unidad_venta, unidades_por_bulto, codigo)
+    values (fila.nombre, v_cat, v_marca, v_prov, fila.unidad::public.unidad_venta, fila.bulto, fila.codigo)
     returning id into v_id;
+    insert into public.stock_sucursal (producto_id, sucursal_id, stock_minimo) values (v_id, public.sucursal_principal(), fila.minimo)
+    on conflict (producto_id, sucursal_id) do update set stock_minimo = excluded.stock_minimo;
     update public.producto_costos set costo_actual = fila.costo, margen_pct = fila.margen, precio_manual = fila.manual
     where producto_id = v_id;
   end loop;
@@ -88,7 +90,7 @@ begin
     from public.productos p join public.producto_costos c on c.producto_id = p.id
     where p.codigo = fila.codigo;
     if v_id is not null then
-      perform public.ingresar_stock(v_id, fila.cantidad, v_costo, public.hoy_ar() + fila.dias, 'carga_inicial', null, null, null, 'Carga inicial de ejemplo');
+      perform public.ingresar_stock(public.sucursal_principal(), v_id, fila.cantidad, v_costo, public.hoy_ar() + fila.dias, 'carga_inicial', null, null, null, 'Carga inicial de ejemplo');
     end if;
   end loop;
 end

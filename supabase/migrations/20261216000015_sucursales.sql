@@ -194,6 +194,7 @@ create index compras_sucursal_idx on public.compras (sucursal_id, fecha desc);
 create index movimientos_sucursal_idx on public.movimientos_stock (sucursal_id, id desc);
 drop index public.lotes_producto_fefo_idx;
 create index lotes_producto_fefo_idx on public.lotes (producto_id, sucursal_id, fecha_vencimiento nulls last, creado_en) where cantidad_disponible > 0;
+create index lotes_producto_sucursal_idx on public.lotes (producto_id, sucursal_id);
 drop index public.cajas_una_abierta;
 create unique index cajas_una_abierta on public.cajas (sucursal_id) where cerrada_en is null;
 comment on table public.cajas is 'Caja diaria. Una sola abierta a la vez por sucursal; cerrada no se modifica.';
@@ -1379,7 +1380,8 @@ grant execute on function public.ventas_por_categoria(date, date, uuid) to authe
 -- ---------------------------------------------------------------------
 
 -- stock_actual y stock_minimo son el total; `stocks` trae cada sucursal:
--- { "<sucursal_id>": { "actual": 5, "minimo": 2, "vence": "2027-01-31" } }
+-- { "<sucursal_id>": { "actual": 5, "minimo": 2, "vence": "2027-01-31", "iniciado": true } }
+-- iniciado: ya tuvo stock ahí (solo lo sabe quien ve los lotes).
 create or replace view public.v_productos
 with (security_invoker = true)
 as
@@ -1410,7 +1412,8 @@ cross join lateral (
     coalesce(sum(ss.stock_minimo), 0)::integer as minimo,
     coalesce(bool_or(ss.stock_actual <= ss.stock_minimo and ss.stock_minimo > 0), false) as bajo,
     min(l.vence) as vence,
-    coalesce(jsonb_object_agg(ss.sucursal_id, jsonb_build_object('actual', ss.stock_actual, 'minimo', ss.stock_minimo, 'vence', l.vence)), '{}'::jsonb) as stocks
+    coalesce(jsonb_object_agg(ss.sucursal_id, jsonb_build_object('actual', ss.stock_actual, 'minimo', ss.stock_minimo, 'vence', l.vence,
+      'iniciado', exists (select 1 from public.lotes li where li.producto_id = ss.producto_id and li.sucursal_id = ss.sucursal_id))), '{}'::jsonb) as stocks
   from public.stock_sucursal ss
   left join lateral (
     select min(lo.fecha_vencimiento) as vence from public.lotes lo
