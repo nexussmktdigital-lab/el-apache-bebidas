@@ -63,8 +63,8 @@ export function useGuardarCliente() {
 export function useRegistrarPago() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (p: { cliente_id: string; importe: number; medio: Exclude<FormaPago, 'cuenta_corriente'>; nota: string }) => {
-      const { error } = await supabase.rpc('registrar_pago', { p_cliente_id: p.cliente_id, p_importe: p.importe, p_medio: p.medio, p_nota: p.nota })
+    mutationFn: async (p: { sucursal_id: string; cliente_id: string; importe: number; medio: Exclude<FormaPago, 'cuenta_corriente'>; nota: string }) => {
+      const { error } = await supabase.rpc('registrar_pago', { p_cliente_id: p.cliente_id, p_importe: p.importe, p_medio: p.medio, p_nota: p.nota, p_sucursal_id: p.sucursal_id })
       if (error) throw error
     },
     onSuccess: () => invalidarVentas(qc),

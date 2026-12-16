@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Settings,
   FileUp,
+  ArrowLeftRight,
 } from 'lucide-react'
 import type { Pantalla } from '@/lib/permisos'
 
@@ -42,6 +43,7 @@ export const GRUPOS: GrupoNav[] = [
     items: [
       { pantalla: 'productos', ruta: '/productos', titulo: 'Productos y stock', corto: 'Productos', icono: Package },
       { pantalla: 'compras', ruta: '/compras', titulo: 'Compras', corto: 'Compras', icono: Truck },
+      { pantalla: 'traslados', ruta: '/traslados', titulo: 'Traslados', corto: 'Traslados', icono: ArrowLeftRight },
     ],
   },
   {
@@ -59,6 +61,7 @@ export const GRUPOS: GrupoNav[] = [
 
 export function tituloDeRuta(ruta: string): string {
   if (ruta === '/productos/listas') return 'Categorías, marcas y proveedores'
+  if (ruta === '/productos/carga-inicial') return 'Carga inicial de stock'
   if (ruta === '/productos/movimientos') return 'Movimientos de stock'
   for (const g of GRUPOS) for (const i of g.items) if (i.ruta === ruta) return i.titulo
   return 'El Apache Bebidas'

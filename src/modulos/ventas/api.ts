@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { useSucursal } from '@/app/Sucursal'
 import type { FormaPago, VentaVista, VentasPorDia } from '@/tipos/supabase'
 import { claves as clavesProductos } from '@/modulos/productos/api'
 import type { VentaItemConMarca } from './marcaComprobante'
@@ -12,10 +13,13 @@ export const clavesVentas = {
 
 /** Ventas de un rango de días (AAAA-MM-DD, en hora de Córdoba). */
 export function useVentas(desde: string, hasta: string) {
+  const { id: sucursal } = useSucursal()
   return useQuery({
-    queryKey: [...clavesVentas.ventas, desde, hasta],
+    queryKey: [...clavesVentas.ventas, desde, hasta, sucursal],
     queryFn: async () => {
-      const { data, error } = await supabase.from('v_ventas').select('*').gte('dia', desde).lte('dia', hasta).order('fecha', { ascending: false })
+      let q = supabase.from('v_ventas').select('*').gte('dia', desde).lte('dia', hasta)
+      if (sucursal) q = q.eq('sucursal_id', sucursal)
+      const { data, error } = await q.order('fecha', { ascending: false })
       if (error) throw error
       return data as unknown as VentaVista[]
     },
@@ -46,15 +50,30 @@ export function useVentaItems(id: string | null) {
   })
 }
 
+/** Una fila por día: la de la sucursal elegida o la suma de todas. */
 export function useVentasPorDia(desde: string, hasta: string) {
+  const { id: sucursal } = useSucursal()
   return useQuery({
-    queryKey: [...clavesVentas.porDia, desde, hasta],
+    queryKey: [...clavesVentas.porDia, desde, hasta, sucursal],
     queryFn: async () => {
-      const { data, error } = await supabase.from('v_ventas_por_dia').select('*').gte('dia', desde).lte('dia', hasta).order('dia')
+      let q = supabase.from('v_ventas_por_dia').select('*').gte('dia', desde).lte('dia', hasta)
+      if (sucursal) q = q.eq('sucursal_id', sucursal)
+      const { data, error } = await q.order('dia')
       if (error) throw error
-      return data as unknown as VentasPorDia[]
+      return sumarPorDia(data as unknown as VentasPorDia[])
     },
   })
+}
+
+/** Junta las filas de un mismo día de varias sucursales. */
+export function sumarPorDia(filas: VentasPorDia[]): VentasPorDia[] {
+  const dias = new Map<string, VentasPorDia>()
+  const mas = (a: number | null, b: number | null) => (a == null && b == null ? null : (a ?? 0) + (b ?? 0))
+  for (const f of filas) {
+    const d = dias.get(f.dia)
+    dias.set(f.dia, d ? { dia: f.dia, cantidad: d.cantidad + f.cantidad, ventas: d.ventas + f.ventas, costo: mas(d.costo, f.costo), ganancia: mas(d.ganancia, f.ganancia) } : f)
+  }
+  return [...dias.values()]
 }
 
 export function invalidarVentas(qc: ReturnType<typeof useQueryClient>) {
@@ -62,7 +81,6 @@ export function invalidarVentas(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: clavesVentas.porDia })
   void qc.invalidateQueries({ queryKey: ['venta'] })
   void qc.invalidateQueries({ queryKey: clavesProductos.productos })
-  void qc.invalidateQueries({ queryKey: clavesProductos.valorStock })
   void qc.invalidateQueries({ queryKey: ['movimientos'] })
   void qc.invalidateQueries({ queryKey: ['lotes'] })
   void qc.invalidateQueries({ queryKey: ['lotes-por-vencer'] })
@@ -73,6 +91,7 @@ export function invalidarVentas(qc: ReturnType<typeof useQueryClient>) {
 }
 
 export interface NuevaVenta {
+  sucursal_id: string | null
   cliente_id: string | null
   forma_pago: FormaPago
   nota: string

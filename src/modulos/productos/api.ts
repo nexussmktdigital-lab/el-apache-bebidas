@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
-import type { Categoria, Marca, PrecioHistorial, ProductoVista, Proveedor, UnidadVenta, ValorStock } from '@/tipos/supabase'
+import type { Categoria, Marca, PrecioHistorial, ProductoVista, Proveedor, UnidadVenta } from '@/tipos/supabase'
+import { useSucursal } from '@/app/Sucursal'
+import { enSucursal, valorStock } from './stock'
 
 // Acceso a datos del módulo Productos. Todo pasa por RLS: lo que el rol no
 // puede ver llega nulo o vacío, y lo que no puede hacer falla.
@@ -10,11 +13,12 @@ export const claves = {
   categorias: ['categorias'] as const,
   marcas: ['marcas'] as const,
   proveedores: ['proveedores'] as const,
-  valorStock: ['valor-stock'] as const,
   historial: (id: string) => ['precios-historial', id] as const,
 }
 
+/** Productos con el stock y el mínimo de la sucursal elegida; con todas, el total. */
 export function useProductos() {
+  const { id: sucursal } = useSucursal()
   return useQuery({
     queryKey: claves.productos,
     queryFn: async () => {
@@ -22,18 +26,13 @@ export function useProductos() {
       if (error) throw error
       return data as unknown as ProductoVista[]
     },
+    select: useCallback((lista: ProductoVista[]) => lista.map((p) => enSucursal(p, sucursal)), [sucursal]),
   })
 }
 
 export function useValorStock() {
-  return useQuery({
-    queryKey: claves.valorStock,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('v_valor_stock').select('*').maybeSingle()
-      if (error) throw error
-      return (data as ValorStock | null) ?? null
-    },
-  })
+  const productos = useProductos()
+  return productos.data ? valorStock(productos.data) : null
 }
 
 function listaActiva<T extends { nombre: string }>(tabla: 'categorias' | 'marcas' | 'proveedores', clave: readonly string[]) {
@@ -79,7 +78,9 @@ export interface DatosProducto {
   unidad_venta: UnidadVenta
   unidades_por_bulto: number
   codigo: string
-  stock_minimo: number
+  /** El de la sucursal indicada; ausente = no se toca. */
+  stock_minimo?: number
+  sucursal_id?: string | null
   activo: boolean
   costo_actual: number
   margen_pct: number
@@ -90,7 +91,6 @@ export interface DatosProducto {
 
 function invalidarProductos(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: claves.productos })
-  void qc.invalidateQueries({ queryKey: claves.valorStock })
   void qc.invalidateQueries({ queryKey: ['precios-historial'] })
   void qc.invalidateQueries({ queryKey: ['auditoria'] })
 }
@@ -107,11 +107,23 @@ export function useGuardarProducto() {
   })
 }
 
-/** Cambios chicos desde la tabla: mínimo, activo, precio especial. */
+/** Stock mínimo de un producto en una sucursal. */
+export function useFijarMinimo() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (p: { id: string; minimo: number; sucursal_id: string }) => {
+      const { error } = await supabase.rpc('fijar_minimo', { p_producto_id: p.id, p_minimo: p.minimo, p_sucursal_id: p.sucursal_id })
+      if (error) throw error
+    },
+    onSuccess: () => invalidarProductos(qc),
+  })
+}
+
+/** Cambios chicos desde la tabla: activo y precio especial. */
 export function useEditarProducto() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (p: { id: string; cambios: { stock_minimo?: number; activo?: boolean; precio_especial?: number | null } }) => {
+    mutationFn: async (p: { id: string; cambios: { activo?: boolean; precio_especial?: number | null } }) => {
       const { error } = await supabase.from('productos').update(p.cambios).eq('id', p.id)
       if (error) throw error
     },

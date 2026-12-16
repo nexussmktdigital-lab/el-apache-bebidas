@@ -8,6 +8,8 @@ import { Configuracion } from '@/modulos/configuracion/Configuracion'
 import { Productos } from '@/modulos/productos/Productos'
 import { Listas } from '@/modulos/productos/Listas'
 import { Movimientos } from '@/modulos/stock/Movimientos'
+import { CargaInicial } from '@/modulos/stock/CargaInicial'
+import { Traslados } from '@/modulos/stock/Traslados'
 import { Compras } from '@/modulos/compras/Compras'
 import { Ventas } from '@/modulos/ventas/Ventas'
 import { Clientes } from '@/modulos/clientes/Clientes'
@@ -31,6 +33,8 @@ export const router = createBrowserRouter([
           { path: '/productos', element: <RutaPorRol pantalla="productos"><Productos /></RutaPorRol> },
           { path: '/productos/listas', element: <RutaPorRol pantalla="productos"><RutaPorAccion accion="editar_productos"><Listas /></RutaPorAccion></RutaPorRol> },
           { path: '/productos/movimientos', element: <RutaPorRol pantalla="productos"><RutaPorAccion accion="ajustar_stock"><Movimientos /></RutaPorAccion></RutaPorRol> },
+          { path: '/productos/carga-inicial', element: <RutaPorRol pantalla="productos"><RutaPorAccion accion="trasladar_stock"><CargaInicial /></RutaPorAccion></RutaPorRol> },
+          { path: '/traslados', element: <RutaPorRol pantalla="traslados"><Traslados /></RutaPorRol> },
           { path: '/compras', element: <RutaPorRol pantalla="compras"><Compras /></RutaPorRol> },
           { path: '/caja', element: <RutaPorRol pantalla="caja"><Caja /></RutaPorRol> },
           { path: '/gastos', element: <RutaPorRol pantalla="gastos"><Gastos /></RutaPorRol> },

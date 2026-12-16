@@ -53,7 +53,7 @@ export function Importacion() {
 
   async function importar() {
     if (!lectura) return
-    const texto = `Se van a cargar ${lectura.proveedores.length} proveedores, ${lectura.productos.length} productos y ${lectura.clientes.length} clientes. Si un producto o cliente ya existe, se actualiza; el stock y el saldo inicial se cargan una sola vez. ¿Confirmás?`
+    const texto = `Se van a cargar ${lectura.proveedores.length} proveedores, ${lectura.productos.length} productos y ${lectura.clientes.length} clientes. Si un producto o cliente ya existe, se actualiza; el stock y el saldo inicial se cargan una sola vez, y el stock va a la sucursal principal. ¿Confirmás?`
     if (!window.confirm(texto)) return
     setPaso('importando')
     setError(null)

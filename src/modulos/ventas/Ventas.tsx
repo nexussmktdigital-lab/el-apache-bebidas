@@ -1,6 +1,8 @@
 import { Fragment, useMemo, useState, type FormEvent } from 'react'
 import { ChevronDown, ChevronRight, Minus, Plus, Printer, Search, Trash2, XCircle } from 'lucide-react'
 import { usePerfil } from '@/app/AuthProvider'
+import { PedirSucursal, useSucursal } from '@/app/Sucursal'
+import { OtrasSucursales } from '@/modulos/stock/OtrasSucursales'
 import { puede } from '@/lib/permisos'
 import { fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
 import { etiquetaUnidad, NOMBRE_FORMA_PAGO, type ClienteVista, type FormaPago, type ProductoVista, type VentaVista } from '@/tipos/supabase'
@@ -32,6 +34,7 @@ function restarDias(iso: string, n: number): string {
 
 export function Ventas() {
   const perfil = usePerfil()
+  const sucursal = useSucursal()
   const veCostos = puede(perfil.rol, 'ver_ganancias')
   const anula = puede(perfil.rol, 'anular_ventas')
   const anulaAntiguas = puede(perfil.rol, 'anular_ventas_antiguas')
@@ -143,7 +146,7 @@ export function Ventas() {
   function registrar(formaPago: FormaPago) {
     setAvisoContado(false)
     confirmar.mutate(
-      { cliente_id: clienteId || null, forma_pago: formaPago, nota: nota.trim(), items: carrito.map((r) => ({ producto_id: r.producto.id, cantidad: r.cantidad })) },
+      { sucursal_id: sucursal.id, cliente_id: clienteId || null, forma_pago: formaPago, nota: nota.trim(), items: carrito.map((r) => ({ producto_id: r.producto.id, cantidad: r.cantidad })) },
       {
         onSuccess: (id) => {
           const bajos = carrito.filter((r) => r.producto.stock_minimo > 0 && r.producto.stock_actual - r.cantidad <= r.producto.stock_minimo).map((r) => r.producto.nombre)
@@ -165,7 +168,8 @@ export function Ventas() {
   const porForma = (['efectivo', 'transferencia', 'cuenta_corriente'] as FormaPago[])
     .map((f) => ({ forma: f, total: confirmadas.filter((v) => v.forma_pago === f).reduce((s, v) => s + v.total, 0) }))
     .filter((x) => x.total > 0)
-  const columnas = veCostos ? 8 : 7
+  const todas = sucursal.id === null
+  const columnas = (veCostos ? 8 : 7) + (todas ? 1 : 0)
 
   function alternar(id: string) {
     setAbiertas((a) => {
@@ -183,8 +187,9 @@ export function Ventas() {
       <p className="mb-4 text-tinta-2">Armá la venta con todos los productos que haga falta. Puede ir a nombre de un cliente o sin cliente. Al confirmar, el stock baja solo.</p>
       <AvisoCajaCerrada />
 
+      {todas ? <PedirSucursal titulo="Nueva venta" para="vender" /> : (
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
-        <Panel titulo="Nueva venta">
+        <Panel titulo={sucursal.elige ? `Nueva venta · ${sucursal.nombre}` : 'Nueva venta'}>
           <form onSubmit={buscarEnter} className="relative">
             <Search size={16} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-mudo" />
             <Entrada
@@ -216,7 +221,7 @@ export function Ventas() {
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{p.nombre}</div>
                     <div className="text-xs text-tinta-3">
-                      {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · quedan {p.stock_actual - enCarrito(p.id)}
+                      {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · quedan {p.stock_actual - enCarrito(p.id)}<OtrasSucursales p={p} />
                     </div>
                   </div>
                   <PrecioRenglon p={p} especial={esEspecial(p)} />
@@ -320,6 +325,7 @@ export function Ventas() {
           </div>
         </Panel>
       </div>
+      )}
 
       <Panel
         titulo={
@@ -335,7 +341,7 @@ export function Ventas() {
                 {r === 'hoy' ? 'Hoy' : `${r} días`}
               </Boton>
             ))}
-            <BotonExcel archivo={nombreArchivo('ventas', desde === hoy ? hoy : `${desde}-al-${hoy}`)} disabled={lista.length === 0} hojas={() => [hojaVentas(lista, desde, hoy, veCostos)]} />
+            <BotonExcel archivo={nombreArchivo('ventas', desde === hoy ? hoy : `${desde}-al-${hoy}`)} disabled={lista.length === 0} hojas={() => [hojaVentas(lista, desde, hoy, veCostos, sucursal.nombre)]} />
           </div>
         }
       >
@@ -362,6 +368,7 @@ export function Ventas() {
             <thead>
               <tr>
                 <th>Fecha</th>
+                {todas && <th>Sucursal</th>}
                 <th>Cliente</th>
                 <th>Detalle</th>
                 <th>Pago</th>
@@ -379,6 +386,7 @@ export function Ventas() {
                     {fechaHora(v.fecha)}
                     <small className="block text-mudo">N.º {v.numero}</small>
                   </td>
+                  {todas && <td className="whitespace-nowrap">{v.sucursal}</td>}
                   <td>{v.cliente ?? <Insignia tono="neutro">Sin cliente</Insignia>}</td>
                   <td className="max-w-[300px] text-tinta-2">
                     <button type="button" className="flex w-full min-w-0 items-center gap-1 text-left hover:text-tinta" onClick={() => alternar(v.id)} aria-expanded={abiertas.has(v.id)} title="Ver el detalle">
@@ -503,7 +511,7 @@ function AnularVenta({ venta, onCerrar }: { venta: VentaVista; onCerrar: () => v
       { venta_id: venta.id, motivo: motivo.trim() },
       {
         onSuccess: () => {
-          avisar(`Venta N.º ${venta.numero} anulada. El stock volvió al depósito.`, 'ok')
+          avisar(`Venta N.º ${venta.numero} anulada. El stock volvió a ${venta.sucursal}.`, 'ok')
           onCerrar()
         },
         onError: (e) => setError(mensajeError(e)),
@@ -540,15 +548,16 @@ function AnularVenta({ venta, onCerrar }: { venta: VentaVista; onCerrar: () => v
   )
 }
 
-function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGanancias: boolean): HojaExcel<VentaVista> {
+function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGanancias: boolean, sucursal: string): HojaExcel<VentaVista> {
   return {
     nombre: 'Ventas',
-    titulo: ['El Apache Bebidas · Ventas', desde === hasta ? `Del ${fecha(desde)}` : `Del ${fecha(desde)} al ${fecha(hasta)}`, 'Las ventas anuladas figuran con su estado y no se suman en los informes.'],
+    titulo: [`El Apache Bebidas · Ventas · ${sucursal}`, desde === hasta ? `Del ${fecha(desde)}` : `Del ${fecha(desde)} al ${fecha(hasta)}`, 'Las ventas anuladas figuran con su estado y no se suman en los informes.'],
     filas,
     columnas: [
       { titulo: 'Día', valor: (v) => v.dia, tipo: 'fecha', ancho: 11 },
       { titulo: 'Hora', valor: (v) => fechaHora(v.fecha).split(', ')[1] ?? '', ancho: 7 },
       { titulo: 'N.º', valor: (v) => v.numero, tipo: 'numero', ancho: 7 },
+      { titulo: 'Sucursal', valor: (v) => v.sucursal, ancho: 14 },
       { titulo: 'Cliente', valor: (v) => v.cliente ?? 'Sin cliente', ancho: 26 },
       { titulo: 'Detalle', valor: (v) => v.detalle, ancho: 50 },
       { titulo: 'Forma de pago', valor: (v) => NOMBRE_FORMA_PAGO[v.forma_pago], ancho: 16 },

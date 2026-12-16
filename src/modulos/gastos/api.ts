@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { useSucursal } from '@/app/Sucursal'
 import type { GastoCategoria, GastoVista } from '@/tipos/supabase'
 
 export const clavesGastos = {
@@ -8,10 +9,13 @@ export const clavesGastos = {
 }
 
 export function useGastos(desde: string, hasta: string) {
+  const { id: sucursal } = useSucursal()
   return useQuery({
-    queryKey: [...clavesGastos.gastos, desde, hasta],
+    queryKey: [...clavesGastos.gastos, desde, hasta, sucursal],
     queryFn: async () => {
-      const { data, error } = await supabase.from('v_gastos').select('*').gte('fecha', desde).lte('fecha', hasta).order('fecha', { ascending: false }).order('creado_en', { ascending: false })
+      let q = supabase.from('v_gastos').select('*').gte('fecha', desde).lte('fecha', hasta)
+      if (sucursal) q = q.eq('sucursal_id', sucursal)
+      const { data, error } = await q.order('fecha', { ascending: false }).order('creado_en', { ascending: false })
       if (error) throw error
       return data as unknown as GastoVista[]
     },
@@ -40,7 +44,7 @@ function invalidar(qc: ReturnType<typeof useQueryClient>) {
 export function useCargarGasto() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (g: { fecha: string; monto: number; categoria_id: string | null; medio_pago: 'efectivo' | 'transferencia'; pagado_a: string; detalle: string }) => {
+    mutationFn: async (g: { sucursal_id: string; fecha: string; monto: number; categoria_id: string | null; medio_pago: 'efectivo' | 'transferencia'; pagado_a: string; detalle: string }) => {
       const { error } = await supabase.from('gastos').insert(g)
       if (error) throw error
     },

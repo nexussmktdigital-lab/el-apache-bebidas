@@ -1,3 +1,4 @@
+import { useSucursal } from '@/app/Sucursal'
 import { Insignia, Panel, Vacio } from '@/componentes/ui'
 import { fecha } from '@/lib/formato'
 import { etiquetaUnidad } from '@/tipos/supabase'
@@ -6,6 +7,7 @@ import { useLotesPorVencer } from './api'
 /** Lotes con stock que vencen dentro del plazo configurado (o ya vencidos). */
 export function PanelPorVencer({ maximo = 12 }: { maximo?: number }) {
   const lotes = useLotesPorVencer()
+  const todas = useSucursal().id === null
   const lista = lotes.data ?? []
   return (
     <Panel
@@ -22,7 +24,7 @@ export function PanelPorVencer({ maximo = 12 }: { maximo?: number }) {
           <div className="min-w-0">
             <b className="block truncate">{l.producto}</b>
             <small className="text-tinta-2">
-              {l.cantidad_disponible} {etiquetaUnidad(l.unidad_venta, l.unidades_por_bulto)} en stock
+              {l.cantidad_disponible} {etiquetaUnidad(l.unidad_venta, l.unidades_por_bulto)} en stock{todas && ` · ${l.sucursal}`}
             </small>
           </div>
           <Insignia tono={l.dias < 0 ? 'mal' : l.dias <= 7 ? 'mal' : 'aviso'}>

@@ -1,10 +1,10 @@
 import { fechaHora, fecha, pesos } from '@/lib/formato'
-import { NOMBRE_FORMA_PAGO, type Configuracion, type ClienteVista, type VentaVista } from '@/tipos/supabase'
+import { NOMBRE_FORMA_PAGO, type Configuracion, type ClienteVista, type Sucursal, type VentaVista } from '@/tipos/supabase'
 import logo from '@/recursos/logo.webp'
 import logoBaguel from '@/recursos/baguel.png'
 import { esSoloFideosBaguel, nombreComprobante, type VentaItemConMarca } from './marcaComprobante'
 
-type Datos = { venta: VentaVista; items: VentaItemConMarca[]; conf: Configuracion; cliente: ClienteVista | null }
+type Datos = { venta: VentaVista; items: VentaItemConMarca[]; conf: Configuracion; cliente: ClienteVista | null; sucursal: Sucursal }
 
 /**
  * Hoja A4 que se imprime: media hoja para el cliente y media para el negocio.
@@ -24,7 +24,7 @@ export function HojaComprobante(datos: Datos) {
   )
 }
 
-export function ContenidoComprobante({ venta: v, items, conf: c, cliente, copia }: Datos & { copia?: string }) {
+export function ContenidoComprobante({ venta: v, items, conf: c, cliente, sucursal, copia }: Datos & { copia?: string }) {
   // `copia` solo viene al imprimir: va más chico para que entren dos comprobantes por hoja.
   const imp = Boolean(copia)
   const fila = imp ? 'py-[2px]' : 'py-1.5'
@@ -42,9 +42,9 @@ export function ContenidoComprobante({ venta: v, items, conf: c, cliente, copia 
           {c.comprobante_mostrar_datos && (
             <div>
               <div className="font-titulo text-lg font-bold leading-tight">{nombre}</div>
-              <div className="text-xs">{c.sucursal}</div>
-              {c.direccion && <div className="text-xs">{c.direccion}</div>}
-              {c.telefono && <div className="text-xs">Tel. {c.telefono}</div>}
+              <div className="text-xs">Sucursal {sucursal.nombre}</div>
+              {sucursal.direccion && <div className="text-xs">{sucursal.direccion}</div>}
+              {sucursal.telefono && <div className="text-xs">Tel. {sucursal.telefono}</div>}
               {c.cuit && <div className="text-xs">CUIT {c.cuit}</div>}
             </div>
           )}

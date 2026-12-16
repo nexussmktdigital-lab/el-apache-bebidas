@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react'
 import { coincide } from '@/lib/buscar'
 import { Link } from 'react-router-dom'
-import { Plus, Search, TrendingUp, ListTree, Pencil, History, PackagePlus, EyeOff, Eye } from 'lucide-react'
+import { Plus, Search, TrendingUp, ListTree, ListChecks, Pencil, History, PackagePlus, EyeOff, Eye } from 'lucide-react'
 import { AjusteStock } from '@/modulos/stock/AjusteStock'
 import { diasHasta, fecha } from '@/lib/formato'
 import { usePerfil } from '@/app/AuthProvider'
+import { useSucursal } from '@/app/Sucursal'
+import { OtrasSucursales } from '@/modulos/stock/OtrasSucursales'
 import { puede } from '@/lib/permisos'
 import { pesos, porcentaje, numero } from '@/lib/formato'
 import { etiquetaUnidad, type ProductoVista } from '@/tipos/supabase'
 import { Boton, Campo, Entrada, Insignia, Panel, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { useAvisar } from '@/componentes/Toast'
-import { useCategorias, useEditarCostos, useEditarProducto, useProductos, useProveedores, useValorStock, mensajeError } from './api'
+import { useCategorias, useEditarCostos, useEditarProducto, useFijarMinimo, useProductos, useProveedores, useValorStock, mensajeError } from './api'
 import { FormularioProducto } from './FormularioProducto'
 import { AumentoMasivo } from './AumentoMasivo'
 import { BotonExcel } from '@/componentes/BotonExcel'
@@ -26,6 +28,7 @@ export function Productos() {
   const edita = puede(perfil.rol, 'editar_productos')
   const veGanancias = puede(perfil.rol, 'ver_ganancias')
   const avisar = useAvisar()
+  const sucursal = useSucursal()
 
   const productos = useProductos()
   const categorias = useCategorias()
@@ -64,10 +67,10 @@ export function Productos() {
           : 'Lista de productos con su precio de venta y el stock disponible.'}
       </p>
 
-      {veCostos && valor.data && (
+      {veCostos && valor && (
         <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-          <Indicador etiqueta="Valor del stock a costo" valor={pesos(valor.data.valor_costo)} />
-          <Indicador etiqueta="Productos activos" valor={numero(valor.data.productos)} />
+          <Indicador etiqueta="Valor del stock a costo" valor={pesos(valor.valor_costo)} detalle={sucursal.nombre} />
+          <Indicador etiqueta="Productos activos" valor={numero(valor.productos)} />
           <Indicador etiqueta="Con avisos" valor={numero(avisos)} tono={avisos ? 'mal' : 'ok'} detalle="stock bajo o precio bajo costo" />
         </div>
       )}
@@ -128,6 +131,13 @@ export function Productos() {
                   </Boton>
                 </Link>
               )}
+              {sucursal.id && puede(perfil.rol, 'trasladar_stock') && (
+                <Link to="/productos/carga-inicial">
+                  <Boton>
+                    <ListChecks size={16} /> Carga inicial
+                  </Boton>
+                </Link>
+              )}
               <Link to="/productos/listas">
                 <Boton>
                   <ListTree size={16} /> Categorías, marcas y proveedores
@@ -153,7 +163,7 @@ export function Productos() {
             )}
           </>
         }
-        extra={<BotonExcel archivo={nombreArchivo('productos', hoyISO())} disabled={filtrados.length === 0} hojas={() => [hojaProductos(filtrados, { veCostos, veGanancias })]} />}
+        extra={<BotonExcel archivo={nombreArchivo('productos', hoyISO())} disabled={filtrados.length === 0} hojas={() => [hojaProductos(filtrados, { veCostos, veGanancias }, sucursal)]} />}
       >
         {productos.isLoading && <Vacio>Cargando…</Vacio>}
         {productos.error && <Vacio>No pudimos cargar los productos. {mensajeError(productos.error)}</Vacio>}
@@ -199,7 +209,7 @@ export function Productos() {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold">{p.nombre}</div>
                     <div className="text-xs text-tinta-3">
-                      {p.categoria ?? 'Sin categoría'} · {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · stock {p.stock_actual}
+                      {p.categoria ?? 'Sin categoría'} · {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · stock {p.stock_actual}<OtrasSucursales p={p} />
                     </div>
                     <div className="mt-1 flex flex-wrap gap-1">
                       <Estados p={p} />
@@ -243,6 +253,8 @@ function Fila({
 }) {
   const editarProducto = useEditarProducto()
   const editarCostos = useEditarCostos()
+  const fijarMinimo = useFijarMinimo()
+  const sucursal = useSucursal()
 
   const cambiarActivo = () => {
     const activo = !p.activo
@@ -261,8 +273,8 @@ function Fila({
   }
   const guardarMinimo = (v: string) => {
     const n = Number.parseInt(v, 10)
-    if (!Number.isFinite(n) || n < 0 || n === p.stock_minimo) return
-    editarProducto.mutate({ id: p.id, cambios: { stock_minimo: n } }, { onSuccess: () => avisar(`Mínimo de ${p.nombre}: ${n}`), onError: (e) => avisar(mensajeError(e), 'mal') })
+    if (!sucursal.id || !Number.isFinite(n) || n < 0 || n === p.stock_minimo) return
+    fijarMinimo.mutate({ id: p.id, minimo: n, sucursal_id: sucursal.id }, { onSuccess: () => avisar(`Mínimo de ${p.nombre} en ${sucursal.nombre}: ${n}`), onError: (e) => avisar(mensajeError(e), 'mal') })
   }
   const guardarMargen = (v: string) => {
     const n = Number.parseFloat(v.replace(',', '.'))
@@ -304,7 +316,7 @@ function Fila({
     editarCostos.mutate({ id: p.id, cambios: { costo_actual: n } }, { onSuccess: () => avisar(`Costo de ${p.nombre}: ${pesos(n)}`), onError: (e) => avisar(mensajeError(e), 'mal') })
   }
 
-  const claseNum = 'w-[84px] rounded-md border border-borde px-1.5 py-1 text-right text-sm focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul-tinte'
+  const claseNum = 'w-[84px] rounded-md border border-borde px-1.5 py-1 text-right disabled:bg-fondo disabled:text-tinta-3 text-sm focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul-tinte'
 
   return (
     <tr className={p.activo ? '' : 'opacity-60'}>
@@ -319,13 +331,14 @@ function Fila({
       <td className="whitespace-nowrap">{etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)}</td>
       <td className="text-right font-semibold whitespace-nowrap">
         {p.stock_actual}
+        <OtrasSucursales p={p} renglon />
         {p.vence_proximo && (
           <small className={`block font-normal ${diasHasta(p.vence_proximo) <= 7 ? 'text-mal' : 'text-mudo'}`}>vence {fecha(p.vence_proximo)}</small>
         )}
       </td>
       {edita && (
         <td className="text-right">
-          <input key={p.stock_minimo} type="number" min={0} defaultValue={p.stock_minimo} className={`${claseNum} w-[64px]`} onBlur={(e) => guardarMinimo(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} aria-label="Stock mínimo" />
+          <input key={p.stock_minimo} type="number" min={0} defaultValue={p.stock_minimo} disabled={!sucursal.id} title={sucursal.id ? undefined : 'Suma de los mínimos. Para cambiarlo, elegí una sucursal arriba.'} className={`${claseNum} w-[64px]`} onBlur={(e) => guardarMinimo(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} aria-label="Stock mínimo" />
         </td>
       )}
       {veCostos && (

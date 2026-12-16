@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
+import { useSucursal } from '@/app/Sucursal'
 import { Boton, Campo, Entrada, Panel, Selector, Tabla, Vacio, Aviso } from '@/componentes/ui'
 import { BotonExcel } from '@/componentes/BotonExcel'
 import { fecha, hoyISO, pesos, porcentaje } from '@/lib/formato'
 import { nombreArchivo, type HojaExcel } from '@/lib/excel'
+import { useProductos } from '@/modulos/productos/api'
+import { enSucursal, valorStock } from '@/modulos/productos/stock'
 import type { BalanceFila } from '@/tipos/supabase'
-import { periodoAnterior, periodoDesde, porMes, totalizar, useBalance, variacion } from './api'
+import { periodoAnterior, periodoDesde, porMes, totalizar, useBalance, useBalancePorSucursal, variacion } from './api'
 
 type Vista = 'dia' | 'mes'
 type Comparar = 'anterior' | 'otra' | 'no'
@@ -31,10 +34,14 @@ function nombreMes(aaaaMm: string): string {
 
 export function Informes() {
   const hoy = hoyISO()
+  const sucursal = useSucursal()
   const [desde, setDesde] = useState(primerDiaMes(hoy))
   const [hasta, setHasta] = useState(hoy)
   const [vista, setVista] = useState<Vista>('dia')
   const balance = useBalance(desde, hasta)
+  const porSucursal = useBalancePorSucursal(desde, hasta)
+  const productos = useProductos()
+  const stockDe = (id: string | null) => valorStock((productos.data ?? []).map((p) => enSucursal(p, id))).valor_costo
   const [comparar, setComparar] = useState<Comparar>('anterior')
   const [otraDesde, setOtraDesde] = useState(primerDiaMes(hoy, 12))
   const rangoValido = desde <= hasta
@@ -65,7 +72,7 @@ export function Informes() {
 
   return (
     <>
-      <p className="mb-4 text-tinta-2">Balance diario o mensual, con el rango de fechas que elijas. Las ventas anuladas y los gastos anulados no cuentan.</p>
+      <p className="mb-4 text-tinta-2">Balance diario o mensual, con el rango de fechas que elijas. Las ventas anuladas y los gastos anulados no cuentan. Estás viendo <b>{sucursal.id ? sucursal.nombre : 'todas las sucursales juntas'}</b>.</p>
 
       <Panel>
         <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-end">
@@ -103,13 +110,46 @@ export function Informes() {
             chico={false}
             archivo={nombreArchivo('balance', `${desde}-al-${hasta}`)}
             disabled={!balance.data || !rangoValido}
-            hojas={() => hojasBalance({ desde, hasta, total, cmp: totalCmp && cmp ? { ...cmp, total: totalCmp } : null, filas, vista })}
+            hojas={() => hojasBalance({ sucursal: sucursal.nombre, porSucursal, desde, hasta, total, cmp: totalCmp && cmp ? { ...cmp, total: totalCmp } : null, filas, vista })}
           />
         </div>
         {comparar !== 'no' && cmp && <div className="mt-2 text-xs text-tinta-2">Se compara con el {nombreCmp}.</div>}
       </Panel>
 
       {desde > hasta && <Aviso tono="mal">La fecha "desde" tiene que ser anterior a "hasta".</Aviso>}
+
+      {porSucursal && rangoValido && (
+        <Panel titulo="Por sucursal">
+          <Tabla>
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                {porSucursal.map((s) => <th key={s.id} className="text-right!">{s.nombre}</th>)}
+                <th className="text-right!">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CONCEPTOS.map((c) => (
+                <tr key={c.clave}>
+                  <td className={c.destacado ? 'font-semibold' : ''}>{c.nombre}</td>
+                  {porSucursal.map((s) => <td key={s.id} className={`text-right ${s.total[c.clave] < 0 ? 'text-mal' : ''}`}>{pesos(s.total[c.clave])}</td>)}
+                  <td className="text-right font-semibold">{pesos(total[c.clave])}</td>
+                </tr>
+              ))}
+              <tr>
+                <td>Cantidad de ventas</td>
+                {porSucursal.map((s) => <td key={s.id} className="text-right">{s.total.ventas_cantidad}</td>)}
+                <td className="text-right font-semibold">{total.ventas_cantidad}</td>
+              </tr>
+              <tr>
+                <td>Stock de hoy, a costo</td>
+                {porSucursal.map((s) => <td key={s.id} className="text-right">{pesos(stockDe(s.id))}</td>)}
+                <td className="text-right font-semibold">{pesos(stockDe(null))}</td>
+              </tr>
+            </tbody>
+          </Tabla>
+        </Panel>
+      )}
 
       <div className="grid gap-3 lg:grid-cols-[1fr_2fr]">
         <Panel titulo={`Balance · ${fecha(desde)} al ${fecha(hasta)}`}>
@@ -224,6 +264,8 @@ function Diferencia({ ahora, antes, subirEsBueno }: { ahora: number; antes: numb
 }
 
 function hojasBalance(p: {
+  sucursal: string
+  porSucursal: ReturnType<typeof useBalancePorSucursal>
   desde: string
   hasta: string
   total: Totales
@@ -242,7 +284,7 @@ function hojasBalance(p: {
   ]
   const resumen: HojaExcel<Renglon> = {
     nombre: 'Balance',
-    titulo: ['El Apache Bebidas · Balance', periodo, ...(p.cmp ? [`Comparado con el ${fecha(p.cmp.desde)} al ${fecha(p.cmp.hasta)}`] : [])],
+    titulo: [`El Apache Bebidas · Balance · ${p.sucursal}`, periodo, ...(p.cmp ? [`Comparado con el ${fecha(p.cmp.desde)} al ${fecha(p.cmp.hasta)}`] : [])],
     filas: renglones,
     columnas: [
       { titulo: 'Concepto', valor: (r) => r.nombre, ancho: 22 },
@@ -258,7 +300,7 @@ function hojasBalance(p: {
   }
   const detalle: HojaExcel<BalanceFila> = {
     nombre: p.vista === 'dia' ? 'Por día' : 'Por mes',
-    titulo: ['El Apache Bebidas · Balance ' + (p.vista === 'dia' ? 'por día' : 'por mes'), periodo],
+    titulo: [`El Apache Bebidas · Balance ${p.vista === 'dia' ? 'por día' : 'por mes'} · ${p.sucursal}`, periodo],
     filas: p.filas,
     columnas: [
       p.vista === 'dia' ? { titulo: 'Día', valor: (f) => f.dia, tipo: 'fecha', ancho: 12 } : { titulo: 'Mes', valor: (f) => nombreMes(f.dia), ancho: 16 },
@@ -270,5 +312,17 @@ function hojasBalance(p: {
       { titulo: 'Resultado', valor: (f) => f.resultado, tipo: 'pesos', ancho: 14 },
     ],
   }
-  return [resumen, detalle]
+  if (!p.porSucursal) return [resumen, detalle]
+  type Concepto = (typeof CONCEPTOS)[number]
+  const comparacion: HojaExcel<Concepto> = {
+    nombre: 'Por sucursal',
+    titulo: ['El Apache Bebidas · Balance por sucursal', periodo],
+    filas: CONCEPTOS,
+    columnas: [
+      { titulo: 'Concepto', valor: (c) => c.nombre, ancho: 22 },
+      ...p.porSucursal.map((s): HojaExcel<Concepto>['columnas'][number] => ({ titulo: s.nombre, valor: (c) => s.total[c.clave], tipo: 'pesos', ancho: 16 })),
+      { titulo: 'Total', valor: (c) => p.total[c.clave], tipo: 'pesos', ancho: 16 },
+    ],
+  }
+  return [resumen, comparacion, detalle]
 }

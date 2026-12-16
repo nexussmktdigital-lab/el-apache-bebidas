@@ -1,12 +1,12 @@
 import { fecha } from '@/lib/formato'
 import type { HojaExcel } from '@/lib/excel'
-import { etiquetaUnidad, type ProductoVista } from '@/tipos/supabase'
+import { etiquetaUnidad, type ProductoVista, type Sucursal } from '@/tipos/supabase'
 
-/** Lista de productos para Excel. Costos y márgenes solo si el rol los ve. */
-export function hojaProductos(filas: ProductoVista[], ve: { veCostos: boolean; veGanancias: boolean }): HojaExcel<ProductoVista> {
+/** Lista de productos para Excel, con el stock de cada sucursal. Costos y márgenes solo si el rol los ve. */
+export function hojaProductos(filas: ProductoVista[], ve: { veCostos: boolean; veGanancias: boolean }, donde: { nombre: string; sucursales: Sucursal[] }): HojaExcel<ProductoVista> {
   return {
     nombre: 'Productos',
-    titulo: ['El Apache Bebidas · Productos y stock', `Al ${fecha(new Date())}`],
+    titulo: [`El Apache Bebidas · Productos y stock · ${donde.nombre}`, `Al ${fecha(new Date())}`],
     filas,
     columnas: [
       { titulo: 'Producto', valor: (p) => p.nombre, ancho: 34 },
@@ -17,6 +17,7 @@ export function hojaProductos(filas: ProductoVista[], ve: { veCostos: boolean; v
       { titulo: 'Unidad de venta', valor: (p) => etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto), ancho: 15 },
       { titulo: 'Stock', valor: (p) => p.stock_actual, tipo: 'numero', ancho: 9 },
       { titulo: 'Mínimo', valor: (p) => p.stock_minimo, tipo: 'numero', ancho: 9 },
+      ...donde.sucursales.map((s): HojaExcel<ProductoVista>['columnas'][number] => ({ titulo: `Stock ${s.nombre}`, valor: (p) => p.stocks[s.id]?.actual ?? 0, tipo: 'numero', ancho: s.nombre.length + 8 })),
       ...(ve.veCostos
         ? ([
             { titulo: 'Costo por bulto', valor: (p) => p.costo_actual, tipo: 'pesos', ancho: 15 },

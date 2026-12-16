@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { usePerfil } from '@/app/AuthProvider'
+import { useSucursal } from '@/app/Sucursal'
 import { Panel, Tabla, Insignia, Selector, Boton, Vacio, Aviso } from '@/componentes/ui'
 import { useAvisar } from '@/componentes/Toast'
 import { DESCRIPCION_ROL, NOMBRE_ROL } from '@/lib/permisos'
@@ -13,6 +14,7 @@ export function Usuarios() {
   const yo = usePerfil()
   const qc = useQueryClient()
   const avisar = useAvisar()
+  const { sucursales } = useSucursal()
 
   const perfiles = useQuery({
     queryKey: ['perfiles'],
@@ -33,7 +35,7 @@ export function Usuarios() {
   })
 
   const cambiar = useMutation({
-    mutationFn: async (p: { id: string; cambios: Partial<Pick<Perfil, 'rol' | 'activo'>> }) => {
+    mutationFn: async (p: { id: string; cambios: Partial<Pick<Perfil, 'rol' | 'activo' | 'sucursal_id'>> }) => {
       const { error } = await supabase.from('perfiles').update(p.cambios).eq('id', p.id)
       if (error) throw error
     },
@@ -51,7 +53,7 @@ export function Usuarios() {
     <>
       <p className="mb-4 text-tinta-2">Cada persona entra con su usuario y ve solo lo que le corresponde. Queda registrado quién hizo cada movimiento.</p>
 
-      <Aviso>Los usuarios nuevos los da de alta NEXUSS. Desde acá podés cambiar el rol o desactivar un acceso.</Aviso>
+      <Aviso>Los usuarios nuevos los da de alta NEXUSS. Desde acá podés cambiar el rol, la sucursal o desactivar un acceso.</Aviso>
 
       <Panel titulo="Usuarios">
         {perfiles.isLoading && <Vacio>Cargando…</Vacio>}
@@ -62,6 +64,7 @@ export function Usuarios() {
               <tr>
                 <th>Usuario</th>
                 <th>Rol</th>
+                <th>Sucursal</th>
                 <th>Qué puede ver</th>
                 <th>Estado</th>
                 <th></th>
@@ -90,6 +93,17 @@ export function Usuarios() {
                           </option>
                         ))}
                       </Selector>
+                    </td>
+                    <td>
+                      {p.rol === 'superusuario' ? (
+                        'Todas'
+                      ) : (
+                        <Selector value={p.sucursal_id ?? ''} disabled={cambiar.isPending} onChange={(e) => cambiar.mutate({ id: p.id, cambios: { sucursal_id: e.target.value } })} aria-label={`Sucursal de ${p.nombre}`}>
+                          {sucursales.map((s) => (
+                            <option key={s.id} value={s.id}>{s.nombre}</option>
+                          ))}
+                        </Selector>
+                      )}
                     </td>
                     <td className="max-w-[320px] text-tinta-2">{DESCRIPCION_ROL[p.rol]}</td>
                     <td>{p.activo ? <Insignia tono="ok">Activo</Insignia> : <Insignia tono="mal">Desactivado</Insignia>}</td>
@@ -120,7 +134,7 @@ export function Usuarios() {
         {movimientos.data?.map((m) => (
           <div key={m.id} className="flex items-center justify-between gap-2.5 border-b border-[#F0F0F3] py-2 last:border-b-0">
             <div>
-              <b>{m.usuario ?? 'Sistema'}</b> {describir(m)}
+              <b>{m.usuario ?? 'Sistema'}</b> {describir(m, (id) => sucursales.find((s) => s.id === id)?.nombre ?? '')}
               <small className="block text-tinta-2">{fechaHora(m.fecha)}</small>
             </div>
           </div>
@@ -137,11 +151,12 @@ const NOMBRE_TABLA: Record<string, string> = {
   marcas: 'una marca',
   proveedores: 'un proveedor',
   cajas: 'la caja',
+  sucursales: 'una sucursal',
 }
 
 type Registro = Record<string, unknown>
 
-function describir(m: Auditoria): string {
+function describir(m: Auditoria, nombreSucursal: (id: unknown) => string): string {
   const tabla = m.tabla ?? ''
   const que = NOMBRE_TABLA[tabla] ?? tabla
   const antes = (m.antes ?? null) as Registro | null
@@ -150,6 +165,7 @@ function describir(m: Auditoria): string {
     const nombre = String(despues.nombre ?? '')
     if (antes.rol !== despues.rol) return `cambió el rol de ${nombre} a ${NOMBRE_ROL[despues.rol as RolUsuario] ?? String(despues.rol)}`
     if (antes.activo !== despues.activo) return despues.activo ? `reactivó a ${nombre}` : `desactivó a ${nombre}`
+    if (antes.sucursal_id !== despues.sucursal_id) return `pasó a ${nombre} a la sucursal ${nombreSucursal(despues.sucursal_id)}`
     if (antes.nombre !== despues.nombre) return `cambió el nombre de ${String(antes.nombre)} a ${nombre}`
   }
   if (tabla === 'perfiles' && m.accion === 'insert') return `dio de alta a ${String(despues?.nombre ?? '')}`
@@ -159,7 +175,7 @@ function describir(m: Auditoria): string {
     if (antes && antes.activo !== despues.activo) return despues.activo ? `reactivó el producto ${nombre}` : `desactivó el producto ${nombre}`
     return `editó el producto ${nombre}`
   }
-  if (tabla === 'cajas') return m.accion === 'insert' ? 'abrió la caja' : 'cerró la caja'
+  if (tabla === 'cajas') return `${m.accion === 'insert' ? 'abrió' : 'cerró'} la caja ${nombreSucursal(despues?.sucursal_id)}`.trim()
   const verbo = m.accion === 'insert' ? 'creó' : m.accion === 'update' ? 'modificó' : 'eliminó'
   return `${verbo} ${que}`
 }

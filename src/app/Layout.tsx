@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { LogOut, Menu, X } from 'lucide-react'
 import { useSesion } from './AuthProvider'
+import { SelectorSucursal, useSucursal } from './Sucursal'
 import { GRUPOS, tituloDeRuta, type ItemNav } from './navegacion'
 import { puedeVer } from '@/lib/permisos'
 import { NOMBRE_ROL } from '@/lib/permisos'
@@ -11,6 +12,7 @@ import { AvisosCuentas } from '@/modulos/clientes/AvisosCuentas'
 
 export function Layout() {
   const { perfil, salir } = useSesion()
+  const sucursal = useSucursal()
   const [menuAbierto, setMenuAbierto] = useState(false)
   const ubicacion = useLocation()
   const rol = perfil!.rol
@@ -53,6 +55,7 @@ export function Layout() {
             <Menu size={22} />
           </button>
           <h2 className="flex-1 truncate text-[17px] font-semibold md:text-[19px]">{tituloDeRuta(ubicacion.pathname)}</h2>
+          <SelectorSucursal />
           {puedeVer(rol, 'clientes') && <AvisosCuentas />}
           <div
             className="flex h-9 w-9 items-center justify-center rounded-full bg-azul font-titulo text-[13px] font-semibold text-white"
@@ -62,7 +65,8 @@ export function Layout() {
           </div>
         </header>
         <main className="flex-1 px-4 pt-4 pb-24 md:px-7 md:pt-5.5 md:pb-10">
-          <Outlet />
+          {/* Al cambiar de sucursal la pantalla arranca de cero: ninguna carga a medias pasa de una a la otra. */}
+          <Outlet key={sucursal.id ?? 'todas'} />
         </main>
       </div>
 
@@ -123,10 +127,11 @@ export function Layout() {
 }
 
 function Marca() {
+  const { id, nombre } = useSucursal()
   return (
     <div className="px-2 pt-0.5 pb-3">
       <img src={logo} alt="El Apache Bebidas" className="block w-[132px]" />
-      <small className="mt-1.5 block text-[11.5px] text-mudo">Sucursal Alta Córdoba · Reparto</small>
+      <small className="mt-1.5 block text-[11.5px] text-mudo">{id ? `Sucursal ${nombre}` : nombre}</small>
     </div>
   )
 }

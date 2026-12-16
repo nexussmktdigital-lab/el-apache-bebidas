@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
+import { useSucursal } from '@/app/Sucursal'
 import { Campo, Entrada, Insignia, Panel, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { fecha, fechaHora } from '@/lib/formato'
 import { NOMBRE_MOTIVO_AJUSTE, NOMBRE_TIPO_MOVIMIENTO, type MovimientoVista, type TipoMovimiento } from '@/tipos/supabase'
@@ -52,11 +53,13 @@ export function Movimientos() {
 }
 
 export function TablaMovimientos({ movimientos, conProducto }: { movimientos: MovimientoVista[]; conProducto?: boolean }) {
+  const todas = useSucursal().id === null
   return (
     <Tabla>
       <thead>
         <tr>
           <th>Fecha</th>
+          {todas && <th>Sucursal</th>}
           {conProducto && <th>Producto</th>}
           <th>Movimiento</th>
           <th className="text-right!">Cantidad</th>
@@ -69,6 +72,7 @@ export function TablaMovimientos({ movimientos, conProducto }: { movimientos: Mo
         {movimientos.map((m) => (
           <tr key={m.id}>
             <td className="whitespace-nowrap text-tinta-2">{fechaHora(m.fecha)}</td>
+            {todas && <td className="whitespace-nowrap">{m.sucursal}</td>}
             {conProducto && <td className="font-semibold">{m.producto}</td>}
             <td><TipoInsignia m={m} /></td>
             <td className={`text-right font-semibold ${m.cantidad < 0 ? 'text-mal' : 'text-ok'}`}>{m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}</td>

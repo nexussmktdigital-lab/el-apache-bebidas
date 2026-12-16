@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
+import { PedirSucursal, useSucursal } from '@/app/Sucursal'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
 import { BuscadorLista } from '@/componentes/BuscadorLista'
@@ -15,6 +16,7 @@ interface Renglon extends ItemCompra {
 }
 
 export function Compras() {
+  const sucursal = useSucursal()
   const avisar = useAvisar()
   const productos = useProductos()
   const proveedores = useProveedores()
@@ -77,9 +79,10 @@ export function Compras() {
 
   function confirmar() {
     setError(null)
+    if (!sucursal.id) return
     if (renglones.length === 0) return setError('Agregá al menos un producto.')
     registrar.mutate(
-      { proveedor_id: proveedor || null, fecha: fechaCompra, observaciones: observaciones.trim(), items: renglones.map(({ clave: _c, ...r }) => r) },
+      { sucursal_id: sucursal.id, proveedor_id: proveedor || null, fecha: fechaCompra, observaciones: observaciones.trim(), items: renglones.map(({ clave: _c, ...r }) => r) },
       {
         onSuccess: () => {
           avisar(`Ingreso registrado: ${renglones.length} ${renglones.length === 1 ? 'producto' : 'productos'} por ${pesos(total)}`, 'ok')
@@ -96,7 +99,8 @@ export function Compras() {
     <>
       <p className="mb-4 text-tinta-2">Cada ingreso suma stock, actualiza el costo del producto al último costo de compra y guarda la fecha de vencimiento.</p>
 
-      <Panel titulo="Nuevo ingreso">
+      {!sucursal.id ? <PedirSucursal titulo="Nuevo ingreso" para="ingresar la mercadería" /> : (
+      <Panel titulo={`Nuevo ingreso · ${sucursal.nombre}`}>
         <div className="mb-3 grid gap-3 md:grid-cols-3">
           <Campo etiqueta="Proveedor">
             <div className="flex gap-1.5">
@@ -221,6 +225,7 @@ export function Compras() {
         </div>
         {error && <div className="mt-2 rounded-lg bg-mal-tinte px-3 py-2 text-[13px] text-mal">{error}</div>}
       </Panel>
+      )}
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
         <Panel titulo="Últimos ingresos">
@@ -231,6 +236,7 @@ export function Compras() {
               <thead>
                 <tr>
                   <th>Fecha</th>
+                  {!sucursal.id && <th>Sucursal</th>}
                   <th>Proveedor</th>
                   <th>Detalle</th>
                   <th className="text-right!">Total</th>
@@ -244,6 +250,7 @@ export function Compras() {
                       {fecha(c.fecha)}
                       <small className="block text-mudo">N.º {c.numero}</small>
                     </td>
+                    {!sucursal.id && <td className="whitespace-nowrap">{c.sucursal}</td>}
                     <td>{c.proveedor ?? <Insignia tono="neutro">Sin proveedor</Insignia>}</td>
                     <td className="max-w-[320px] truncate text-tinta-2" title={c.detalle ?? ''}>{c.detalle}</td>
                     <td className="text-right font-semibold">{pesos(c.total)}</td>
@@ -267,7 +274,7 @@ function DetalleCompra({ compra, onCerrar }: { compra: CompraVista; onCerrar: ()
   return (
     <Modal titulo={`Ingreso N.º ${compra.numero} · ${fecha(compra.fecha)}`} onCerrar={onCerrar}>
       <div className="mb-3 text-sm text-tinta-2">
-        {compra.proveedor ?? 'Sin proveedor'} · cargó {compra.usuario ?? '—'} el {fechaHora(compra.creado_en)}
+        {compra.sucursal} · {compra.proveedor ?? 'Sin proveedor'} · cargó {compra.usuario ?? '—'} el {fechaHora(compra.creado_en)}
         {compra.observaciones && <div>Observaciones: {compra.observaciones}</div>}
       </div>
       {items.isLoading && <Vacio>Cargando…</Vacio>}

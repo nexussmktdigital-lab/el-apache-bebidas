@@ -34,7 +34,7 @@ export function Entrar() {
       <div className="w-full max-w-[400px]">
         <div className="mb-6 text-center">
           <img src={logo} alt="El Apache Bebidas" className="mx-auto w-[180px]" />
-          <p className="mt-2 text-[13px] text-mudo">Sistema de gestión · Sucursal Alta Córdoba</p>
+          <p className="mt-2 text-[13px] text-mudo">Sistema de gestión</p>
         </div>
 
         <div className="rounded-tarjeta border border-borde bg-white p-6 shadow-tarjeta">

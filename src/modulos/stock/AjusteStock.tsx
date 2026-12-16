@@ -1,18 +1,23 @@
 import { useState } from 'react'
+import { useSucursal, useSucursalDeFormulario } from '@/app/Sucursal'
 import { Modal } from '@/componentes/Modal'
 import { Aviso, Boton, Campo, Entrada, Selector } from '@/componentes/ui'
 import { useAvisar } from '@/componentes/Toast'
 import { fecha, hoyISO } from '@/lib/formato'
 import { etiquetaUnidad, NOMBRE_MOTIVO_AJUSTE, type MotivoAjuste, type ProductoVista } from '@/tipos/supabase'
 import { mensajeError } from '@/modulos/productos/api'
+import { enSucursal } from '@/modulos/productos/stock'
 import { useAjustarStock, useLotes } from './api'
 
 type Sentido = 'sale' | 'entra'
 
-export function AjusteStock({ producto, onCerrar }: { producto: ProductoVista; onCerrar: () => void }) {
+export function AjusteStock({ producto: original, onCerrar }: { producto: ProductoVista; onCerrar: () => void }) {
   const avisar = useAvisar()
   const ajustar = useAjustarStock()
-  const lotes = useLotes(producto.id)
+  const { sucursales } = useSucursal()
+  const { id: sucursalId, campo: campoSucursal } = useSucursalDeFormulario('Sucursal donde se ajusta')
+  const producto = enSucursal(original, sucursalId)
+  const lotes = useLotes(sucursalId ? producto.id : null, sucursalId)
 
   const [sentido, setSentido] = useState<Sentido>('sale')
   const [cantidad, setCantidad] = useState('1')
@@ -29,10 +34,12 @@ export function AjusteStock({ producto, onCerrar }: { producto: ProductoVista; o
 
   function confirmar() {
     setError(null)
+    if (!sucursalId) return setError('Elegí la sucursal.')
     if (!valida) return setError('Escribí una cantidad mayor a cero.')
     if (sentido === 'sale' && n > producto.stock_actual) return setError(`No alcanza el stock: hay ${producto.stock_actual}.`)
     ajustar.mutate(
       {
+        sucursal_id: sucursalId,
         producto_id: producto.id,
         cantidad: sentido === 'sale' ? -n : n,
         motivo,
@@ -65,9 +72,10 @@ export function AjusteStock({ producto, onCerrar }: { producto: ProductoVista; o
       }
     >
       <div className="flex flex-col gap-3">
+        {campoSucursal}
         <div className="text-sm text-tinta-2">
-          Stock actual: <b className="text-tinta">{producto.stock_actual}</b> {unidad}
-          {valida && (
+          Stock en {sucursales.find((s) => s.id === sucursalId)?.nombre ?? 'todas las sucursales'}: <b className="text-tinta">{producto.stock_actual}</b> {unidad}
+          {valida && sucursalId && (
             <>
               {' '}→ queda en <b className={nuevoStock < 0 ? 'text-mal' : 'text-tinta'}>{nuevoStock}</b>
             </>
@@ -118,7 +126,7 @@ export function AjusteStock({ producto, onCerrar }: { producto: ProductoVista; o
           <Entrada value={nota} onChange={(e) => setNota(e.target.value)} placeholder={sentido === 'sale' ? 'Ej.: se rompieron en el reparto' : 'Ej.: aparecieron en el depósito'} />
         </Campo>
 
-        {sentido === 'entra' && <Aviso>Para mercadería que compraste, usá <b>Compras</b>: ahí se guarda el proveedor y se actualiza el costo.</Aviso>}
+        {sentido === 'entra' && <Aviso>La mercadería que se compra la carga Lorenzo en <b>Compras</b>, y la que viene de otra sucursal en <b>Traslados</b>.</Aviso>}
         {error && <div className="rounded-lg bg-mal-tinte px-3 py-2 text-[13px] text-mal">{error}</div>}
       </div>
     </Modal>

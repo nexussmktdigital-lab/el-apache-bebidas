@@ -53,9 +53,27 @@ export type ProductoVista = {
   vence_proximo: string | null
   precio_especial: number | null
   especial_bajo_costo: boolean | null
+  /** Stock y mínimo de cada sucursal, por id. stock_actual y stock_minimo son los de la sucursal elegida, o el total. */
+  stocks: Record<string, { actual: number; minimo: number; vence: string | null; iniciado?: boolean }>
 }
 
-export type ValorStock = { productos: number; valor_costo: number; en_minimo: number }
+// ---- Sucursales ----
+
+export type Sucursal = Tablas['sucursales']['Row']
+
+export type TrasladoVista = {
+  id: string
+  numero: number
+  fecha: string
+  origen_id: string
+  origen: string
+  destino_id: string
+  destino: string
+  nota: string
+  usuario: string | null
+  bultos: number
+  items: Array<{ producto: string; unidad_venta: UnidadVenta; unidades_por_bulto: number; cantidad: number }>
+}
 
 export const NOMBRE_UNIDAD: Record<UnidadVenta, string> = {
   unidad: 'Unidad',
@@ -91,6 +109,8 @@ export type CompraVista = {
   usuario: string | null
   items: number
   detalle: string | null
+  sucursal_id: string
+  sucursal: string
 }
 
 export type LotePorVencer = {
@@ -103,6 +123,8 @@ export type LotePorVencer = {
   cantidad_disponible: number
   costo_unitario: number
   dias: number
+  sucursal_id: string
+  sucursal: string
 }
 
 export type MovimientoVista = {
@@ -121,6 +143,8 @@ export type MovimientoVista = {
   lote_vence: string | null
   usuario_id: string | null
   usuario: string | null
+  sucursal_id: string
+  sucursal: string
 }
 
 export const NOMBRE_TIPO_MOVIMIENTO: Record<TipoMovimiento, string> = {
@@ -129,6 +153,8 @@ export const NOMBRE_TIPO_MOVIMIENTO: Record<TipoMovimiento, string> = {
   venta: 'Venta',
   anulacion_venta: 'Anulación de venta',
   ajuste: 'Ajuste',
+  traslado_salida: 'Traslado, sale',
+  traslado_entrada: 'Traslado, entra',
 }
 
 export const NOMBRE_MOTIVO_AJUSTE: Record<MotivoAjuste, string> = {
@@ -194,6 +220,8 @@ export type VentaVista = {
   forma_pago_motivo: string | null
   forma_pago_corregida_en: string | null
   forma_pago_corregida_por_nombre: string | null
+  sucursal_id: string
+  sucursal: string
 }
 
 export type CcMovimientoVista = {
@@ -210,6 +238,8 @@ export type CcMovimientoVista = {
   usuario_id: string | null
   usuario: string | null
   saldo_acumulado: number
+  /** Dónde se vendió o se cobró; los ajustes no tienen. */
+  sucursal: string | null
 }
 
 export type VentasPorDia = { dia: string; cantidad: number; ventas: number; costo: number | null; ganancia: number | null }
@@ -249,6 +279,8 @@ export type GastoVista = {
   creado_en: string
   creado_por: string | null
   usuario: string | null
+  sucursal_id: string
+  sucursal: string
 }
 
 export type BalanceFila = {
@@ -301,6 +333,8 @@ export type CajaVista = {
   ventas_transferencia: number
   cobros_transferencia: number
   ventas_cuenta_corriente: number
+  sucursal_id: string
+  sucursal: string
 }
 
 export type CajaMovimientoVista = {

@@ -3,9 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { Panel, Campo, Entrada, AreaTexto, Selector, Boton, Vacio } from '@/componentes/ui'
 import { useAvisar } from '@/componentes/Toast'
-import type { Configuracion as Conf } from '@/tipos/supabase'
+import { useSucursal } from '@/app/Sucursal'
+import type { Configuracion as Conf, Sucursal } from '@/tipos/supabase'
 
-type Editable = Omit<Conf, 'id' | 'actualizado_en' | 'actualizado_por'>
+// El nombre, la dirección y el teléfono de cada local se guardan en sucursales.
+type Editable = Omit<Conf, 'id' | 'actualizado_en' | 'actualizado_por' | 'sucursal' | 'direccion' | 'telefono'>
 
 export function Configuracion() {
   const qc = useQueryClient()
@@ -22,7 +24,7 @@ export function Configuracion() {
   const [f, setF] = useState<Editable | null>(null)
   useEffect(() => {
     if (conf.data && !f) {
-      const { id: _id, actualizado_en: _a, actualizado_por: _b, ...resto } = conf.data
+      const { id: _id, actualizado_en: _a, actualizado_por: _b, sucursal: _s, direccion: _d, telefono: _t, ...resto } = conf.data
       setF(resto)
     }
   }, [conf.data, f])
@@ -51,26 +53,18 @@ export function Configuracion() {
   }
 
   return (
+    <>
     <form onSubmit={enviar} className="sin-mayusculas">
       <p className="mb-4 text-tinta-2">Datos del negocio y reglas que el sistema usa en comprobantes, avisos y precios.</p>
 
       <Panel titulo="Datos del comprobante">
         <label className="mb-3 flex items-center gap-2 text-sm">
           <input type="checkbox" checked={f.comprobante_mostrar_datos} onChange={(e) => set('comprobante_mostrar_datos', e.target.checked)} className="h-4 w-4 accent-azul" />
-          Mostrar nombre, dirección, teléfono y CUIT arriba del comprobante (si está apagado, va solo el logo)
+          Mostrar nombre, sucursal, dirección, teléfono y CUIT arriba del comprobante (si está apagado, va solo el logo)
         </label>
         <div className="grid gap-3 md:grid-cols-2">
           <Campo etiqueta="Nombre del negocio">
             <Entrada value={f.nombre_negocio} onChange={(e) => set('nombre_negocio', e.target.value)} required />
-          </Campo>
-          <Campo etiqueta="Sucursal">
-            <Entrada value={f.sucursal} onChange={(e) => set('sucursal', e.target.value)} />
-          </Campo>
-          <Campo etiqueta="Dirección">
-            <Entrada value={f.direccion} onChange={(e) => set('direccion', e.target.value)} />
-          </Campo>
-          <Campo etiqueta="Teléfono">
-            <Entrada value={f.telefono} onChange={(e) => set('telefono', e.target.value)} />
           </Campo>
           <Campo etiqueta="CUIT" ayuda="Dejalo vacío si no querés que figure.">
             <Entrada value={f.cuit} onChange={(e) => set('cuit', e.target.value)} />
@@ -129,6 +123,53 @@ export function Configuracion() {
           Guardar cambios
         </Boton>
       </div>
+    </form>
+    <Panel titulo="Sucursales" className="mt-3">
+      <p className="mb-3 text-[13px] text-tinta-2">Si arriba está activado mostrar los datos, cada comprobante sale con los de la sucursal que hizo la venta.</p>
+      <Sucursales />
+    </Panel>
+    </>
+  )
+}
+
+function Sucursales() {
+  const { sucursales } = useSucursal()
+  return <div className="flex flex-col gap-4">{sucursales.map((s) => <FilaSucursal key={s.id} sucursal={s} />)}</div>
+}
+
+function FilaSucursal({ sucursal }: { sucursal: Sucursal }) {
+  const qc = useQueryClient()
+  const avisar = useAvisar()
+  const [f, setF] = useState({ nombre: sucursal.nombre, direccion: sucursal.direccion, telefono: sucursal.telefono })
+  const guardar = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from('sucursales').update({ nombre: f.nombre.trim(), direccion: f.direccion.trim(), telefono: f.telefono.trim() }).eq('id', sucursal.id)
+      if (error) throw error
+    },
+    onSuccess: () => {
+      avisar('Sucursal guardada', 'ok')
+      void qc.invalidateQueries({ queryKey: ['sucursales'] })
+    },
+    onError: () => avisar('No se pudo guardar la sucursal. Revisá el nombre.', 'mal'),
+  })
+  return (
+    <form
+      className="sin-mayusculas grid gap-3 md:grid-cols-[1fr_2fr_1fr_auto] md:items-end"
+      onSubmit={(e) => {
+        e.preventDefault()
+        guardar.mutate()
+      }}
+    >
+      <Campo etiqueta="Nombre">
+        <Entrada value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} required maxLength={60} />
+      </Campo>
+      <Campo etiqueta="Dirección">
+        <Entrada value={f.direccion} onChange={(e) => setF({ ...f, direccion: e.target.value })} />
+      </Campo>
+      <Campo etiqueta="Teléfono">
+        <Entrada value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
+      </Campo>
+      <Boton type="submit" cargando={guardar.isPending}>Guardar</Boton>
     </form>
   )
 }

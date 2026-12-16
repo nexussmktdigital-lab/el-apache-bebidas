@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MessageCircle, Plus, Search } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { usePerfil } from '@/app/AuthProvider'
+import { useSucursalDeFormulario } from '@/app/Sucursal'
 import { puede } from '@/lib/permisos'
 import { aPesos, fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
 import { NOMBRE_FORMA_PAGO, NOMBRE_TIPO_CC, type ClienteVista, type Configuracion, type EstadoCuenta } from '@/tipos/supabase'
@@ -308,6 +309,7 @@ function FichaCliente({ cliente, onCerrar, onEditar, onPagar }: { cliente: Clien
                 </td>
                 <td className="max-w-[240px] text-tinta-2">
                   {m.nota || '—'}
+                  {m.sucursal && <small className="block text-mudo">{m.sucursal}</small>}
                   {m.vence_el && m.importe > 0 && <small className="block text-mudo">vence {fecha(m.vence_el)}</small>}
                 </td>
                 <td className="text-right">{m.importe > 0 ? pesos(m.importe) : ''}</td>
@@ -413,6 +415,7 @@ export function FormularioCliente({ cliente, onCerrar, onGuardado }: { cliente: 
 
 function RegistrarPago({ cliente, onCerrar }: { cliente: ClienteVista; onCerrar: () => void }) {
   const pagar = useRegistrarPago()
+  const { id: sucursalId, campo: campoSucursal } = useSucursalDeFormulario('Sucursal que recibe la plata')
   const avisar = useAvisar()
   const [importe, setImporte] = useState(String(cliente.saldo > 0 ? cliente.saldo : ''))
   const [medio, setMedio] = useState<'efectivo' | 'transferencia'>('efectivo')
@@ -423,10 +426,11 @@ function RegistrarPago({ cliente, onCerrar }: { cliente: ClienteVista; onCerrar:
 
   function confirmar() {
     setError(null)
+    if (!sucursalId) return setError('Elegí la sucursal que recibe la plata.')
     if (n <= 0) return setError('Escribí el importe que pagó.')
     if (n > cliente.saldo && !window.confirm(`El pago (${pesos(n)}) es mayor al saldo (${pesos(cliente.saldo)}). El cliente queda con ${pesos(n - cliente.saldo)} a favor. ¿Confirmás?`)) return
     pagar.mutate(
-      { cliente_id: cliente.id, importe: n, medio, nota: nota.trim() },
+      { sucursal_id: sucursalId, cliente_id: cliente.id, importe: n, medio, nota: nota.trim() },
       {
         onSuccess: () => {
           avisar(`Pago de ${pesos(n)} registrado para ${cliente.nombre}`, 'ok')
@@ -454,6 +458,7 @@ function RegistrarPago({ cliente, onCerrar }: { cliente: ClienteVista; onCerrar:
           Debe <b className="text-tinta">{pesos(cliente.saldo)}</b>
           {n > 0 && <> → queda en <b className={queda < 0 ? 'text-ok' : 'text-tinta'}>{queda < 0 ? `${pesos(-queda)} a favor` : pesos(queda)}</b></>}
         </div>
+        {campoSucursal}
         <div className="grid grid-cols-2 gap-3">
           <Campo etiqueta="Importe">
             <Entrada inputMode="numeric" value={importe} onChange={(e) => setImporte(e.target.value)} autoFocus />

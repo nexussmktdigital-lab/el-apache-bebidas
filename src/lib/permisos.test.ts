@@ -21,6 +21,9 @@ describe('permisos por rol', () => {
     expect(puede('administracion', 'manejar_caja')).toBe(true)
     expect(puede('administracion', 'anular_ventas_antiguas')).toBe(false)
     expect(puedeVer('administracion', 'informes')).toBe(false)
+    expect(puedeVer('administracion', 'compras')).toBe(false)
+    expect(puedeVer('administracion', 'traslados')).toBe(false)
+    expect(puede('administracion', 'cargar_compras')).toBe(false)
     expect(puedeVer('administracion', 'usuarios')).toBe(false)
   })
 
@@ -28,6 +31,8 @@ describe('permisos por rol', () => {
     expect(puedeVer('superusuario', 'usuarios')).toBe(true)
     expect(puede('superusuario', 'ver_ganancias')).toBe(true)
     expect(puede('superusuario', 'importar_datos')).toBe(true)
+    expect(puedeVer('superusuario', 'compras')).toBe(true)
+    expect(puede('superusuario', 'trasladar_stock')).toBe(true)
   })
 
   it('sin rol no se puede nada', () => {

@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Plus, XCircle } from 'lucide-react'
+import { useSucursal, useSucursalDeFormulario } from '@/app/Sucursal'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
 import { useAvisar } from '@/componentes/Toast'
@@ -24,6 +25,8 @@ export function Gastos() {
   const avisar = useAvisar()
   const categorias = useGastoCategorias()
   const cargar = useCargarGasto()
+  const sucursal = useSucursal()
+  const { id: sucursalGasto, campo: campoSucursal } = useSucursalDeFormulario()
   const nuevaCategoria = useGuardarGastoCategoria()
 
   const hoy = hoyISO()
@@ -62,10 +65,11 @@ export function Gastos() {
     e.preventDefault()
     setError(null)
     const monto = aPesos(f.monto)
+    if (!sucursalGasto) return setError('Elegí la sucursal.')
     if (!monto || monto <= 0) return setError('Escribí el monto.')
     if (!f.categoria_id) return setError('Elegí la categoría.')
     cargar.mutate(
-      { fecha: f.fecha, monto, categoria_id: f.categoria_id, medio_pago: f.medio_pago, pagado_a: f.pagado_a.trim(), detalle: f.detalle.trim() },
+      { sucursal_id: sucursalGasto, fecha: f.fecha, monto, categoria_id: f.categoria_id, medio_pago: f.medio_pago, pagado_a: f.pagado_a.trim(), detalle: f.detalle.trim() },
       {
         onSuccess: () => {
           avisar(`Gasto de ${pesos(monto)} cargado`, 'ok')
@@ -80,8 +84,9 @@ export function Gastos() {
     <>
       <p className="mb-4 text-tinta-2">Todo gasto cargado entra en el balance del día y del mes. Un gasto no se edita: se anula con motivo y se carga de nuevo.</p>
 
-      <Panel titulo="Nuevo gasto" extra={<Boton chico onClick={() => setCategoriasAbiertas(true)}>Categorías</Boton>}>
-        <form onSubmit={enviar} className="grid gap-3 md:grid-cols-6">
+      <Panel titulo={sucursal.elige && sucursal.id ? `Nuevo gasto · ${sucursal.nombre}` : 'Nuevo gasto'} extra={<Boton chico onClick={() => setCategoriasAbiertas(true)}>Categorías</Boton>}>
+        <form onSubmit={enviar} className={`grid gap-3 ${campoSucursal ? 'md:grid-cols-4' : 'md:grid-cols-6'}`}>
+          {campoSucursal}
           <Campo etiqueta="Fecha">
             <Entrada type="date" value={f.fecha} max={hoy} onChange={(e) => setF((p) => ({ ...p, fecha: e.target.value }))} />
           </Campo>
@@ -111,7 +116,7 @@ export function Gastos() {
           <Campo etiqueta="Detalle">
             <Entrada value={f.detalle} onChange={(e) => setF((p) => ({ ...p, detalle: e.target.value }))} placeholder="Por qué" />
           </Campo>
-          <div className="md:col-span-6 flex items-center justify-end gap-3">
+          <div className="md:col-span-full flex items-center justify-end gap-3">
             {error && <div className="rounded-lg bg-mal-tinte px-3 py-2 text-[13px] text-mal">{error}</div>}
             <Boton type="submit" variante="primario" cargando={cargar.isPending}>Cargar gasto</Boton>
           </div>
@@ -138,7 +143,7 @@ export function Gastos() {
                   <option key={c.id} value={c.id}>{c.nombre}</option>
                 ))}
               </Selector>
-              <BotonExcel archivo={nombreArchivo('gastos', desde === hoy ? hoy : `${desde}-al-${hoy}`)} disabled={lista.length === 0} hojas={() => [hojaGastos(lista, desde, hoy)]} />
+              <BotonExcel archivo={nombreArchivo('gastos', desde === hoy ? hoy : `${desde}-al-${hoy}`)} disabled={lista.length === 0} hojas={() => [hojaGastos(lista, desde, hoy, sucursal.nombre)]} />
             </div>
           }
         >
@@ -149,6 +154,7 @@ export function Gastos() {
               <thead>
                 <tr>
                   <th>Fecha</th>
+                  {!sucursal.id && <th>Sucursal</th>}
                   <th>Categoría</th>
                   <th>A quién / detalle</th>
                   <th>Pago</th>
@@ -161,6 +167,7 @@ export function Gastos() {
                 {lista.map((g) => (
                   <tr key={g.id} className={g.anulado ? 'opacity-60' : ''}>
                     <td className="whitespace-nowrap">{fecha(g.fecha)}</td>
+                    {!sucursal.id && <td className="whitespace-nowrap">{g.sucursal}</td>}
                     <td>{g.categoria ?? '—'}</td>
                     <td className="max-w-[280px]">
                       {g.pagado_a && <b>{g.pagado_a}</b>}
@@ -169,7 +176,7 @@ export function Gastos() {
                       {g.anulado && <small className="block text-mal">Anulado: {g.anulado_motivo}</small>}
                     </td>
                     <td><Insignia tono="neutro">{NOMBRE_FORMA_PAGO[g.medio_pago]}</Insignia></td>
-                    <td className="text-right font-semibold">{g.anulado ? <s>{pesos(g.monto)}</s> : pesos(g.monto)}</td>
+                    <td className="text-right font-semibold whitespace-nowrap">{g.anulado ? <s>{pesos(g.monto)}</s> : pesos(g.monto)}</td>
                     <td className="whitespace-nowrap text-tinta-2">{g.usuario ?? '—'}</td>
                     <td className="text-right">
                       {!g.anulado && (
@@ -272,13 +279,14 @@ function CategoriasGasto({ onCerrar }: { onCerrar: () => void }) {
   )
 }
 
-function hojaGastos(filas: GastoVista[], desde: string, hasta: string): HojaExcel<GastoVista> {
+function hojaGastos(filas: GastoVista[], desde: string, hasta: string, sucursal: string): HojaExcel<GastoVista> {
   return {
     nombre: 'Gastos',
-    titulo: ['El Apache Bebidas · Gastos', desde === hasta ? `Del ${fecha(desde)}` : `Del ${fecha(desde)} al ${fecha(hasta)}`, 'Los gastos anulados figuran con su estado y no se suman en los informes.'],
+    titulo: [`El Apache Bebidas · Gastos · ${sucursal}`, desde === hasta ? `Del ${fecha(desde)}` : `Del ${fecha(desde)} al ${fecha(hasta)}`, 'Los gastos anulados figuran con su estado y no se suman en los informes.'],
     filas,
     columnas: [
       { titulo: 'Fecha', valor: (g) => g.fecha, tipo: 'fecha', ancho: 11 },
+      { titulo: 'Sucursal', valor: (g) => g.sucursal, ancho: 14 },
       { titulo: 'Categoría', valor: (g) => g.categoria ?? 'Sin categoría', ancho: 18 },
       { titulo: 'A quién', valor: (g) => g.pagado_a, ancho: 22 },
       { titulo: 'Detalle', valor: (g) => g.detalle, ancho: 34 },

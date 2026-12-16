@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { useSucursal } from '@/app/Sucursal'
 import { Modal } from '@/componentes/Modal'
 import { Aviso, Boton, Campo, Entrada, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { useAvisar } from '@/componentes/Toast'
@@ -23,6 +24,7 @@ export function FormularioProducto({
   onAjustar?: (p: ProductoVista) => void
 }) {
   const avisar = useAvisar()
+  const sucursal = useSucursal()
   const categorias = useCategorias()
   const marcas = useMarcas()
   const proveedores = useProveedores()
@@ -48,7 +50,9 @@ export function FormularioProducto({
     unidad_venta: producto?.unidad_venta ?? 'pack',
     unidades_por_bulto: producto?.unidades_por_bulto ?? 6,
     codigo: producto?.codigo ?? '',
-    stock_minimo: producto?.stock_minimo ?? 0,
+    // Con todas las sucursales elegidas el mínimo no se toca.
+    stock_minimo: sucursal.id ? (producto?.stock_minimo ?? 0) : undefined,
+    sucursal_id: sucursal.id,
     activo: producto?.activo ?? true,
     costo_actual: producto?.costo_actual ?? 0,
     margen_pct: producto?.margen_pct ?? 25,
@@ -58,7 +62,7 @@ export function FormularioProducto({
   const [modo, setModo] = useState<Modo>(producto?.precio_manual != null ? 'manual' : 'porcentaje')
   const [pestana, setPestana] = useState<'datos' | 'historial' | 'stock'>('datos')
   const movimientos = useMovimientos(pestana === 'stock' ? (producto?.id ?? null) : null, 50)
-  const lotes = useLotes(pestana === 'stock' ? (producto?.id ?? null) : null)
+  const lotes = useLotes(pestana === 'stock' ? (producto?.id ?? null) : null, sucursal.id)
   const [error, setError] = useState<string | null>(null)
 
   const set = <K extends keyof DatosProducto>(k: K, v: DatosProducto[K]) => setF((prev) => ({ ...prev, [k]: v }))
@@ -131,7 +135,7 @@ export function FormularioProducto({
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-sm text-tinta-2">
-              Stock actual: <b className="font-titulo text-xl text-tinta">{producto.stock_actual}</b> {etiquetaUnidad(producto.unidad_venta, producto.unidades_por_bulto)}
+              Stock en {sucursal.nombre}: <b className="font-titulo text-xl text-tinta">{producto.stock_actual}</b> {etiquetaUnidad(producto.unidad_venta, producto.unidades_por_bulto)}
               {' · '}mínimo {producto.stock_minimo}
             </div>
             {onAjustar && <Boton onClick={() => onAjustar(producto)}>Ajustar stock</Boton>}
@@ -144,6 +148,7 @@ export function FormularioProducto({
               <Tabla>
                 <thead>
                   <tr>
+                    {!sucursal.id && <th>Sucursal</th>}
                     <th>Vence</th>
                     <th className="text-right!">Disponible</th>
                     <th className="text-right!">Ingresó</th>
@@ -154,6 +159,7 @@ export function FormularioProducto({
                 <tbody>
                   {lotes.data.map((l) => (
                     <tr key={l.id}>
+                      {!sucursal.id && <td>{sucursal.sucursales.find((s) => s.id === l.sucursal_id)?.nombre}</td>}
                       <td>{l.fecha_vencimiento ? fecha(l.fecha_vencimiento) : <span className="text-mudo">Sin vencimiento</span>}</td>
                       <td className="text-right font-semibold">{l.cantidad_disponible}</td>
                       <td className="text-right text-tinta-2">{l.cantidad_inicial}</td>
@@ -256,8 +262,8 @@ export function FormularioProducto({
             <Campo etiqueta="Unidades por pack, caja o cajón" ayuda="Cuántas botellas o latas trae. Si se vende por unidad, dejá 1.">
               <Entrada type="number" min={1} max={1000} value={f.unidades_por_bulto} disabled={f.unidad_venta === 'unidad'} onChange={(e) => set('unidades_por_bulto', Math.max(1, Number.parseInt(e.target.value || '1', 10) || 1))} />
             </Campo>
-            <Campo etiqueta="Stock mínimo" ayuda="Cuando el stock llega a este número, el sistema avisa.">
-              <Entrada type="number" min={0} value={f.stock_minimo} onChange={(e) => set('stock_minimo', Math.max(0, Number.parseInt(e.target.value || '0', 10) || 0))} />
+            <Campo etiqueta={sucursal.id ? `Stock mínimo en ${sucursal.nombre}` : 'Stock mínimo'} ayuda={sucursal.id ? 'Cuando el stock llega a este número, el sistema avisa.' : 'Es distinto en cada sucursal: elegí una arriba para cambiarlo.'}>
+              <Entrada type="number" min={0} value={f.stock_minimo ?? ''} disabled={!sucursal.id} onChange={(e) => set('stock_minimo', Math.max(0, Number.parseInt(e.target.value || '0', 10) || 0))} />
             </Campo>
             {producto && (
               <label className="flex items-center gap-2 self-end pb-2 text-sm">

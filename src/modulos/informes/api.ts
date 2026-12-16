@@ -1,24 +1,40 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { useSucursal } from '@/app/Sucursal'
 import type { BalanceFila, TopProducto, VentasCategoria } from '@/tipos/supabase'
 
-export function useBalance(desde: string, hasta: string, habilitado = true) {
-  return useQuery({
-    queryKey: ['balance', desde, hasta],
+/** sucursal null = consolidado de todas. */
+function consultaBalance(desde: string, hasta: string, sucursal: string | null, habilitado: boolean) {
+  return {
+    queryKey: ['balance', desde, hasta, sucursal],
     enabled: habilitado && desde <= hasta,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('balance', { p_desde: desde, p_hasta: hasta })
+      const { data, error } = await supabase.rpc('balance', { p_desde: desde, p_hasta: hasta, p_sucursal_id: sucursal ?? undefined })
       if (error) throw error
       return data as unknown as BalanceFila[]
     },
-  })
+  }
+}
+
+export function useBalance(desde: string, hasta: string, habilitado = true) {
+  const { id } = useSucursal()
+  return useQuery(consultaBalance(desde, hasta, id, habilitado))
+}
+
+/** Totales de cada sucursal para compararlas, o null mientras carga. Solo con todas elegidas. */
+export function useBalancePorSucursal(desde: string, hasta: string) {
+  const { id, sucursales } = useSucursal()
+  const consultas = useQueries({ queries: sucursales.map((s) => consultaBalance(desde, hasta, s.id, id === null)) })
+  if (id !== null || consultas.some((c) => !c.data)) return null
+  return sucursales.map((s, i) => ({ id: s.id, nombre: s.nombre, total: totalizar(consultas[i].data!) }))
 }
 
 export function useMasVendidos(desde: string, hasta: string, limite = 5) {
+  const { id: sucursal } = useSucursal()
   return useQuery({
-    queryKey: ['mas-vendidos', desde, hasta, limite],
+    queryKey: ['mas-vendidos', desde, hasta, limite, sucursal],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('productos_mas_vendidos', { p_desde: desde, p_hasta: hasta, p_limite: limite })
+      const { data, error } = await supabase.rpc('productos_mas_vendidos', { p_desde: desde, p_hasta: hasta, p_limite: limite, p_sucursal_id: sucursal ?? undefined })
       if (error) throw error
       return data as unknown as TopProducto[]
     },
@@ -26,10 +42,11 @@ export function useMasVendidos(desde: string, hasta: string, limite = 5) {
 }
 
 export function useVentasPorCategoria(desde: string, hasta: string) {
+  const { id: sucursal } = useSucursal()
   return useQuery({
-    queryKey: ['ventas-por-categoria', desde, hasta],
+    queryKey: ['ventas-por-categoria', desde, hasta, sucursal],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('ventas_por_categoria', { p_desde: desde, p_hasta: hasta })
+      const { data, error } = await supabase.rpc('ventas_por_categoria', { p_desde: desde, p_hasta: hasta, p_sucursal_id: sucursal ?? undefined })
       if (error) throw error
       return data as unknown as VentasCategoria[]
     },

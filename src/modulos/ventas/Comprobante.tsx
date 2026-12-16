@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { MessageCircle, Printer } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { useSucursal } from '@/app/Sucursal'
 import { Modal } from '@/componentes/Modal'
 import { Impresion } from '@/componentes/Impresion'
 import { Boton, Vacio } from '@/componentes/ui'
@@ -36,6 +37,8 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
 
   const listo = Boolean(venta.data && items.data && conf.data && (!venta.data?.cliente_id || cliente.data))
   const v = venta.data
+  const { sucursales } = useSucursal()
+  const sucursal = sucursales.find((s) => s.id === v?.sucursal_id) ?? sucursales[0]
   const telefono = cliente.data?.telefono ?? ''
   const nombre = conf.data && items.data ? nombreComprobante(items.data, conf.data) : ''
 
@@ -69,7 +72,7 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
       {listo && (
         <>
           <div className="mx-auto max-w-[560px] rounded-lg border border-borde p-4">
-            <ContenidoComprobante venta={v!} items={items.data!} conf={conf.data!} cliente={cliente.data ?? null} />
+            <ContenidoComprobante venta={v!} items={items.data!} conf={conf.data!} cliente={cliente.data ?? null} sucursal={sucursal} />
           </div>
           <p className="mt-2 text-center text-xs text-tinta-2">Se imprime dos veces en la misma hoja: una mitad para el cliente y otra para el negocio.</p>
           {v!.estado !== 'anulada' && !telefonoWhatsApp(telefono) && (
@@ -77,7 +80,7 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
           )}
           {/* Lo que se imprime, montado fuera de la ventana flotante. */}
           <Impresion>
-            <HojaComprobante venta={v!} items={items.data!} conf={conf.data!} cliente={cliente.data ?? null} />
+            <HojaComprobante venta={v!} items={items.data!} conf={conf.data!} cliente={cliente.data ?? null} sucursal={sucursal} />
           </Impresion>
         </>
       )}

@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useSesion } from './AuthProvider'
 import { puede, puedeVer, type Accion, type Pantalla } from '@/lib/permisos'
 import { PantallaCarga } from '@/componentes/ui'
+import { SucursalProvider } from './Sucursal'
 
 /** Exige sesión y perfil activo. Si no, manda a /entrar. */
 export function RutaProtegida() {
@@ -9,7 +10,11 @@ export function RutaProtegida() {
   const ubicacion = useLocation()
   if (cargando) return <PantallaCarga />
   if (!session || !perfil) return <Navigate to="/entrar" replace state={{ desde: ubicacion.pathname }} />
-  return <Outlet />
+  return (
+    <SucursalProvider>
+      <Outlet />
+    </SucursalProvider>
+  )
 }
 
 /** Exige además que el rol pueda ver esa pantalla. */

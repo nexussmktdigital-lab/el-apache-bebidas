@@ -58,6 +58,7 @@ export type Database = {
           medio: Database["public"]["Enums"]["forma_pago"]
           motivo: string
           origen: Database["public"]["Enums"]["origen_caja"]
+          sucursal_id: string
           usuario_id: string | null
           venta_id: string | null
         }
@@ -71,6 +72,7 @@ export type Database = {
           medio: Database["public"]["Enums"]["forma_pago"]
           motivo?: string
           origen: Database["public"]["Enums"]["origen_caja"]
+          sucursal_id: string
           usuario_id?: string | null
           venta_id?: string | null
         }
@@ -84,6 +86,7 @@ export type Database = {
           medio?: Database["public"]["Enums"]["forma_pago"]
           motivo?: string
           origen?: Database["public"]["Enums"]["origen_caja"]
+          sucursal_id?: string
           usuario_id?: string | null
           venta_id?: string | null
         }
@@ -102,6 +105,7 @@ export type Database = {
           efectivo_inicial: number
           id: string
           nota_cierre: string
+          sucursal_id: string
         }
         Insert: {
           abierta_en?: string
@@ -114,6 +118,7 @@ export type Database = {
           efectivo_inicial: number
           id?: string
           nota_cierre?: string
+          sucursal_id: string
         }
         Update: {
           abierta_en?: string
@@ -126,6 +131,7 @@ export type Database = {
           efectivo_inicial?: number
           id?: string
           nota_cierre?: string
+          sucursal_id?: string
         }
         Relationships: []
       }
@@ -167,6 +173,7 @@ export type Database = {
           importe: number
           medio_pago: Database["public"]["Enums"]["forma_pago"] | null
           nota: string
+          sucursal_id: string | null
           tipo: Database["public"]["Enums"]["tipo_cc"]
           usuario_id: string | null
           vence_el: string | null
@@ -179,6 +186,7 @@ export type Database = {
           importe: number
           medio_pago?: Database["public"]["Enums"]["forma_pago"] | null
           nota?: string
+          sucursal_id?: string | null
           tipo: Database["public"]["Enums"]["tipo_cc"]
           usuario_id?: string | null
           vence_el?: string | null
@@ -191,6 +199,7 @@ export type Database = {
           importe?: number
           medio_pago?: Database["public"]["Enums"]["forma_pago"] | null
           nota?: string
+          sucursal_id?: string | null
           tipo?: Database["public"]["Enums"]["tipo_cc"]
           usuario_id?: string | null
           vence_el?: string | null
@@ -348,6 +357,7 @@ export type Database = {
           numero: number
           observaciones: string
           proveedor_id: string | null
+          sucursal_id: string
           total: number
         }
         Insert: {
@@ -360,6 +370,7 @@ export type Database = {
           numero?: never
           observaciones?: string
           proveedor_id?: string | null
+          sucursal_id: string
           total?: number
         }
         Update: {
@@ -372,6 +383,7 @@ export type Database = {
           numero?: never
           observaciones?: string
           proveedor_id?: string | null
+          sucursal_id?: string
           total?: number
         }
         Relationships: [
@@ -496,6 +508,7 @@ export type Database = {
           medio_pago: Database["public"]["Enums"]["forma_pago"]
           monto: number
           pagado_a: string
+          sucursal_id: string
         }
         Insert: {
           actualizado_en?: string
@@ -513,6 +526,7 @@ export type Database = {
           medio_pago?: Database["public"]["Enums"]["forma_pago"]
           monto: number
           pagado_a?: string
+          sucursal_id?: string
         }
         Update: {
           actualizado_en?: string
@@ -530,6 +544,7 @@ export type Database = {
           medio_pago?: Database["public"]["Enums"]["forma_pago"]
           monto?: number
           pagado_a?: string
+          sucursal_id?: string
         }
         Relationships: [
           {
@@ -552,6 +567,7 @@ export type Database = {
           fecha_vencimiento: string | null
           id: string
           producto_id: string
+          sucursal_id: string
         }
         Insert: {
           cantidad_disponible: number
@@ -563,6 +579,7 @@ export type Database = {
           fecha_vencimiento?: string | null
           id?: string
           producto_id: string
+          sucursal_id: string
         }
         Update: {
           cantidad_disponible?: number
@@ -574,6 +591,7 @@ export type Database = {
           fecha_vencimiento?: string | null
           id?: string
           producto_id?: string
+          sucursal_id?: string
         }
         Relationships: [
           {
@@ -639,6 +657,7 @@ export type Database = {
           nota: string
           producto_id: string
           referencia_id: string | null
+          sucursal_id: string
           tipo: Database["public"]["Enums"]["tipo_movimiento"]
           usuario_id: string | null
         }
@@ -651,6 +670,7 @@ export type Database = {
           nota?: string
           producto_id: string
           referencia_id?: string | null
+          sucursal_id: string
           tipo: Database["public"]["Enums"]["tipo_movimiento"]
           usuario_id?: string | null
         }
@@ -663,6 +683,7 @@ export type Database = {
           nota?: string
           producto_id?: string
           referencia_id?: string | null
+          sucursal_id?: string
           tipo?: Database["public"]["Enums"]["tipo_movimiento"]
           usuario_id?: string | null
         }
@@ -705,6 +726,7 @@ export type Database = {
           id: string
           nombre: string
           rol: Database["public"]["Enums"]["rol_usuario"]
+          sucursal_id: string | null
         }
         Insert: {
           activo?: boolean
@@ -713,6 +735,7 @@ export type Database = {
           id: string
           nombre: string
           rol?: Database["public"]["Enums"]["rol_usuario"]
+          sucursal_id?: string | null
         }
         Update: {
           activo?: boolean
@@ -721,6 +744,7 @@ export type Database = {
           id?: string
           nombre?: string
           rol?: Database["public"]["Enums"]["rol_usuario"]
+          sucursal_id?: string | null
         }
         Relationships: []
       }
@@ -836,7 +860,6 @@ export type Database = {
           precio_venta: number
           proveedor_id: string | null
           stock_actual: number
-          stock_minimo: number
           unidad_venta: Database["public"]["Enums"]["unidad_venta"]
           unidades_por_bulto: number
         }
@@ -855,7 +878,6 @@ export type Database = {
           precio_venta?: number
           proveedor_id?: string | null
           stock_actual?: number
-          stock_minimo?: number
           unidad_venta?: Database["public"]["Enums"]["unidad_venta"]
           unidades_por_bulto?: number
         }
@@ -874,7 +896,6 @@ export type Database = {
           precio_venta?: number
           proveedor_id?: string | null
           stock_actual?: number
-          stock_minimo?: number
           unidad_venta?: Database["public"]["Enums"]["unidad_venta"]
           unidades_por_bulto?: number
         }
@@ -938,6 +959,111 @@ export type Database = {
           nombre?: string
           notas?: string
           telefono?: string
+        }
+        Relationships: []
+      }
+      stock_sucursal: {
+        Row: {
+          producto_id: string
+          stock_actual: number
+          stock_minimo: number
+          sucursal_id: string
+        }
+        Insert: {
+          producto_id: string
+          stock_actual?: number
+          stock_minimo?: number
+          sucursal_id: string
+        }
+        Update: {
+          producto_id?: string
+          stock_actual?: number
+          stock_minimo?: number
+          sucursal_id?: string
+        }
+        Relationships: []
+      }
+      sucursales: {
+        Row: {
+          actualizado_en: string
+          actualizado_por: string | null
+          creado_en: string
+          creado_por: string | null
+          direccion: string
+          id: string
+          nombre: string
+          principal: boolean
+          telefono: string
+        }
+        Insert: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          creado_en?: string
+          creado_por?: string | null
+          direccion?: string
+          id?: string
+          nombre: string
+          principal?: boolean
+          telefono?: string
+        }
+        Update: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          creado_en?: string
+          creado_por?: string | null
+          direccion?: string
+          id?: string
+          nombre?: string
+          principal?: boolean
+          telefono?: string
+        }
+        Relationships: []
+      }
+      traslado_items: {
+        Row: {
+          cantidad: number
+          producto_id: string
+          traslado_id: string
+        }
+        Insert: {
+          cantidad: number
+          producto_id: string
+          traslado_id: string
+        }
+        Update: {
+          cantidad?: number
+          producto_id?: string
+          traslado_id?: string
+        }
+        Relationships: []
+      }
+      traslados: {
+        Row: {
+          destino_id: string
+          fecha: string
+          id: string
+          nota: string
+          numero: number
+          origen_id: string
+          usuario_id: string | null
+        }
+        Insert: {
+          destino_id: string
+          fecha?: string
+          id?: string
+          nota?: string
+          numero?: number
+          origen_id: string
+          usuario_id?: string | null
+        }
+        Update: {
+          destino_id?: string
+          fecha?: string
+          id?: string
+          nota?: string
+          numero?: number
+          origen_id?: string
+          usuario_id?: string | null
         }
         Relationships: []
       }
@@ -1049,6 +1175,7 @@ export type Database = {
           motivo_anulacion: string | null
           nota: string
           numero: number
+          sucursal_id: string
           total: number
           vence_el: string | null
         }
@@ -1071,6 +1198,7 @@ export type Database = {
           motivo_anulacion?: string | null
           nota?: string
           numero?: never
+          sucursal_id: string
           total?: number
           vence_el?: string | null
         }
@@ -1093,6 +1221,7 @@ export type Database = {
           motivo_anulacion?: string | null
           nota?: string
           numero?: never
+          sucursal_id?: string
           total?: number
           vence_el?: string | null
         }
@@ -1134,6 +1263,7 @@ export type Database = {
           cerrada_en: string | null
           efectivo_contado: number | null
           sin_caja: number | null
+          sucursal_id: string | null
         }
         Relationships: []
       }
@@ -1175,6 +1305,8 @@ export type Database = {
           id: string | null
           nota_cierre: string | null
           salidas: number | null
+          sucursal: string | null
+          sucursal_id: string | null
           ventas: number | null
           ventas_cuenta_corriente: number | null
           ventas_transferencia: number | null
@@ -1190,6 +1322,8 @@ export type Database = {
           medio_pago: Database["public"]["Enums"]["forma_pago"] | null
           nota: string | null
           saldo_acumulado: number | null
+          sucursal: string | null
+          sucursal_id: string | null
           tipo: Database["public"]["Enums"]["tipo_cc"] | null
           usuario: string | null
           usuario_id: string | null
@@ -1262,6 +1396,8 @@ export type Database = {
           observaciones: string | null
           proveedor: string | null
           proveedor_id: string | null
+          sucursal: string | null
+          sucursal_id: string | null
           total: number | null
           usuario: string | null
         }
@@ -1291,6 +1427,8 @@ export type Database = {
           medio_pago: Database["public"]["Enums"]["forma_pago"] | null
           monto: number | null
           pagado_a: string | null
+          sucursal: string | null
+          sucursal_id: string | null
           usuario: string | null
         }
         Relationships: [
@@ -1312,6 +1450,8 @@ export type Database = {
           lote_id: string | null
           producto: string | null
           producto_id: string | null
+          sucursal: string | null
+          sucursal_id: string | null
           unidad_venta: Database["public"]["Enums"]["unidad_venta"] | null
           unidades_por_bulto: number | null
         }
@@ -1344,6 +1484,8 @@ export type Database = {
           producto: string | null
           producto_id: string | null
           referencia_id: string | null
+          sucursal: string | null
+          sucursal_id: string | null
           tipo: Database["public"]["Enums"]["tipo_movimiento"] | null
           unidad_venta: Database["public"]["Enums"]["unidad_venta"] | null
           unidades_por_bulto: number | null
@@ -1404,6 +1546,7 @@ export type Database = {
           stock_actual: number | null
           stock_bajo: boolean | null
           stock_minimo: number | null
+          stocks: Json | null
           unidad_venta: Database["public"]["Enums"]["unidad_venta"] | null
           unidades_por_bulto: number | null
           vence_proximo: string | null
@@ -1432,11 +1575,19 @@ export type Database = {
           },
         ]
       }
-      v_valor_stock: {
+      v_traslados: {
         Row: {
-          en_minimo: number | null
-          productos: number | null
-          valor_costo: number | null
+          bultos: number | null
+          destino: string | null
+          destino_id: string | null
+          fecha: string | null
+          id: string | null
+          items: Json | null
+          nota: string | null
+          numero: number | null
+          origen: string | null
+          origen_id: string | null
+          usuario: string | null
         }
         Relationships: []
       }
@@ -1464,6 +1615,8 @@ export type Database = {
           motivo_anulacion: string | null
           nota: string | null
           numero: number | null
+          sucursal: string | null
+          sucursal_id: string | null
           total: number | null
           usuario: string | null
           vence_el: string | null
@@ -1491,13 +1644,17 @@ export type Database = {
           costo: number | null
           dia: string | null
           ganancia: number | null
+          sucursal_id: string | null
           ventas: number | null
         }
         Relationships: []
       }
     }
     Functions: {
-      abrir_caja: { Args: { p_efectivo_inicial: number }; Returns: string }
+      abrir_caja: {
+        Args: { p_efectivo_inicial: number; p_sucursal_id?: string }
+        Returns: string
+      }
       ajustar_cc: {
         Args: {
           p_cliente_id: string
@@ -1516,6 +1673,7 @@ export type Database = {
           p_motivo: Database["public"]["Enums"]["motivo_ajuste"]
           p_nota?: string
           p_producto_id: string
+          p_sucursal_id?: string
         }
         Returns: undefined
       }
@@ -1536,7 +1694,7 @@ export type Database = {
         Returns: Database["public"]["Enums"]["rol_usuario"]
       }
       balance: {
-        Args: { p_desde: string; p_hasta: string }
+        Args: { p_desde: string; p_hasta: string; p_sucursal_id?: string }
         Returns: {
           costo: number
           dia: string
@@ -1563,9 +1721,11 @@ export type Database = {
           p_costo_unitario?: number
           p_fecha_vencimiento?: string
           p_producto_id: string
+          p_sucursal_id?: string
         }
         Returns: undefined
       }
+      cargar_stock_sucursal: { Args: { p: Json }; Returns: number }
       confirmar_venta: { Args: { p: Json }; Returns: string }
       consumir_stock: {
         Args: {
@@ -1575,6 +1735,7 @@ export type Database = {
           p_nota?: string
           p_producto_id: string
           p_referencia_id?: string
+          p_sucursal_id: string
           p_tipo: Database["public"]["Enums"]["tipo_movimiento"]
         }
         Returns: undefined
@@ -1593,6 +1754,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      fijar_minimo: {
+        Args: {
+          p_minimo: number
+          p_producto_id: string
+          p_sucursal_id?: string
+        }
+        Returns: undefined
+      }
+      mi_sucursal: { Args: never; Returns: string }
+      trasladar_stock: { Args: { p: Json }; Returns: number }
       fecha_ar: { Args: { t: string }; Returns: string }
       guardar_producto: { Args: { p: Json }; Returns: string }
       hoy_ar: { Args: never; Returns: string }
@@ -1613,6 +1784,7 @@ export type Database = {
           p_nota?: string
           p_producto_id: string
           p_referencia_id?: string
+          p_sucursal_id: string
           p_tipo: Database["public"]["Enums"]["tipo_movimiento"]
         }
         Returns: string
@@ -1623,6 +1795,7 @@ export type Database = {
           p_importe: number
           p_medio_pago?: Database["public"]["Enums"]["forma_pago"]
           p_nota?: string
+          p_sucursal_id?: string
           p_tipo: Database["public"]["Enums"]["tipo_cc"]
           p_vence_el?: string
           p_venta_id?: string
@@ -1630,7 +1803,7 @@ export type Database = {
         Returns: number
       }
       productos_mas_vendidos: {
-        Args: { p_desde: string; p_hasta: string; p_limite?: number }
+        Args: { p_desde: string; p_hasta: string; p_limite?: number; p_sucursal_id?: string }
         Returns: {
           cantidad: number
           ganancia: number
@@ -1649,7 +1822,7 @@ export type Database = {
       redondeo_configurado: { Args: never; Returns: number }
       registrar_compra: { Args: { p: Json }; Returns: string }
       movimiento_caja: {
-        Args: { p_monto: number; p_motivo: string; p_tipo: string }
+        Args: { p_monto: number; p_motivo: string; p_tipo: string; p_sucursal_id?: string }
         Returns: number
       }
       registrar_pago: {
@@ -1658,6 +1831,7 @@ export type Database = {
           p_importe: number
           p_medio: Database["public"]["Enums"]["forma_pago"]
           p_nota?: string
+          p_sucursal_id?: string
         }
         Returns: number
       }
@@ -1665,7 +1839,7 @@ export type Database = {
       ve_costos: { Args: never; Returns: boolean }
       ve_ganancias: { Args: never; Returns: boolean }
       ventas_por_categoria: {
-        Args: { p_desde: string; p_hasta: string }
+        Args: { p_desde: string; p_hasta: string; p_sucursal_id?: string }
         Returns: {
           categoria: string
           porcentaje: number
@@ -1694,6 +1868,8 @@ export type Database = {
         | "venta"
         | "anulacion_venta"
         | "ajuste"
+        | "traslado_salida"
+        | "traslado_entrada"
       unidad_venta: "unidad" | "pack" | "caja" | "cajon"
     }
     CompositeTypes: {
@@ -1843,6 +2019,8 @@ export const Constants = {
         "venta",
         "anulacion_venta",
         "ajuste",
+        "traslado_salida",
+        "traslado_entrada",
       ],
       unidad_venta: ["unidad", "pack", "caja", "cajon"],
     },

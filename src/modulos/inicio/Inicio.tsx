@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Receipt, BarChart3, Package, Wallet } from 'lucide-react'
 import { usePerfil } from '@/app/AuthProvider'
+import { useSucursal } from '@/app/Sucursal'
 import { Insignia, Panel, Tabla, Vacio } from '@/componentes/ui'
 import { fecha, fechaLarga, hoyISO, pesos } from '@/lib/formato'
 import { useMasVendidos, useVentasPorCategoria } from '@/modulos/informes/api'
@@ -20,6 +21,7 @@ export function Inicio() {
   const veCostos = puede(perfil.rol, 'ver_costos')
   const veGanancias = puede(perfil.rol, 'ver_ganancias')
   const valor = useValorStock()
+  const sucursal = useSucursal()
   const hoy = hoyISO()
   const ventasHoy = useVentasPorDia(hoy, hoy)
   const clientes = useClientes()
@@ -33,7 +35,7 @@ export function Inicio() {
   return (
     <>
       <p className="mb-4 text-tinta-2">
-        Hola, {perfil.nombre.split(' ')[0]}. Este es el resumen de hoy, {fechaLarga()}.
+        Hola, {perfil.nombre.split(' ')[0]}. Este es el resumen de hoy, {fechaLarga()}, en {sucursal.id ? sucursal.nombre : 'todas las sucursales'}.
       </p>
 
       <div className={`mb-3 grid gap-3 ${veCostos && veGanancias ? 'grid-cols-2 xl:grid-cols-4' : veCostos ? 'grid-cols-2 xl:grid-cols-3' : 'grid-cols-2'}`}>
@@ -42,7 +44,7 @@ export function Inicio() {
           <Indicador etiqueta="Ganancia de hoy" valor={ventasHoy.data ? pesos(h?.ganancia ?? 0) : '—'} detalle={margen != null ? `${margen} % de margen` : 'sin ventas todavía'} icono={BarChart3} />
         )}
         {veCostos && (
-          <Indicador etiqueta="Valor del stock" valor={valor.data ? pesos(valor.data.valor_costo) : '—'} detalle={valor.data ? `${valor.data.productos} productos, a precio de costo` : 'Cargando…'} icono={Package} />
+          <Indicador etiqueta="Valor del stock" valor={valor ? pesos(valor.valor_costo) : '—'} detalle={valor ? `${valor.productos} productos, a precio de costo` : 'Cargando…'} icono={Package} />
         )}
         <Indicador etiqueta="Por cobrar" valor={clientes.data ? pesos(totalPorCobrar) : '—'} detalle={`${porVencer.length} ${porVencer.length === 1 ? 'cuenta por vencer o vencida' : 'cuentas por vencer o vencidas'}`} icono={Wallet} amarillo />
       </div>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Lock } from 'lucide-react'
 import { usePerfil } from '@/app/AuthProvider'
+import { PedirSucursal, useSucursal } from '@/app/Sucursal'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
 import { BotonExcel } from '@/componentes/BotonExcel'
@@ -15,6 +16,7 @@ import { describirMovimiento, efectivoPropuesto, textoDiferencia } from './texto
 
 export function Caja() {
   const perfil = usePerfil()
+  const sucursal = useSucursal()
   const maneja = puede(perfil.rol, 'manejar_caja')
   const abierta = useCajaAbierta()
   const caja = abierta.data
@@ -25,10 +27,11 @@ export function Caja() {
     <>
       <p className="mb-4 text-tinta-2">Las ventas, los cobros y los gastos en efectivo se suman solos a la caja abierta. Al final del día se cuenta la plata y se cierra.</p>
 
+      {!sucursal.id && <PedirSucursal titulo="Caja del día" para="ver la caja" />}
       {abierta.isLoading && <Panel><Vacio>Cargando…</Vacio></Panel>}
       {abierta.isError && <Aviso tono="mal">{mensajeError(abierta.error)}</Aviso>}
 
-      {abierta.isSuccess && !caja && (maneja ? <AbrirCaja /> : <Panel titulo="La caja está cerrada"><Vacio>Cuando Lorenzo o Thiago la abran, acá vas a ver la caja del día. Podés vender y cobrar igual.</Vacio></Panel>)}
+      {abierta.isSuccess && !caja && (maneja ? <AbrirCaja /> : <Panel titulo="La caja está cerrada"><Vacio>Cuando la abran, acá vas a ver la caja del día. Podés vender y cobrar igual.</Vacio></Panel>)}
 
       {caja && (
         <>
@@ -38,7 +41,7 @@ export function Caja() {
             </Aviso>
           )}
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1.4fr]">
-            <Panel titulo={<>Caja del {fecha(caja.dia)} <Insignia tono="ok">Abierta</Insignia></>}>
+            <Panel titulo={<>Caja del {fecha(caja.dia)}{sucursal.elige && ` · ${caja.sucursal}`} <Insignia tono="ok">Abierta</Insignia></>}>
               <Resumen caja={caja} />
               {maneja && (
                 <div className="mt-4 grid grid-cols-2 gap-2">
@@ -132,6 +135,7 @@ function Fallo({ children }: { children: ReactNode }) {
 }
 
 function AbrirCaja() {
+  const sucursal = useSucursal()
   const apertura = useCajaApertura(true)
   const abrir = useAbrirCaja()
   const avisar = useAvisar()
@@ -150,7 +154,7 @@ function AbrirCaja() {
   }
 
   return (
-    <Panel titulo={<>Abrir la caja <Insignia>Cerrada</Insignia></>}>
+    <Panel titulo={<>Abrir la caja{sucursal.elige && ` · ${sucursal.nombre}`} <Insignia>Cerrada</Insignia></>}>
       <form onSubmit={enviar} className="flex max-w-[420px] flex-col gap-3">
         {apertura.data && (
           <div className="text-[13px] text-tinta-2">
@@ -269,11 +273,12 @@ function InsigniaDiferencia({ d }: { d: number }) {
 }
 
 function Historial() {
+  const sucursal = useSucursal()
   const cerradas = useCajasCerradas(true)
   const [detalle, setDetalle] = useState<CajaVista | null>(null)
   const lista = cerradas.data ?? []
   return (
-    <Panel titulo="Cajas anteriores" className="mt-0.5" extra={<BotonExcel archivo={nombreArchivo('cajas', hoyISO())} disabled={lista.length === 0} hojas={() => [hojaCajas(lista)]} />}>
+    <Panel titulo="Cajas anteriores" className="mt-0.5" extra={<BotonExcel archivo={nombreArchivo('cajas', hoyISO())} disabled={lista.length === 0} hojas={() => [hojaCajas(lista, sucursal.nombre)]} />}>
       {cerradas.isLoading && <Vacio>Cargando…</Vacio>}
       {cerradas.isSuccess && lista.length === 0 && <Vacio>Todavía no se cerró ninguna caja.</Vacio>}
       {lista.length > 0 && (
@@ -281,6 +286,7 @@ function Historial() {
           <thead>
             <tr>
               <th>Día</th>
+              {!sucursal.id && <th>Sucursal</th>}
               <th className="text-right!">Al abrir</th>
               <th className="text-right!">Tenía que haber</th>
               <th className="text-right!">Contado</th>
@@ -293,6 +299,7 @@ function Historial() {
             {lista.map((c) => (
               <tr key={c.id}>
                 <td className="whitespace-nowrap">{fecha(c.dia)}</td>
+                {!sucursal.id && <td className="whitespace-nowrap">{c.sucursal}</td>}
                 <td className="text-right whitespace-nowrap">{pesos(c.efectivo_inicial)}</td>
                 <td className="text-right whitespace-nowrap">{pesos(c.esperado)}</td>
                 <td className="text-right font-semibold whitespace-nowrap">{pesos(c.efectivo_contado)}</td>
@@ -308,7 +315,7 @@ function Historial() {
         </Tabla>
       )}
       {detalle && (
-        <Modal titulo={`Caja del ${fecha(detalle.dia)}`} onCerrar={() => setDetalle(null)} pie={<Boton onClick={() => setDetalle(null)}>Cerrar</Boton>}>
+        <Modal titulo={`Caja del ${fecha(detalle.dia)} · ${detalle.sucursal}`} onCerrar={() => setDetalle(null)} pie={<Boton onClick={() => setDetalle(null)}>Cerrar</Boton>}>
           <Resumen caja={detalle} />
           <div className="mt-3">
             <Linea nombre="Efectivo contado" fuerte>{pesos(detalle.efectivo_contado)}</Linea>
@@ -323,14 +330,15 @@ function Historial() {
   )
 }
 
-function hojaCajas(filas: CajaVista[]): HojaExcel<CajaVista> {
+function hojaCajas(filas: CajaVista[], sucursal: string): HojaExcel<CajaVista> {
   const plata = (titulo: string, valor: (c: CajaVista) => number | null) => ({ titulo, valor, tipo: 'pesos' as const, ancho: Math.max(13, titulo.length + 2) })
   return {
     nombre: 'Cajas',
-    titulo: ['El Apache Bebidas · Cajas cerradas', 'Lo que sale de la caja figura en negativo. Diferencia: positiva sobra, negativa falta.'],
+    titulo: [`El Apache Bebidas · Cajas cerradas · ${sucursal}`, 'Lo que sale de la caja figura en negativo. Diferencia: positiva sobra, negativa falta.'],
     filas,
     columnas: [
       { titulo: 'Día', valor: (c) => c.dia, tipo: 'fecha', ancho: 11 },
+      { titulo: 'Sucursal', valor: (c) => c.sucursal, ancho: 14 },
       plata('Al abrir', (c) => c.efectivo_inicial),
       plata('Ventas efectivo', (c) => c.ventas),
       plata('Cobros efectivo', (c) => c.cobros),

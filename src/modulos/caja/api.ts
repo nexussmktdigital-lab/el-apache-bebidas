@@ -1,16 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { useSucursal } from '@/app/Sucursal'
 import type { CajaApertura, CajaMovimientoVista, CajaVista } from '@/tipos/supabase'
 
 export const clavesCaja = { caja: ['caja'] as const }
 
-/** La caja abierta, o null si está cerrada. Se actualiza sola porque venden varios a la vez. */
+/** La caja abierta de la sucursal elegida, o null si está cerrada. Se actualiza sola porque venden varios a la vez. */
 export function useCajaAbierta() {
+  const { id: sucursal } = useSucursal()
   return useQuery({
-    queryKey: [...clavesCaja.caja, 'abierta'],
+    queryKey: [...clavesCaja.caja, 'abierta', sucursal],
+    enabled: Boolean(sucursal),
     refetchInterval: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('v_cajas').select('*').is('cerrada_en', null).maybeSingle()
+      const { data, error } = await supabase.from('v_cajas').select('*').eq('sucursal_id', sucursal!).is('cerrada_en', null).maybeSingle()
       if (error) throw error
       return data as unknown as CajaVista | null
     },
@@ -32,11 +35,14 @@ export function useCajaMovimientos(cajaId: string | null) {
 
 /** Las últimas cajas cerradas, la más nueva primero. */
 export function useCajasCerradas(activo: boolean) {
+  const { id: sucursal } = useSucursal()
   return useQuery({
-    queryKey: [...clavesCaja.caja, 'cerradas'],
+    queryKey: [...clavesCaja.caja, 'cerradas', sucursal],
     enabled: activo,
     queryFn: async () => {
-      const { data, error } = await supabase.from('v_cajas').select('*').not('cerrada_en', 'is', null).order('abierta_en', { ascending: false }).limit(90)
+      let q = supabase.from('v_cajas').select('*').not('cerrada_en', 'is', null)
+      if (sucursal) q = q.eq('sucursal_id', sucursal)
+      const { data, error } = await q.order('abierta_en', { ascending: false }).limit(90)
       if (error) throw error
       return data as unknown as CajaVista[]
     },
@@ -44,12 +50,13 @@ export function useCajasCerradas(activo: boolean) {
 }
 
 export function useCajaApertura(activo: boolean) {
+  const { id: sucursal } = useSucursal()
   return useQuery({
-    queryKey: [...clavesCaja.caja, 'apertura'],
-    enabled: activo,
+    queryKey: [...clavesCaja.caja, 'apertura', sucursal],
+    enabled: activo && Boolean(sucursal),
     staleTime: 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from('v_caja_apertura').select('*').maybeSingle()
+      const { data, error } = await supabase.from('v_caja_apertura').select('*').eq('sucursal_id', sucursal!).maybeSingle()
       if (error) throw error
       return data as unknown as CajaApertura | null
     },
@@ -65,9 +72,10 @@ function useInvalidar() {
 }
 
 export function useAbrirCaja() {
+  const { id: sucursal } = useSucursal()
   return useMutation({
     mutationFn: async (inicial: number) => {
-      const { error } = await supabase.rpc('abrir_caja', { p_efectivo_inicial: inicial })
+      const { error } = await supabase.rpc('abrir_caja', { p_efectivo_inicial: inicial, p_sucursal_id: sucursal ?? undefined })
       if (error) throw error
     },
     onSettled: useInvalidar(),
@@ -75,9 +83,10 @@ export function useAbrirCaja() {
 }
 
 export function useMovimientoCaja() {
+  const { id: sucursal } = useSucursal()
   return useMutation({
     mutationFn: async (p: { tipo: 'entrada' | 'salida'; monto: number; motivo: string }) => {
-      const { error } = await supabase.rpc('movimiento_caja', { p_tipo: p.tipo, p_monto: p.monto, p_motivo: p.motivo })
+      const { error } = await supabase.rpc('movimiento_caja', { p_tipo: p.tipo, p_monto: p.monto, p_motivo: p.motivo, p_sucursal_id: sucursal ?? undefined })
       if (error) throw error
     },
     onSettled: useInvalidar(),

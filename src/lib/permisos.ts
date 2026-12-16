@@ -10,6 +10,7 @@ export type Pantalla =
   | 'caja'
   | 'productos'
   | 'compras'
+  | 'traslados'
   | 'gastos'
   | 'informes'
   | 'usuarios'
@@ -23,6 +24,7 @@ export type Accion =
   | 'editar_precios'
   | 'ajustar_stock'
   | 'cargar_compras'
+  | 'trasladar_stock'
   | 'vender'
   | 'anular_ventas'
   | 'anular_ventas_antiguas'
@@ -35,8 +37,8 @@ export type Accion =
   | 'importar_datos'
 
 const PANTALLAS: Record<RolUsuario, Pantalla[]> = {
-  superusuario: ['inicio', 'ventas', 'clientes', 'productos', 'compras', 'caja', 'gastos', 'informes', 'usuarios', 'configuracion', 'importacion'],
-  administracion: ['inicio', 'ventas', 'clientes', 'productos', 'compras', 'caja', 'gastos'],
+  superusuario: ['inicio', 'ventas', 'clientes', 'productos', 'compras', 'traslados', 'caja', 'gastos', 'informes', 'usuarios', 'configuracion', 'importacion'],
+  administracion: ['inicio', 'ventas', 'clientes', 'productos', 'caja', 'gastos'],
   reparto: ['inicio', 'ventas', 'clientes', 'productos', 'caja'],
 }
 
@@ -48,6 +50,7 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'editar_precios',
     'ajustar_stock',
     'cargar_compras',
+    'trasladar_stock',
     'vender',
     'anular_ventas',
     'anular_ventas_antiguas',
@@ -64,7 +67,6 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'editar_productos',
     'editar_precios',
     'ajustar_stock',
-    'cargar_compras',
     'vender',
     'anular_ventas',
     'editar_clientes',
@@ -90,7 +92,7 @@ export const NOMBRE_ROL: Record<RolUsuario, string> = {
 }
 
 export const DESCRIPCION_ROL: Record<RolUsuario, string> = {
-  superusuario: 'Ve y hace todo, incluidos ganancias, informes, usuarios y configuración.',
-  administracion: 'Productos, compras, ventas, cuentas corrientes, caja y gastos. Ve costos y cambia precios, pero no ve ganancias.',
-  reparto: 'Solo vende y cobra. No ve costos, no cambia precios.',
+  superusuario: 'Ve y hace todo en todas las sucursales, incluidos compras, traslados, ganancias, informes, usuarios y configuración.',
+  administracion: 'Productos, ventas, cuentas corrientes, caja y gastos de su sucursal. Ve costos y cambia precios, pero no carga compras ni ve ganancias.',
+  reparto: 'Solo vende y cobra en su sucursal. No ve costos, no cambia precios.',
 }
