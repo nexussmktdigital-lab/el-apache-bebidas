@@ -23,7 +23,7 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 | Ver precios de venta y stock | Sí | Sí | Sí | Sí |
 | Cargar y editar productos, cambiar precios | Sí | Sí | No | No |
 | Poner precios especiales y marcar clientes con precio especial | Sí | Sí | No | No |
-| Marcar clientes de cuenta corriente | Sí | Sí | No | No |
+| Crear y editar clientes, y marcar los de cuenta corriente | Sí | Sí | No | No |
 | Ver costos | Sí | Sí | No | No |
 | Ajustes de stock | Sí | Sí | No | No |
 | Compras, traslados y carga inicial de stock | Sí | No | No | No |
@@ -71,7 +71,7 @@ Menú **Ventas y repartos**.
 
 1. En el buscador escribí parte del nombre o el código del producto. Sirven varias palabras en cualquier orden: "speed 473" encuentra "SPEED 12X473ML". Si hay un solo resultado, **Enter** lo agrega; si hay varios, tocá el que corresponda.
 2. Ajustá la cantidad con **+** y **−** o escribiéndola. El sistema no deja vender más de lo que hay en stock.
-3. En **Cliente** escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La **×** lo saca. Si el cliente no existe, botón **Nuevo**. Si el cliente tiene **precio especial**, los precios cambian solos: ver más abajo.
+3. En **Cliente** escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La **×** lo saca. Si el cliente no existe, Lorenzo o Thiago lo crean con el botón **Nuevo**; el resto se lo pide a uno de los dos. Si el cliente tiene **precio especial**, los precios cambian solos: ver más abajo.
 4. Tocá la **forma de pago**: efectivo, transferencia o cuenta corriente. No viene ninguna elegida, salvo que el cliente sea de cuenta corriente: ahí se elige sola. La cuenta corriente siempre necesita un cliente.
 5. Mirá el **cartel** de arriba del botón: dice si el importe se cobra ahora o se suma a la cuenta corriente, y de quién.
 6. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
@@ -118,7 +118,7 @@ Menú **Cuentas corrientes**. Arriba: total por cobrar, cuentas vencidas y por v
 - **Registrar pago**: importe (viene cargado el saldo total; botones "Todo el saldo" y "La mitad"), efectivo o transferencia y una nota. Los pagos se descuentan de la deuda más vieja.
 - **WhatsApp**: arma el mensaje con el nombre, el saldo y el vencimiento y abre el chat del cliente. El texto se cambia en Configuración.
 - Tocando el nombre se abre la **ficha**: datos, saldo, estado y todos los movimientos con el saldo acumulado.
-- **Nuevo cliente** y **Editar datos**: nombre, teléfono (con código de área, para WhatsApp), dirección, zona, CUIT y notas. Un cliente se desactiva, nunca se borra.
+- **Nuevo cliente** y **Editar datos** (Lorenzo y Thiago): nombre, teléfono (con código de área, para WhatsApp), dirección, zona, CUIT y notas. Un cliente se desactiva, nunca se borra.
 - **Cuenta corriente** (Lorenzo y Thiago): casilla en la ficha del cliente, también al crearlo. Si está tildada, al elegirlo en Vender la venta va sola a su cuenta corriente. Los clientes que ya tenían movimientos de cuenta corriente vienen marcados. En **Mostrar > De cuenta corriente** se ven solo esos clientes.
 - **Precio especial** (Lorenzo y Thiago): casilla en la ficha del cliente. Si está tildada, en cada venta a ese cliente se cobra el precio especial de los productos que lo tienen. En **Mostrar > Con precio especial** se ven solo esos clientes.
 - **Ajuste de saldo** (Lorenzo y Thiago): para corregir un error o cargar una deuda vieja, siempre con motivo.
