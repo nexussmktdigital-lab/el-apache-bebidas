@@ -1,10 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Plus, XCircle } from 'lucide-react'
+import { usePerfil } from '@/app/AuthProvider'
 import { useSucursal, useSucursalDeFormulario } from '@/app/Sucursal'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
 import { useAvisar } from '@/componentes/Toast'
 import { aPesos, fecha, hoyISO, pesos } from '@/lib/formato'
+import { puede } from '@/lib/permisos'
 import { NOMBRE_FORMA_PAGO, type GastoVista } from '@/tipos/supabase'
 import { mensajeError } from '@/modulos/productos/api'
 import { BotonExcel } from '@/componentes/BotonExcel'
@@ -23,6 +25,7 @@ function restarDias(iso: string, n: number): string {
 
 export function Gastos() {
   const avisar = useAvisar()
+  const administra = puede(usePerfil().rol, 'administrar_gastos')
   const categorias = useGastoCategorias()
   const cargar = useCargarGasto()
   const sucursal = useSucursal()
@@ -82,9 +85,9 @@ export function Gastos() {
 
   return (
     <>
-      <p className="mb-4 text-tinta-2">Todo gasto cargado entra en el balance del día y del mes. Un gasto no se edita: se anula con motivo y se carga de nuevo.</p>
+      <p className="mb-4 text-tinta-2">Todo gasto cargado entra en el balance del día y del mes. Un gasto no se edita: {administra ? 'se anula con motivo y se carga de nuevo.' : 'si te equivocaste, avisale a Administración para que lo anule. Acá ves los que cargaste.'}</p>
 
-      <Panel titulo={sucursal.elige && sucursal.id ? `Nuevo gasto · ${sucursal.nombre}` : 'Nuevo gasto'} extra={<Boton chico onClick={() => setCategoriasAbiertas(true)}>Categorías</Boton>}>
+      <Panel titulo={sucursal.elige && sucursal.id ? `Nuevo gasto · ${sucursal.nombre}` : 'Nuevo gasto'} extra={administra && <Boton chico onClick={() => setCategoriasAbiertas(true)}>Categorías</Boton>}>
         <form onSubmit={enviar} className={`grid gap-3 ${campoSucursal ? 'md:grid-cols-4' : 'md:grid-cols-6'}`}>
           {campoSucursal}
           <Campo etiqueta="Fecha">
@@ -101,7 +104,7 @@ export function Gastos() {
                   <option key={c.id} value={c.id}>{c.nombre}</option>
                 ))}
               </Selector>
-              <Boton type="button" onClick={() => void agregarCategoria()} title="Nueva categoría"><Plus size={16} /></Boton>
+              {administra && <Boton type="button" onClick={() => void agregarCategoria()} title="Nueva categoría"><Plus size={16} /></Boton>}
             </div>
           </Campo>
           <Campo etiqueta="Medio de pago">
@@ -179,7 +182,7 @@ export function Gastos() {
                     <td className="text-right font-semibold whitespace-nowrap">{g.anulado ? <s>{pesos(g.monto)}</s> : pesos(g.monto)}</td>
                     <td className="whitespace-nowrap text-tinta-2">{g.usuario ?? '—'}</td>
                     <td className="text-right">
-                      {!g.anulado && (
+                      {administra && !g.anulado && (
                         <Boton chico variante="fantasma" onClick={() => setAnulando(g)} title="Anular gasto"><XCircle size={14} /></Boton>
                       )}
                     </td>

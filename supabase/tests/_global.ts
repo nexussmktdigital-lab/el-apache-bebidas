@@ -56,8 +56,9 @@ export async function setup() {
         ($3, 'thiago@pruebas.local',  '{"nombre":"Thiago","rol":"reparto"}'),
         ($4, 'inactivo@pruebas.local','{"nombre":"Ex empleado","rol":"administracion"}'),
         ($5, 'cami@pruebas.local',    '{"nombre":"Cami","rol":"reparto","sucursal":"Liceo"}'),
-        ($6, 'encargada@pruebas.local','{"nombre":"Encargada","rol":"administracion","sucursal":"Liceo"}')`,
-      [USUARIOS.lorenzo, USUARIOS.lorena, USUARIOS.thiago, USUARIOS.inactivo, USUARIOS.cami, USUARIOS.encargada],
+        ($6, 'encargada@pruebas.local','{"nombre":"Encargada","rol":"administracion","sucursal":"Liceo"}'),
+        ($7, 'patricia@pruebas.local', '{"nombre":"Patricia","rol":"ventas_caja"}')`,
+      [USUARIOS.lorenzo, USUARIOS.lorena, USUARIOS.thiago, USUARIOS.inactivo, USUARIOS.cami, USUARIOS.encargada, USUARIOS.patricia],
     )
     await c.query(`update public.perfiles set activo = false where id = $1`, [USUARIOS.inactivo])
   } finally {

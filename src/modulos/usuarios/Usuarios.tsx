@@ -8,7 +8,7 @@ import { DESCRIPCION_ROL, NOMBRE_ROL } from '@/lib/permisos'
 import { fechaHora } from '@/lib/formato'
 import type { Auditoria, Perfil, RolUsuario } from '@/tipos/supabase'
 
-const ROLES: RolUsuario[] = ['superusuario', 'administracion', 'reparto']
+const ROLES: RolUsuario[] = ['superusuario', 'administracion', 'ventas_caja', 'reparto']
 
 export function Usuarios() {
   const yo = usePerfil()

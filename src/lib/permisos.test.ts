@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { puede, puedeVer } from './permisos'
 
 describe('permisos por rol', () => {
-  it('Ventas y cobros (Patricia) vende y cobra, pero no ve costos ni informes', () => {
+  it('Ventas y cobros (vendedoras de Liceo) vende y cobra, pero no ve costos ni informes', () => {
     expect(puede('reparto', 'vender')).toBe(true)
     expect(puede('reparto', 'registrar_pagos')).toBe(true)
     expect(puede('reparto', 'ver_costos')).toBe(false)
@@ -12,6 +12,13 @@ describe('permisos por rol', () => {
     expect(puedeVer('reparto', 'gastos')).toBe(false)
     expect(puedeVer('reparto', 'caja')).toBe(true)
     expect(puede('reparto', 'manejar_caja')).toBe(false)
+  })
+
+  it('Ventas, caja y gastos (Patricia) suma abrir y cerrar la caja y cargar gastos, nada más', () => {
+    for (const a of ['vender', 'registrar_pagos', 'manejar_caja', 'cargar_gastos'] as const) expect(puede('ventas_caja', a)).toBe(true)
+    for (const a of ['ver_costos', 'anular_ventas', 'editar_clientes', 'editar_precios', 'administrar_caja', 'administrar_gastos'] as const) expect(puede('ventas_caja', a)).toBe(false)
+    expect(puedeVer('ventas_caja', 'gastos')).toBe(true)
+    expect(puedeVer('ventas_caja', 'informes')).toBe(false)
   })
 
   it('Administración (Thiago) ve costos pero no ganancias, informes ni usuarios', () => {

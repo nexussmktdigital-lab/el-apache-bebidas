@@ -1860,7 +1860,7 @@ export type Database = {
         | "gasto_anulado"
         | "entrada"
         | "salida"
-      rol_usuario: "superusuario" | "administracion" | "reparto"
+      rol_usuario: "superusuario" | "administracion" | "reparto" | "ventas_caja"
       tipo_cc: "saldo_inicial" | "venta" | "pago" | "anulacion_venta" | "ajuste"
       tipo_movimiento:
         | "carga_inicial"
@@ -2011,7 +2011,7 @@ export const Constants = {
         "entrada",
         "salida",
       ],
-      rol_usuario: ["superusuario", "administracion", "reparto"],
+      rol_usuario: ["superusuario", "administracion", "reparto", "ventas_caja"],
       tipo_cc: ["saldo_inicial", "venta", "pago", "anulacion_venta", "ajuste"],
       tipo_movimiento: [
         "carga_inicial",

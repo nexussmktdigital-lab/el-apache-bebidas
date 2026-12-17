@@ -174,6 +174,67 @@ describe('caja diaria', () => {
   })
 })
 
+describe('rol Ventas, caja y gastos', () => {
+  it('abre y cierra la caja, y al volver a abrir se le propone lo contado', async () => {
+    await como('lorena', async (c) => {
+      const { prod } = await preparar(c)
+      await cambiarUsuario(c, 'patricia')
+      const id = await abrir(c, 1000)
+      await vender(c, prod, 'efectivo')
+      await debeFallar(c, 'escribí una nota', `select public.cerrar_caja($1, 15000, '')`, [id])
+      expect(await cerrar(c, id, 15000, 'faltó cambio')).toBe(-1000)
+      expect((await c.query(`select * from public.v_cajas`)).rowCount).toBe(0) // las cerradas no
+      await vender(c, prod, 'efectivo')
+      const a = (await c.query(`select efectivo_contado::int, sin_caja::int from public.v_caja_apertura`)).rows
+      expect(a).toEqual([{ efectivo_contado: 15000, sin_caja: 15000 }])
+      const otra = await abrir(c, 30000)
+      expect((await c.query(`select abierta_por_nombre from public.v_cajas where id = $1`, [otra])).rows[0].abierta_por_nombre).toBe('PATRICIA')
+    })
+  })
+
+  it('carga gastos en su sucursal, ve los suyos y no los anula', async () => {
+    await como('lorena', async (c) => {
+      const { gastoCat } = await preparar(c)
+      const id = await abrir(c, 20000)
+      const ajeno = await gastar(c, gastoCat, 2000)
+      await cambiarUsuario(c, 'patricia')
+      expect((await c.query(`select * from public.gasto_categorias`)).rowCount).toBeGreaterThan(0)
+      const mio = await gastar(c, gastoCat, 3000)
+      expect((await c.query(`select id, usuario, sucursal from public.v_gastos`)).rows).toEqual([{ id: mio, usuario: 'PATRICIA', sucursal: 'Alta Córdoba' }])
+      expect((await caja(c, id)).esperado).toBe(15000)
+      for (const g of [mio, ajeno]) expect((await anularGasto(c, g)).rowCount).toBe(0)
+      await debeFallar(c, 'otra sucursal', `insert into public.gastos (monto, categoria_id, sucursal_id) values (1, $1, '11ce0000-0000-4000-8000-000000000002')`, [gastoCat])
+      await debeFallar(c, 'row-level security', `insert into public.gasto_categorias (nombre) values ('x')`)
+    })
+  })
+
+  it('nada más que eso: ni movimientos a mano, ni costos, ni anular, ni la caja de Liceo', async () => {
+    await como('encargada', async (c) => {
+      const liceo = await abrir(c, 0)
+      await cambiarUsuario(c, 'lorena')
+      const { prod } = await preparar(c)
+      await abrir(c, 0)
+      const venta = await vender(c, prod, 'efectivo')
+      await cambiarUsuario(c, 'patricia')
+      await debeFallar(c, 'otra sucursal', `select public.cerrar_caja($1, 0, '')`, [liceo])
+      await debeFallar(c, 'no tenés permiso', `select public.movimiento_caja('salida', 100, 'x')`)
+      await debeFallar(c, 'permiso', `select public.anular_venta($1, 'x')`, [venta])
+      expect((await c.query(`select * from public.producto_costos`)).rowCount).toBe(0)
+      expect((await c.query(`select * from public.compras`)).rowCount).toBe(0)
+      expect((await c.query(`select public.ve_costos() as v`)).rows[0].v).toBe(false)
+    })
+  })
+
+  it('las vendedoras siguen sin manejar la caja ni los gastos', async () => {
+    await como('cami', async (c) => {
+      await debeFallar(c, 'no tenés permiso', `select public.abrir_caja(0)`)
+      await debeFallar(c, 'row-level security', `insert into public.gastos (monto) values (1)`)
+      expect((await c.query(`select * from public.gasto_categorias`)).rowCount).toBe(0)
+      expect((await c.query(`select * from public.v_caja_apertura`)).rowCount).toBe(0)
+    })
+  })
+})
+
 describe('cierre con una venta en curso', () => {
   // Con dos conexiones y datos guardados de verdad: la caja queda cerrada al terminar.
   const conexiones: Client[] = []

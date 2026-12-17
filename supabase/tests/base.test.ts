@@ -11,6 +11,7 @@ describe('perfiles y roles', () => {
         { nombre: 'EX EMPLEADO', rol: 'administracion', activo: false },
         { nombre: 'LORENA', rol: 'administracion', activo: true },
         { nombre: 'LORENZO', rol: 'superusuario', activo: true },
+        { nombre: 'PATRICIA', rol: 'ventas_caja', activo: true },
         { nombre: 'THIAGO', rol: 'reparto', activo: true },
       ])
     })

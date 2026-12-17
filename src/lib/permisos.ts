@@ -31,7 +31,9 @@ export type Accion =
   | 'editar_clientes'
   | 'registrar_pagos'
   | 'cargar_gastos'
+  | 'administrar_gastos'
   | 'manejar_caja'
+  | 'administrar_caja'
   | 'ver_informes'
   | 'administrar_usuarios'
   | 'importar_datos'
@@ -39,6 +41,7 @@ export type Accion =
 const PANTALLAS: Record<RolUsuario, Pantalla[]> = {
   superusuario: ['inicio', 'ventas', 'clientes', 'productos', 'compras', 'traslados', 'caja', 'gastos', 'informes', 'usuarios', 'configuracion', 'importacion'],
   administracion: ['inicio', 'ventas', 'clientes', 'productos', 'caja', 'gastos'],
+  ventas_caja: ['inicio', 'ventas', 'clientes', 'productos', 'caja', 'gastos'],
   reparto: ['inicio', 'ventas', 'clientes', 'productos', 'caja'],
 }
 
@@ -57,7 +60,9 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'editar_clientes',
     'registrar_pagos',
     'cargar_gastos',
-    'manejar_caja',
+    'administrar_gastos', // anular y editar categorías
+    'manejar_caja', // abrir y cerrar
+    'administrar_caja', // entradas, salidas y cajas anteriores
     'ver_informes',
     'administrar_usuarios',
     'importar_datos',
@@ -72,8 +77,11 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'editar_clientes',
     'registrar_pagos',
     'cargar_gastos',
-    'manejar_caja',
+    'administrar_gastos', // anular y editar categorías
+    'manejar_caja', // abrir y cerrar
+    'administrar_caja', // entradas, salidas y cajas anteriores
   ],
+  ventas_caja: ['vender', 'registrar_pagos', 'cargar_gastos', 'manejar_caja'],
   reparto: ['vender', 'registrar_pagos'],
 }
 
@@ -88,11 +96,13 @@ export function puede(rol: RolUsuario | null | undefined, accion: Accion): boole
 export const NOMBRE_ROL: Record<RolUsuario, string> = {
   superusuario: 'Superusuario',
   administracion: 'Administración',
+  ventas_caja: 'Ventas, caja y gastos',
   reparto: 'Ventas y cobros',
 }
 
 export const DESCRIPCION_ROL: Record<RolUsuario, string> = {
   superusuario: 'Ve y hace todo en todas las sucursales, incluidos compras, traslados, ganancias, informes, usuarios y configuración.',
   administracion: 'Productos, ventas, cuentas corrientes, caja y gastos de su sucursal. Ve costos y cambia precios, pero no carga compras ni ve ganancias.',
+  ventas_caja: 'Vende, cobra, abre y cierra la caja y carga gastos en su sucursal. No ve costos, no cambia precios ni anula.',
   reparto: 'Solo vende y cobra en su sucursal. No ve costos, no cambia precios.',
 }

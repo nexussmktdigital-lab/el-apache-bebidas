@@ -18,6 +18,7 @@ export function Caja() {
   const perfil = usePerfil()
   const sucursal = useSucursal()
   const maneja = puede(perfil.rol, 'manejar_caja')
+  const administra = puede(perfil.rol, 'administrar_caja')
   const abierta = useCajaAbierta()
   const caja = abierta.data
   const [cargando, setCargando] = useState<'entrada' | 'salida' | null>(null)
@@ -45,8 +46,8 @@ export function Caja() {
               <Resumen caja={caja} />
               {maneja && (
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <Boton onClick={() => setCargando('entrada')}><ArrowDownLeft size={16} /> Entra plata</Boton>
-                  <Boton onClick={() => setCargando('salida')}><ArrowUpRight size={16} /> Sale plata</Boton>
+                  {administra && <Boton onClick={() => setCargando('entrada')}><ArrowDownLeft size={16} /> Entra plata</Boton>}
+                  {administra && <Boton onClick={() => setCargando('salida')}><ArrowUpRight size={16} /> Sale plata</Boton>}
                   <Boton variante="primario" className="col-span-2 py-2.75" onClick={() => setCerrando(true)}><Lock size={16} /> Cerrar caja</Boton>
                 </div>
               )}
@@ -56,7 +57,7 @@ export function Caja() {
         </>
       )}
 
-      {maneja && <Historial />}
+      {administra && <Historial />}
 
       {caja && cargando && <CargarMovimiento tipo={cargando} onCerrar={() => setCargando(null)} />}
       {caja && cerrando && <CerrarCaja caja={caja} onCerrar={() => setCerrando(false)} />}

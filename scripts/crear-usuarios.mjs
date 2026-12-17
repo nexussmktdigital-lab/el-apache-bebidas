@@ -1,7 +1,7 @@
 // Crea usuarios en Supabase Auth con su nombre y rol.
 // Uso:  node scripts/crear-usuarios.mjs <project-ref> <archivo.json> [salida.txt]
 //
-// El archivo JSON es una lista: [{ "email": "...", "nombre": "...", "rol": "superusuario|administracion|reparto", "sucursal": "Liceo", "clave": "opcional" }]
+// El archivo JSON es una lista: [{ "email": "...", "nombre": "...", "rol": "superusuario|administracion|ventas_caja|reparto", "sucursal": "Liceo", "clave": "opcional" }]
 // La sucursal es el nombre tal como figura en Configuración; sin indicarla va a la principal. El superusuario no lleva.
 // Si no se indica clave, se genera una al azar. Las claves se escriben en el archivo de salida
 // (por defecto supabase/usuarios.local.txt, ignorado por git) y NUNCA en la consola.
@@ -21,7 +21,7 @@ if (!ref || !archivo) {
 }
 
 const usuarios = JSON.parse(readFileSync(archivo, 'utf8'))
-const ROLES = ['superusuario', 'administracion', 'reparto']
+const ROLES = ['superusuario', 'administracion', 'ventas_caja', 'reparto']
 for (const u of usuarios) {
   if (!u.email || !u.nombre || !ROLES.includes(u.rol)) {
     console.error(`Usuario inválido: ${JSON.stringify(u)}`)
