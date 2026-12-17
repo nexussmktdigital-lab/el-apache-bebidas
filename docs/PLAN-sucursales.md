@@ -1,6 +1,6 @@
 # Plan: segunda sucursal (Liceo) y pedidos del 14/12/2026
 
-**Estado al 16/12/2026:** fases 1, 2 y 3 hechas y probadas en esta máquina. Falta aplicarlas en producción, con OK aparte: los pasos están en `docs/puesta-en-marcha.md`, sección 8.
+**Estado al 17/12/2026:** fases 1, 2 y 3 hechas y en producción. Lo que falta cargar (stock de Liceo, dirección y teléfono) está en `docs/puesta-en-marcha.md`, sección 8.
 
 ## Qué entra en cada contrato
 

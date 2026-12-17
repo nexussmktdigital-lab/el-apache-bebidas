@@ -44,7 +44,7 @@ Reemplazar `src/recursos/logo.webp` y `referencia/logo.webp` por el logo origina
 
 ## 8. Sucursal Liceo
 
-Presupuesto 2026-12-001. En este orden:
+Presupuesto 2026-12-001. **Pasos 1 a 5 HECHOS el 17/12/2026.** Quedan los de Lorenzo.
 
 1. Copia de seguridad. Antes de la migración, `scripts/respaldar.mjs` todavía no encuentra las tablas nuevas: usar la versión anterior (`git show 568c170:scripts/respaldar.mjs`).
 2. `npx supabase db push --linked`: aplica `20261216000015_sucursales.sql`, `20261216000016_traslados.sql` y `20261217000017_rol_ventas_caja.sql`. Todo lo cargado queda en Alta Córdoba y Liceo arranca en cero.
