@@ -50,17 +50,20 @@
 <th></th>
 <th align="center">Lorenzo</th>
 <th align="center">Thiago</th>
-<th align="center">Patricia y vendedoras de Liceo</th>
+<th align="center">Patricia</th>
+<th align="center">Cami y Melania</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Sucursal donde trabaja</td>
 <td align="center">Las dos</td>
 <td align="center">Alta Córdoba</td>
-<td align="center">Cada una en la suya</td>
+<td align="center">Alta Córdoba</td>
+<td align="center">Liceo</td>
 </tr>
 <tr>
 <td>Vender y emitir comprobantes</td>
+<td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
@@ -70,9 +73,11 @@
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
+<td align="center">Sí</td>
 </tr>
 <tr>
 <td>Ver precios de venta y stock</td>
+<td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
@@ -82,11 +87,13 @@
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">No</td>
+<td align="center">No</td>
 </tr>
 <tr>
 <td>Poner precios especiales y marcar clientes con precio especial</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
+<td align="center">No</td>
 <td align="center">No</td>
 </tr>
 <tr>
@@ -94,11 +101,13 @@
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">No</td>
+<td align="center">No</td>
 </tr>
 <tr>
 <td>Ver costos</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
+<td align="center">No</td>
 <td align="center">No</td>
 </tr>
 <tr>
@@ -106,27 +115,46 @@
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">No</td>
+<td align="center">No</td>
 </tr>
 <tr>
 <td>Compras, traslados y carga inicial de stock</td>
 <td align="center">Sí</td>
 <td align="center">No</td>
 <td align="center">No</td>
+<td align="center">No</td>
 </tr>
 <tr>
-<td>Gastos</td>
+<td>Cargar gastos</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">Sí (ve los que cargó)</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Anular gastos y editar categorías</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">No</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Abrir y cerrar la caja</td>
+<td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">No</td>
 </tr>
 <tr>
-<td>Abrir y cerrar la caja, cargar entradas y salidas, ver cajas anteriores</td>
+<td>Cargar entradas y salidas de caja, ver cajas anteriores</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
+<td align="center">No</td>
 <td align="center">No</td>
 </tr>
 <tr>
 <td>Ver la caja abierta</td>
+<td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
@@ -136,16 +164,19 @@
 <td align="center">Cualquiera</td>
 <td align="center">Solo las del día</td>
 <td align="center">No</td>
+<td align="center">No</td>
 </tr>
 <tr>
 <td>Ver ganancias e informes</td>
 <td align="center">Sí</td>
 <td align="center">No</td>
 <td align="center">No</td>
+<td align="center">No</td>
 </tr>
 <tr>
 <td>Usuarios, configuración e importación</td>
 <td align="center">Sí</td>
+<td align="center">No</td>
 <td align="center">No</td>
 <td align="center">No</td>
 </tr>
@@ -264,13 +295,13 @@
 <hr>
 <h2>7. Gastos y caja diaria</h2>
 <h3>Gastos</h3>
-<p>Menú <strong>Gastos</strong> (Lorenzo y Thiago). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón <strong>Categorías</strong>. Un gasto no se edita: se anula con motivo y se carga de nuevo. Todo gasto entra en el balance. Con <strong>Excel</strong> se descarga la lista del período elegido.</p>
+<p>Menú <strong>Gastos</strong> (Lorenzo, Thiago y Patricia). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón <strong>Categorías</strong>. Un gasto no se edita: lo anulan Lorenzo o Thiago, con motivo, y se carga de nuevo. Patricia ve los gastos que cargó. Todo gasto entra en el balance. Con <strong>Excel</strong> se descarga la lista del período elegido.</p>
 <h3>Caja diaria</h3>
 <p>Menú <strong>Caja diaria</strong>. Hay una caja por sucursal: el efectivo que cobra cada persona entra en la caja de la suya. La de Liceo la abre y la cierra Lorenzo.</p>
 <ol>
-<li><strong>Abrir la caja</strong> (Lorenzo, o Thiago en Alta Córdoba): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.</li>
+<li><strong>Abrir la caja</strong> (Lorenzo, o Thiago y Patricia en Alta Córdoba): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.</li>
 <li>Durante el día se suman solos las <strong>ventas</strong> y los <strong>cobros</strong> en efectivo, y se restan los <strong>gastos</strong> en efectivo. Las transferencias y las ventas en cuenta corriente se muestran aparte, porque no pasan por el cajón.</li>
-<li><strong>Entra plata</strong> y <strong>Sale plata</strong>: para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.</li>
+<li><strong>Entra plata</strong> y <strong>Sale plata</strong> (Lorenzo y Thiago): para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.</li>
 <li><strong>Cerrar caja</strong>: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota.</li>
 </ol>
 <p>Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día. En <strong>Cajas anteriores</strong> (Lorenzo y Thiago) están las cajas cerradas, con sus movimientos, la diferencia y la nota, y se descargan con <strong>Excel</strong>.</p>

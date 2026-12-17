@@ -47,12 +47,13 @@ Reemplazar `src/recursos/logo.webp` y `referencia/logo.webp` por el logo origina
 Presupuesto 2026-12-001. En este orden:
 
 1. Copia de seguridad. Antes de la migración, `scripts/respaldar.mjs` todavía no encuentra las tablas nuevas: usar la versión anterior (`git show 568c170:scripts/respaldar.mjs`).
-2. `npx supabase db push --linked`: aplica `20261216000015_sucursales.sql` y `20261216000016_traslados.sql`. Todo lo cargado queda en Alta Córdoba y Liceo arranca en cero.
+2. `npx supabase db push --linked`: aplica `20261216000015_sucursales.sql`, `20261216000016_traslados.sql` y `20261217000017_rol_ventas_caja.sql`. Todo lo cargado queda en Alta Córdoba y Liceo arranca en cero.
 3. Push a `main`: publica las pantallas nuevas. Va enseguida después del paso 2, nunca antes.
 4. Cuentas de las vendedoras: `node scripts/crear-usuarios.mjs pkkasaypdkjwmsaylido scripts/usuarios-liceo.local.json supabase/usuarios-produccion.local.txt`. Las claves quedan en ese archivo, fuera del repositorio; entregarlas por privado.
-5. **(Lorenzo)** Dirección y teléfono de Liceo en Configuración > Sucursales.
-6. **(Lorenzo)** Con Liceo elegido: Productos y stock > Carga inicial. Después, los mínimos de Liceo.
-7. **(Lorenzo)** Abrir la caja de Liceo el primer día.
+5. Patricia pasa al rol **Ventas, caja y gastos** (pedido del 17/12/2026). Se cambia en Usuarios.
+6. **(Lorenzo)** Dirección y teléfono de Liceo en Configuración > Sucursales.
+7. **(Lorenzo)** Con Liceo elegido: Productos y stock > Carga inicial. Después, los mínimos de Liceo.
+8. **(Lorenzo)** Abrir la caja de Liceo el primer día.
 
 ## 9. Copias de seguridad
 

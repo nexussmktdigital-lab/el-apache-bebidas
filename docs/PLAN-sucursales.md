@@ -25,6 +25,7 @@
 - Los encargados ven el stock de la otra sucursal y nada más: ni ventas, ni gastos, ni clientes de la otra.
 - Solo Lorenzo carga ingresos de mercadería y traslados entre sucursales. Administración deja de cargar compras.
 - Ventas y cobros sigue igual.
+- El 17/12/2026 Lorenzo pidió que Patricia también abra y cierre la caja y cargue gastos. Se hizo un rol aparte, **Ventas, caja y gastos**, para no habilitárselo a las vendedoras de Liceo.
 
 **Arranque de Liceo**
 - Los stocks y los mínimos arrancan en 0.
@@ -34,7 +35,7 @@
 - Se pasa a mayúsculas todo lo ya cargado, y todo lo que se escriba de ahora en más se guarda en mayúsculas.
 - Quedan afuera los emails y la Configuración del negocio (nombre, leyenda y pie del comprobante).
 
-**Cliente que llama a Liceo y retira o recibe por Alta Córdoba** (hecho así, falta que el cliente lo confirme)
+**Cliente que llama a Liceo y retira o recibe por Alta Córdoba** (confirmado el 16/12/2026)
 - Clientes y cuentas corrientes son compartidos: un solo listado y un solo saldo por cliente.
 - La venta la carga la sucursal de donde sale la mercadería. Liceo le pasa el pedido a Alta Córdoba y la venta se carga allá, así baja el stock que realmente se entrega.
 - Un cobro de cuenta corriente se puede registrar en cualquiera de las dos y queda marcado en la sucursal que recibió la plata.

@@ -15,24 +15,26 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 
 ### Quién puede hacer qué
 
-| | Lorenzo | Thiago | Patricia y vendedoras de Liceo |
-|---|:---:|:---:|:---:|
-| Sucursal donde trabaja | Las dos | Alta Córdoba | Cada una en la suya |
-| Vender y emitir comprobantes | Sí | Sí | Sí |
-| Cobrar cuentas corrientes y avisar por WhatsApp | Sí | Sí | Sí |
-| Ver precios de venta y stock | Sí | Sí | Sí |
-| Cargar y editar productos, cambiar precios | Sí | Sí | No |
-| Poner precios especiales y marcar clientes con precio especial | Sí | Sí | No |
-| Marcar clientes de cuenta corriente | Sí | Sí | No |
-| Ver costos | Sí | Sí | No |
-| Ajustes de stock | Sí | Sí | No |
-| Compras, traslados y carga inicial de stock | Sí | No | No |
-| Gastos | Sí | Sí | No |
-| Abrir y cerrar la caja, cargar entradas y salidas, ver cajas anteriores | Sí | Sí | No |
-| Ver la caja abierta | Sí | Sí | Sí |
-| Anular ventas y corregir la forma de pago | Cualquiera | Solo las del día | No |
-| Ver ganancias e informes | Sí | No | No |
-| Usuarios, configuración e importación | Sí | No | No |
+|  | Lorenzo | Thiago | Patricia | Cami y Melania |
+| --- | :---: | :---: | :---: | :---: |
+| Sucursal donde trabaja | Las dos | Alta Córdoba | Alta Córdoba | Liceo |
+| Vender y emitir comprobantes | Sí | Sí | Sí | Sí |
+| Cobrar cuentas corrientes y avisar por WhatsApp | Sí | Sí | Sí | Sí |
+| Ver precios de venta y stock | Sí | Sí | Sí | Sí |
+| Cargar y editar productos, cambiar precios | Sí | Sí | No | No |
+| Poner precios especiales y marcar clientes con precio especial | Sí | Sí | No | No |
+| Marcar clientes de cuenta corriente | Sí | Sí | No | No |
+| Ver costos | Sí | Sí | No | No |
+| Ajustes de stock | Sí | Sí | No | No |
+| Compras, traslados y carga inicial de stock | Sí | No | No | No |
+| Cargar gastos | Sí | Sí | Sí (ve los que cargó) | No |
+| Anular gastos y editar categorías | Sí | Sí | No | No |
+| Abrir y cerrar la caja | Sí | Sí | Sí | No |
+| Cargar entradas y salidas de caja, ver cajas anteriores | Sí | Sí | No | No |
+| Ver la caja abierta | Sí | Sí | Sí | Sí |
+| Anular ventas y corregir la forma de pago | Cualquiera | Solo las del día | No | No |
+| Ver ganancias e informes | Sí | No | No | No |
+| Usuarios, configuración e importación | Sí | No | No | No |
 
 ### Dos sucursales
 
@@ -186,15 +188,15 @@ Una compra no se borra. Si hubo un error, se corrige con un ajuste de stock y, s
 
 ### Gastos
 
-Menú **Gastos** (Lorenzo y Thiago). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón **Categorías**. Un gasto no se edita: se anula con motivo y se carga de nuevo. Todo gasto entra en el balance. Con **Excel** se descarga la lista del período elegido.
+Menú **Gastos** (Lorenzo, Thiago y Patricia). Fecha, monto, categoría, medio de pago, a quién se le pagó y detalle. Las categorías se agregan o desactivan con el botón **Categorías**. Un gasto no se edita: lo anulan Lorenzo o Thiago, con motivo, y se carga de nuevo. Patricia ve los gastos que cargó. Todo gasto entra en el balance. Con **Excel** se descarga la lista del período elegido.
 
 ### Caja diaria
 
 Menú **Caja diaria**. Hay una caja por sucursal: el efectivo que cobra cada persona entra en la caja de la suya. La de Liceo la abre y la cierra Lorenzo.
 
-1. **Abrir la caja** (Lorenzo, o Thiago en Alta Córdoba): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.
+1. **Abrir la caja** (Lorenzo, o Thiago y Patricia en Alta Córdoba): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.
 2. Durante el día se suman solos las **ventas** y los **cobros** en efectivo, y se restan los **gastos** en efectivo. Las transferencias y las ventas en cuenta corriente se muestran aparte, porque no pasan por el cajón.
-3. **Entra plata** y **Sale plata**: para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.
+3. **Entra plata** y **Sale plata** (Lorenzo y Thiago): para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.
 4. **Cerrar caja**: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota.
 
 Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día. En **Cajas anteriores** (Lorenzo y Thiago) están las cajas cerradas, con sus movimientos, la diferencia y la nota, y se descargan con **Excel**.
