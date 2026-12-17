@@ -45,6 +45,21 @@ if (!servicio) {
 
 const admin = createClient(`https://${ref}.supabase.co`, servicio, { auth: { persistSession: false, autoRefreshToken: false } })
 
+const { data: sucursales, error: errorSucursales } = await admin.from('sucursales').select('id, nombre, principal')
+if (errorSucursales) {
+  console.error(`No se pudieron leer las sucursales: ${errorSucursales.message}`)
+  process.exit(1)
+}
+function sucursalDe(u) {
+  if (u.rol === 'superusuario') return null
+  return sucursales.find((s) => (u.sucursal ? s.nombre.toLowerCase() === u.sucursal.toLowerCase() : s.principal))?.id
+}
+const sinSucursal = usuarios.find((u) => sucursalDe(u) === undefined)
+if (sinSucursal) {
+  console.error(`${sinSucursal.email}: la sucursal "${sinSucursal.sucursal}" no existe.`)
+  process.exit(1)
+}
+
 function claveAzar() {
   // 14 caracteres legibles, sin ambiguos (0/O, 1/l).
   const alfabeto = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
@@ -70,7 +85,19 @@ for (const u of usuarios) {
     continue
   }
   appendFileSync(salida, `${u.nombre} (${u.rol}${u.sucursal ? `, ${u.sucursal}` : ''})\n  email: ${u.email}\n  clave: ${clave}\n  id: ${data.user.id}\n`)
-  console.log(`✓ ${u.email} (${u.rol})`)
+  // Supabase guarda app_metadata después de insertar el usuario: el disparador del alta no lo ve y deja
+  // el perfil desactivado. Por eso se completa acá.
+  const { error: errorPerfil } = await admin
+    .from('perfiles')
+    .update({ rol: u.rol, sucursal_id: sucursalDe(u), activo: true })
+    .eq('id', data.user.id)
+    .select('id')
+    .single()
+  if (errorPerfil) {
+    console.error(`✗ ${u.email}: la cuenta se creó pero quedó DESACTIVADA (${errorPerfil.message}). Activala desde Usuarios.`)
+    continue
+  }
+  console.log(`✓ ${u.email} (${u.rol}${u.sucursal ? `, ${u.sucursal}` : ''})`)
   creados++
 }
 
