@@ -126,6 +126,14 @@
   .indice li::after { content: ''; order: 2; flex: 1; border-bottom: 1px dotted var(--mudo); transform: translateY(-1mm); }
   .indice li span { order: 3; font-weight: 600; color: var(--azul); }
 
+  /* par-chico: dos columnas desparejas · caja: cuenta de ejemplo */
+  .par-chico { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+  .par-chico > .tarjeta { margin-bottom: 0; }
+  .caja div { display: flex; justify-content: space-between; padding: .7mm 0; font-size: 9pt; color: var(--tinta-2); }
+  .caja div.total { border-top: 1px solid var(--borde); margin-top: 1mm; padding-top: 1.6mm; color: var(--tinta); font-weight: 600; }
+  .compacta td.c, .compacta th.c { padding-left: 1mm; padding-right: 1mm; white-space: nowrap; }
+  .compacta td, .compacta th { padding-top: 1.25mm; padding-bottom: 1.25mm; }
+
   /* preguntas */
   .faq { margin-bottom: 3.6mm; break-inside: avoid; }
   .faq b { display: block; color: var(--azul-oscuro); margin-bottom: .6mm; }
@@ -176,20 +184,20 @@
 <section class="hoja portada">
   <div class="arriba">
     <img src="logo.webp" alt="El Apache Bebidas">
-    <div class="sucursal">Sucursal Alta Córdoba · Reparto</div>
+    <div class="sucursal">Sucursales Alta Córdoba y Liceo</div>
   </div>
   <div class="bloque">
     <span class="etiqueta">Sistema de gestión</span>
     <h1>Manual de uso</h1>
-    <p>Cómo vender, cobrar, cargar mercadería y llevar las cuentas del negocio, paso a paso.</p>
+    <p>Cómo vender, cobrar, cargar mercadería, llevar la caja y manejar las dos sucursales, paso a paso.</p>
   </div>
   <div class="datos">
-    <div>Para<b>Lorenzo, Thiago y Patricia</b></div>
-    <div>Versión<b>1 · Diciembre 2026</b></div>
+    <div>Para<b>Todo el equipo</b></div>
+    <div>Versión<b>2 · Diciembre 2026</b></div>
     <div>Se usa desde<b>Computadora y celular</b></div>
   </div>
   <div class="firma">
-    <div>Este manual describe el sistema<br>tal como se entrega para empezar a usarlo.</div>
+    <div>Reemplaza a la versión 1.<br>Incluye la sucursal Liceo y la caja diaria.</div>
     <div style="text-align:right">Desarrollado por<br><span class="nx">NEXUSS<i>.</i></span><br>Agencia Digital</div>
   </div>
 </section>
@@ -209,52 +217,102 @@
         <li>Escribí tu <b>email</b> y tu <b>contraseña</b> y tocá <span class="btn pri">Entrar</span>.</li>
         <li>En el celular, desde el menú del navegador elegí <b>“Agregar a pantalla de inicio”</b> y queda como una aplicación más.</li>
       </ol>
-      <p class="chico">Para salir, tocá el ícono de salida abajo a la izquierda. En el celular está dentro del menú <b>Más</b>. Si te olvidás la contraseña, avisale a Lorenzo: él le pide una nueva a NEXUSS.</p>
-      <!-- mismo texto que la pantalla de ingreso -->
-
+      <p class="chico">La dirección es la misma para las dos sucursales: el sistema sabe dónde trabaja cada uno por su usuario.</p>
     </div>
     <div class="tarjeta gris">
       <h3>Cuatro reglas del sistema</h3>
       <ol class="pasos">
         <li><b>Cada uno con su usuario.</b> El sistema anota quién hizo cada cosa y cuándo.</li>
-        <li><b>Nada se borra.</b> Lo que está mal se anula o se desactiva, siempre con un motivo.</li>
-        <li><b>El stock no se escribe a mano.</b> Sube con las compras, baja con las ventas y se corrige con un ajuste.</li>
+        <li><b>Nada se borra.</b> Lo que está mal se anula o se desactiva, y queda registrado.</li>
+        <li><b>El stock no se escribe a mano.</b> Cambia con compras, ventas, traslados y ajustes.</li>
         <li><b>Lo confirmado queda guardado</b> en el servidor, aunque se corte la luz o internet.</li>
       </ol>
     </div>
   </div>
 
-  <h3>Quién puede hacer qué</h3>
-  <table>
-    <tr><th></th><th class="c">Lorenzo</th><th class="c">Thiago</th><th class="c">Patricia</th></tr>
-    <tr><td>Vender y emitir comprobantes</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td></tr>
-    <tr><td>Cobrar cuentas corrientes y avisar por WhatsApp</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td></tr>
-    <tr><td>Ver precios de venta y stock</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td></tr>
-    <tr><td>Cargar y editar productos, cambiar precios</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td></tr>
-    <tr><td>Ver costos</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td></tr>
-    <tr><td>Compras, ajustes de stock y gastos</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td></tr>
-    <tr><td>Anular ventas</td><td class="c si">✓</td><td class="c parcial">Solo del día</td><td class="c no">—</td></tr>
-    <tr><td>Ver ganancias e informes</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
-    <tr><td>Usuarios, configuración e importación</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
-  </table>
+  <div class="dos fila">
+    <div class="tarjeta">
+      <h3>Salir y contraseña</h3>
+      <p>Para salir, tocá el ícono de salida abajo a la izquierda. En el celular está dentro del menú <b>Más</b>.</p>
+      <p>Si te olvidás la contraseña, avisale a Lorenzo: le pide una nueva a NEXUSS.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Todo en MAYÚSCULAS</h3>
+      <p>Los nombres, las notas y los detalles se guardan en mayúsculas aunque los escribas en minúsculas. Los emails, las contraseñas y los datos de Configuración quedan como se escriben.</p>
+    </div>
+  </div>
 
   <div class="tarjeta gris">
     <h3>Contenido</h3>
     <ul class="indice">
-      <li>Inicio y ventas <span>3</span></li>
-      <li>Cuentas corrientes <span>4</span></li>
-      <li>Productos y stock <span>5</span></li>
-      <li>Compras y gastos <span>6</span></li>
-      <li>Informes y administración <span>7</span></li>
-      <li>Preguntas frecuentes <span>8</span></li>
+      <li>Dos sucursales y permisos <span>3</span></li>
+      <li>Inicio y ventas <span>4</span></li>
+      <li>Ventas: casos especiales <span>5</span></li>
+      <li>Cuentas corrientes <span>6</span></li>
+      <li>Productos y stock <span>7</span></li>
+      <li>Liceo y traslados <span>8</span></li>
+      <li>Compras y gastos <span>9</span></li>
+      <li>Caja diaria <span>10</span></li>
+      <li>Informes y administración <span>11</span></li>
+      <li>Preguntas frecuentes <span>12</span></li>
     </ul>
   </div>
+
+  <div class="consejo"><b>Por dónde empezar.</b> Para vender y cobrar alcanza con las páginas 3 a 6. Patricia, además, la 9 (gastos) y la 10 (caja). Para poner en marcha Liceo, la 8.</div>
 
   <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">2</div></div>
 </section>
 
-<!-- ===================== 3 · INICIO Y VENTAS ===================== -->
+<!-- ===================== 3 · DOS SUCURSALES Y PERMISOS ===================== -->
 <section class="hoja">
+  <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Dos sucursales y permisos</div></div>
+
+  <h2>Dos sucursales y permisos</h2>
+  <div class="bajada">Qué se comparte, qué va por separado y quién hace cada cosa.</div>
+
+  <div class="dos fila">
+    <div class="tarjeta gris">
+      <h3>Igual en las dos</h3>
+      <p><b>Productos, precios y clientes</b> se cargan una sola vez. La <b>cuenta corriente</b> de un cliente también es una sola, compre donde compre.</p>
+    </div>
+    <div class="tarjeta gris">
+      <h3>Cada una lo suyo</h3>
+      <p><b>Stock, mínimos, ventas, compras, gastos y caja.</b> En Productos y al vender se ve también cuánto hay en la otra sucursal.</p>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h3>En qué sucursal estás trabajando</h3>
+    <p><b>Lorenzo</b> la elige arriba a la derecha: <span class="campo">Alta Córdoba</span> <span class="campo">Liceo</span> <span class="campo">Todas</span>. Lo que carga queda en la elegida. Con Todas ve todo junto; para vender, comprar o abrir la caja, el sistema le pide elegir una.</p>
+    <p><b>El resto del equipo</b> no elige nada: ve y carga lo de su sucursal, que figura debajo del logo.</p>
+  </div>
+
+  <h3>Quién puede hacer qué</h3>
+  <table class="compacta">
+    <tr><th></th><th class="c" style="width:19mm">Lorenzo</th><th class="c" style="width:25mm">Thiago</th><th class="c" style="width:25mm">Patricia</th><th class="c" style="width:27mm;white-space:nowrap">Cami y Melania</th></tr>
+    <tr><td><b>Sucursal</b></td><td class="c"><b>Las dos</b></td><td class="c"><b>Alta Córdoba</b></td><td class="c"><b>Alta Córdoba</b></td><td class="c"><b>Liceo</b></td></tr>
+    <tr><td>Vender, ver precios y stock</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td></tr>
+    <tr><td>Cobrar y avisar por WhatsApp</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td></tr>
+    <tr><td>Ver la caja abierta</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td></tr>
+    <tr><td>Abrir y cerrar la caja</td><td class="c si">✓</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td></tr>
+    <tr><td>Cargar gastos</td><td class="c si">✓</td><td class="c si">✓</td><td class="c parcial">Ve los suyos</td><td class="c no">—</td></tr>
+    <tr><td>Anular gastos</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+    <tr><td>Entra y sale plata, cajas anteriores</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+    <tr><td>Crear y editar clientes, ajustar saldos</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+    <tr><td>Cargar y editar productos y precios</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+    <tr><td>Ver costos y hacer ajustes de stock</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+    <tr><td>Anular y corregir ventas</td><td class="c si">✓</td><td class="c parcial">Solo del día</td><td class="c no">—</td><td class="c no">—</td></tr>
+    <tr><td>Compras, traslados y carga inicial de stock</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td><td class="c no">—</td></tr>
+    <tr><td>Ganancias, informes, usuarios y configuración</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td><td class="c no">—</td></tr>
+  </table>
+
+  <div class="consejo"><b>Cliente nuevo.</b> Patricia, Cami y Melania no los crean: se lo piden a Lorenzo o a Thiago. Apenas lo cargan, aparece en las dos sucursales.</div>
+
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">3</div></div>
+</section>
+
+<!-- ===================== 4 · INICIO Y VENTAS ===================== -->
+<section class="hoja par">
   <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Inicio y ventas</div></div>
 
   <h2>Inicio y ventas</h2>
@@ -262,44 +320,89 @@
 
   <div class="tarjeta">
     <h3>Inicio <span class="menu">Menú Inicio</span></h3>
-    <p>Es lo primero que se ve al entrar. Arriba, el resumen de hoy:</p>
+    <p>Es lo primero que se ve al entrar, con los números de tu sucursal:</p>
     <div class="kpis">
-      <div class="kpi"><small>Ventas de hoy</small><span>$ 0</span></div>
-      <div class="kpi"><small>Ganancia · solo Lorenzo</small><span>$ 0</span></div>
-      <div class="kpi"><small>Valor del stock a costo</small><span>$ 0</span></div>
-      <div class="kpi"><small>Por cobrar</small><span>$ 0</span></div>
+      <div class="kpi"><small>Ventas de hoy</small><span>Todos</span></div>
+      <div class="kpi"><small>Por cobrar</small><span>Todos</span></div>
+      <div class="kpi"><small>Valor del stock</small><span>Lorenzo y Thiago</span></div>
+      <div class="kpi"><small>Ganancia de hoy</small><span>Solo Lorenzo</span></div>
     </div>
-    <p>Debajo están los <b>avisos</b>: productos en el <b>stock mínimo</b> (hay que reponer), <b>cuentas por vencer</b> o vencidas con su botón de WhatsApp, y <b>productos por vencer</b> en los próximos 15 días. Al final: ventas de los últimos 30 días, ventas por categoría y los más vendidos.</p>
+    <p>Debajo están los avisos: productos en el <b>stock mínimo</b>, <b>cuentas por vencer</b> o vencidas con su botón de WhatsApp y, para Lorenzo y Thiago, <b>productos por vencer</b> en los próximos 15 días.</p>
+    <p>La <b>campana</b>, arriba a la derecha, muestra cuántas cuentas están vencidas o por vencer. La primera vez que entrás en el día, la lista se abre sola. Por cobrar y las cuentas son siempre de las dos sucursales.</p>
   </div>
 
   <div class="tarjeta">
     <h3>Hacer una venta <span class="menu">Menú Ventas y repartos</span></h3>
     <ol class="pasos">
-      <li>En el buscador escribí parte del nombre o el código. Si aparece uno solo, <b>Enter</b> lo agrega; si hay varios, tocá el que va.</li>
-      <li>Ajustá la cantidad con <span class="btn">+</span> y <span class="btn">−</span> o escribiéndola. El sistema <b>no deja vender más de lo que hay</b> en stock.</li>
-      <li>Elegí el <b>cliente</b>, o dejá <span class="campo">Sin cliente</span> para una venta de mostrador. Si el cliente no existe, tocá <span class="btn">Nuevo</span> y cargalo ahí mismo.</li>
-      <li>Elegí la forma de pago: <span class="campo">Efectivo</span> <span class="campo">Transferencia</span> <span class="campo">Cuenta corriente</span>. La cuenta corriente siempre necesita un cliente.</li>
-      <li>Tocá <span class="btn pri">Confirmar venta</span>. En ese momento baja el stock y se abre el <b>comprobante</b> para imprimir o guardar como PDF.</li>
+      <li>En el buscador escribí parte del nombre o el código. Sirven varias palabras en cualquier orden: “speed 473” encuentra SPEED 12X473ML. Si aparece uno solo, <b>Enter</b> lo agrega.</li>
+      <li>Ajustá la cantidad con <span class="btn">+</span> y <span class="btn">−</span> o escribiéndola. El sistema <b>no deja vender más de lo que hay</b> en tu sucursal.</li>
+      <li>En <b>Cliente</b> escribí parte del nombre, la zona o la dirección y elegilo. Para una venta de mostrador, dejalo vacío.</li>
+      <li>Tocá la forma de pago: <span class="campo">Efectivo</span> <span class="campo">Transferencia</span> <span class="campo">Cuenta corriente</span>. La cuenta corriente siempre necesita un cliente.</li>
+      <li>Leé el <b>cartel</b> de arriba del botón: dice si se cobra ahora o si se suma a la cuenta, y de quién.</li>
+      <li>Tocá <span class="btn pri">Confirmar venta</span>. Baja el stock y se abre el <b>comprobante</b>.</li>
     </ol>
   </div>
 
   <div class="dos fila">
     <div class="tarjeta">
-      <h3>Ventas de hoy</h3>
-      <p>Debajo de la venta está la lista del día; también se pueden ver los últimos 7 o 30 días. Desde ahí se vuelve a abrir el <b>comprobante</b> de cualquier venta.</p>
+      <h3>El comprobante</h3>
+      <p>Se imprime o se guarda como PDF. Sale dos veces en la misma hoja: una para el cliente y otra para el negocio. <span class="btn wa">Enviar por WhatsApp</span> abre el chat del cliente con el comprobante escrito.</p>
     </div>
     <div class="tarjeta">
-      <h3>Anular una venta</h3>
-      <p>Solo si hubo un error o el cliente devolvió todo. Pide un <b>motivo</b>. El stock vuelve al depósito y, si era en cuenta corriente, se descuenta de la deuda. La venta no se borra: queda <span class="ins neutro">Anulada</span>.</p>
+      <h3>Ventas de hoy</h3>
+      <p>Debajo está la lista del día, o de los últimos 7 o 30 días, con el total de cada forma de pago. Tocando el detalle se ven los productos. <span class="btn">Excel</span> descarga la lista.</p>
     </div>
   </div>
 
-  <div class="consejo"><b>Para tener en cuenta.</b> Thiago puede anular solo las ventas del mismo día; Lorenzo, cualquiera. Si una venta salió mal, lo más simple es anularla y hacerla de nuevo.</div>
-
-  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">3</div></div>
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">4</div></div>
 </section>
 
-<!-- ===================== 4 · CUENTAS CORRIENTES ===================== -->
+<!-- ===================== 5 · VENTAS: CASOS ESPECIALES ===================== -->
+<section class="hoja">
+  <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Ventas: casos especiales</div></div>
+
+  <h2>Ventas: casos especiales</h2>
+  <div class="bajada">Precios especiales, cuentas corrientes, correcciones y anulaciones.</div>
+
+  <div class="dos fila">
+    <div class="tarjeta">
+      <h3>Cliente con precio especial</h3>
+      <p>Al elegirlo aparece un aviso y los productos que tienen precio especial <b>cambian solos</b>, con el precio normal tachado al lado. El resto va al precio normal.</p>
+      <p class="chico">Si sacás el cliente, vuelven todos los precios normales.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Cliente de cuenta corriente</h3>
+      <p>Al elegirlo, la forma de pago pasa sola a cuenta corriente. Si igual elegís efectivo o transferencia, el sistema pregunta: <span class="btn pri">Va a la cuenta corriente</span> o <span class="btn">Sí, pagó con efectivo</span></p>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Corregir la forma de pago <span class="menu">Lorenzo y Thiago</span></h3>
+    <p>Si una venta quedó con la forma de pago equivocada, <b>no hace falta anularla</b>:</p>
+    <ol class="pasos">
+      <li>Buscala en la lista de ventas. Si no es de hoy, tocá <span class="btn">7 días</span> o <span class="btn">30 días</span>.</li>
+      <li>Debajo de la forma de pago tocá <b style="color:var(--azul)">Corregir</b>, elegí la correcta y escribí el motivo.</li>
+    </ol>
+    <p>Si pasa a cuenta corriente, el importe se suma a la deuda y vence contando desde el día de la venta. Si sale de cuenta corriente, se descuenta. El número, la fecha, los precios y el stock no cambian.</p>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Anular una venta <span class="menu">Lorenzo y Thiago</span></h3>
+    <p>Solo si hubo un error en los productos o el cliente devolvió todo. Pide un <b>motivo</b>. El stock vuelve a la sucursal que hizo la venta y, si era en cuenta corriente, se descuenta de la deuda. La venta no se borra: queda tachada, con el motivo.</p>
+  </div>
+
+  <div class="tarjeta gris">
+    <h3>Comprobante de Fideos Baguel</h3>
+    <p>Si <b>todos</b> los productos de la venta son fideos Baguel, el comprobante sale solo con el logo y el nombre de <b>Fideos Baguel</b>. Con un solo producto de otra cosa, sale como El Apache Bebidas.</p>
+    <p class="chico">El sistema lo reconoce por la ficha del producto: marca BAGUEL y categoría FIDEOS. Al cargar un fideo nuevo, poné las dos.</p>
+  </div>
+
+  <div class="consejo"><b>Para tener en cuenta.</b> Thiago corrige y anula solo las ventas del día en Alta Córdoba; Lorenzo, cualquiera de las dos sucursales. Si Patricia encuentra un error, le avisa a uno de los dos; Cami y Melania, a Lorenzo.</div>
+
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">5</div></div>
+</section>
+
+<!-- ===================== 6 · CUENTAS CORRIENTES ===================== -->
 <section class="hoja par">
   <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Cuentas corrientes</div></div>
 
@@ -310,7 +413,7 @@
     <h3>La lista de clientes <span class="menu">Menú Cuentas corrientes</span></h3>
     <p>Arriba se ve el <b>total por cobrar</b> y cuántas cuentas están vencidas o por vencer. La lista muestra primero las vencidas, después las que están por vencer y al final las que están al día:
       <span class="ins mal">Vencida</span> <span class="ins aviso">Por vencer</span> <span class="ins ok">Al día</span></p>
-    <p>Cada venta en cuenta corriente <b>vence a los 7 días</b>. El sistema avisa <b>1 día antes</b> y mientras siga vencida. Tocando el nombre se abre la <b>ficha</b>: datos, saldo, estado y todos los movimientos con el saldo acumulado.</p>
+    <p>Cada venta en cuenta corriente <b>vence a los 7 días</b>. El sistema avisa <b>1 día antes</b> y mientras siga vencida. Tocando el nombre se abre la <b>ficha</b>: datos, saldo y todos los movimientos, con la sucursal donde se hizo cada uno.</p>
   </div>
 
   <div class="dos fila">
@@ -321,35 +424,35 @@
         <li>El importe viene con el saldo total. Usá <span class="btn">Todo el saldo</span> o <span class="btn">La mitad</span>, o escribí otro.</li>
         <li>Elegí <span class="campo">Efectivo</span> o <span class="campo">Transferencia</span>, agregá una nota si hace falta y confirmá.</li>
       </ol>
-      <p class="chico">Los pagos se descuentan siempre de la deuda más vieja.</p>
+      <p class="chico">Se descuenta de la deuda más vieja. El efectivo entra en la caja de la sucursal donde se cobró.</p>
     </div>
     <div class="tarjeta">
       <h3>Avisar por WhatsApp</h3>
-      <p>El botón <span class="btn wa">WhatsApp</span> abre el chat del cliente con el mensaje ya armado: nombre, saldo y vencimiento. Revisalo y envialo desde tu teléfono.</p>
+      <p>El botón <span class="btn wa">WhatsApp</span> abre el chat del cliente con el mensaje ya armado: nombre, saldo y vencimiento. Solo falta enviarlo.</p>
       <p>Para que funcione, el teléfono del cliente tiene que estar cargado <b>con código de área</b>, por ejemplo 351 555 1234.</p>
       <p class="chico">El texto del mensaje se cambia en Configuración.</p>
     </div>
   </div>
 
-  <div class="dos fila">
-    <div class="tarjeta">
-      <h3>Clientes nuevos y datos</h3>
-      <p><span class="btn">Nuevo cliente</span> y <span class="btn">Editar datos</span>: nombre, teléfono, dirección, zona, CUIT y notas. También se puede crear un cliente desde la pantalla de ventas.</p>
-      <p>Un cliente que ya no compra se <b>desactiva</b>; nunca se borra, para no perder su historia.</p>
-    </div>
-    <div class="tarjeta">
-      <h3>Ajuste de saldo <span class="menu">Lorenzo y Thiago</span></h3>
-      <p>Sirve para <b>cargar una deuda vieja</b> de antes del sistema o corregir un error. Se elige si el cliente debe o si se le descuenta, el importe, la fecha de vencimiento y el motivo.</p>
-      <p class="chico">Las ventas y los pagos normales no van por acá.</p>
-    </div>
+  <div class="tarjeta">
+    <h3>Crear y editar clientes <span class="menu">Lorenzo y Thiago</span></h3>
+    <p><span class="btn">Nuevo cliente</span> o, desde la ficha, <span class="btn">Editar datos</span>: nombre, teléfono, zona, dirección, CUIT y notas. También hay dos casillas:</p>
+    <table style="margin-bottom:2mm">
+      <tr><td style="width:36mm"><b>Cuenta corriente</b></td><td>Al elegirlo en una venta, la forma de pago va sola a su cuenta.</td></tr>
+      <tr><td><b>Precio especial</b></td><td>Paga el precio especial de los productos que lo tienen.</td></tr>
+    </table>
+    <p>En <b>Mostrar</b> se filtran: <span class="campo">De cuenta corriente</span> <span class="campo">Con precio especial</span> <span class="campo">Desactivados</span>. Un cliente que ya no compra se <b>desactiva</b>; nunca se borra.</p>
   </div>
 
-  <div class="consejo"><b>Carga inicial.</b> Cada cliente que ya debía se carga con <b>Nuevo cliente</b> y después un <b>Ajuste de saldo</b> con lo que debe y su vencimiento. Si son muchos, conviene la planilla de Importar datos (página 7).</div>
+  <div class="tarjeta">
+    <h3>Ajuste de saldo <span class="menu">Lorenzo y Thiago</span></h3>
+    <p>Está en la ficha del cliente. Sirve para <b>cargar una deuda vieja</b> de antes del sistema o corregir un error, siempre con motivo. Las ventas y los pagos normales no van por acá.</p>
+  </div>
 
-  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">4</div></div>
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">6</div></div>
 </section>
 
-<!-- ===================== 5 · PRODUCTOS Y STOCK ===================== -->
+<!-- ===================== 7 · PRODUCTOS Y STOCK ===================== -->
 <section class="hoja">
   <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Productos y stock</div></div>
 
@@ -358,53 +461,105 @@
 
   <div class="tarjeta">
     <h3>La lista de productos <span class="menu">Menú Productos y stock</span></h3>
-    <p>Buscador por nombre, código o marca, y filtros por categoría, proveedor y estado. La casilla <span class="campo">Solo con avisos</span> muestra los que necesitan atención:
-      <span class="ins ok">Bien</span> <span class="ins mal">Stock bajo</span> <span class="ins mal">Bajo costo</span> <span class="ins neutro">Precio a mano</span> <span class="ins neutro">Desactivado</span></p>
+    <p>Buscador por nombre, código o marca, y filtros por categoría, proveedor y estado. <span class="campo">Solo con avisos</span> muestra los que están en el mínimo o con precio bajo costo. Debajo del stock se ve cuánto hay en la otra sucursal.</p>
     <p>Lorenzo y Thiago cambian estos datos <b>directamente en la tabla</b>; se guardan al salir del casillero o con Enter:</p>
     <table style="margin-bottom:1.6mm">
-      <tr><td style="width:26mm"><b>Mínimo</b></td><td>Cuando el stock llega a ese número, el sistema avisa en el Inicio.</td></tr>
+      <tr><td style="width:30mm"><b>Mínimo</b></td><td>Cuando el stock llega a ese número, el sistema avisa. Es <b>distinto en cada sucursal</b>: Lorenzo tiene que elegir una para cambiarlo.</td></tr>
       <tr><td><b>Costo</b></td><td>Por bulto (pack, caja o cajón). Debajo se ve el costo por unidad.</td></tr>
       <tr><td><b>% ganancia</b></td><td>El precio se calcula solo sobre el costo y se redondea a $10 <b>para arriba</b>.</td></tr>
-      <tr><td><b>Precio</b></td><td>Si escribís un precio, queda <span class="ins neutro">Precio a mano</span> y deja de calcularse. Si queda debajo del costo, aparece <span class="ins mal">Bajo costo</span>.</td></tr>
+      <tr><td><b>Precio</b></td><td>Si escribís un precio, queda a mano y deja de calcularse. Si queda debajo del costo, aparece <span class="ins mal">Bajo costo</span>.</td></tr>
+      <tr><td><b>Precio especial</b></td><td>El que pagan los clientes con precio especial. Se pone <b>siempre a mano</b>; vacío quiere decir que pagan el normal.</td></tr>
     </table>
+    <p class="chico" style="margin-top:2mm">El costo y los precios son los mismos en las dos sucursales: un cambio vale para ambas.</p>
   </div>
 
   <div class="tarjeta">
-    <h3>Los botones de cada fila</h3>
+    <h3>Los botones de cada fila <span class="menu">Lorenzo y Thiago</span></h3>
     <table style="margin-bottom:1.6mm">
-      <tr><td style="width:26mm"><span class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>Editar</span></td><td>Abre la ficha completa, con las pestañas <b>Stock y lotes</b> e <b>Historial de precios</b>.</td></tr>
-      <tr><td><span class="btn fan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></svg>Stock</span></td><td>Ajuste manual, siempre con motivo. <b>Sale stock</b> por rotura, vencido o conteo; <b>entra stock</b> por un conteo. Queda en el historial.</td></tr>
-      <tr><td><span class="btn fan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></span> El ojo</td><td><b>Desactiva</b> el producto: deja de aparecer en Ventas y en Compras, pero no se borra. Ideal para lo de temporada, como el carbón. Para volver a activarlo, en el filtro Estado elegí <span class="campo">Desactivados</span> y tocá el mismo botón.</td></tr>
+      <tr><td style="width:30mm"><span class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>Editar</span></td><td>Abre la ficha completa, con las pestañas <b>Stock y lotes</b> e <b>Historial de precios</b>.</td></tr>
+      <tr><td><span class="btn fan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></svg>Stock</span></td><td>Ajuste manual, siempre con motivo. <b>Sale stock</b> por rotura, vencido o conteo; <b>entra stock</b> por un conteo.</td></tr>
+      <tr><td><span class="btn fan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></span> El ojo</td><td><b>Desactiva</b> el producto en las dos sucursales, sin borrarlo. Ideal para lo de temporada, como el carbón. Se vuelve a activar desde el filtro Estado, <span class="campo">Desactivados</span>, con el mismo botón.</td></tr>
     </table>
   </div>
 
   <div class="dos">
     <div class="tarjeta">
       <h3>Nuevo producto</h3>
-      <p>Nombre, categoría, marca y proveedor; <b>se vende por</b> pack, caja o cajón y cuántas unidades trae; código, mínimo, costo y % de ganancia o precio.</p>
-      <p class="chico">El stock que ya hay se carga después, con el botón Stock: entra stock por conteo.</p>
+      <p>Nombre, categoría, marca y proveedor; <b>se vende por</b> unidad, pack, caja o cajón y cuántas unidades trae; código, mínimo, costo y precio. Queda cargado para las dos sucursales, sin stock.</p>
     </div>
     <div class="tarjeta">
       <h3>Arriba de la lista</h3>
-      <p><span class="btn">Aumentar precios</span> sube o baja un porcentaje a una categoría, un proveedor o a todos. <span class="btn">Movimientos</span> muestra cada entrada y salida con quién la hizo. <span class="btn">Categorías, marcas y proveedores</span> administra esas listas.</p>
+      <p><span class="btn">Aumentar precios</span> sube o baja un % a una categoría, un proveedor o todos; los especiales no cambian. <span class="btn">Movimientos</span> muestra cada entrada y salida, con quién la hizo.</p>
     </div>
   </div>
 
-  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">5</div></div>
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">7</div></div>
 </section>
 
-<!-- ===================== 6 · COMPRAS Y GASTOS ===================== -->
+<!-- ===================== 8 · LICEO Y TRASLADOS ===================== -->
 <section class="hoja par">
+  <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Liceo y traslados</div></div>
+
+  <h2>Liceo y traslados</h2>
+  <div class="bajada">Cómo arranca la sucursal nueva y cómo se mueve mercadería. Lo hace Lorenzo.</div>
+
+  <div class="tarjeta">
+    <h3>Poner en marcha Liceo <span class="menu">Una sola vez, en este orden</span></h3>
+    <ol class="pasos">
+      <li>Arriba a la derecha elegí <span class="campo">Liceo</span>.</li>
+      <li>Entrá a <b>Productos y stock</b> y tocá <span class="btn">Carga inicial</span>. Escribí cuánto hay de cada producto y el vencimiento, si lo tiene. Al terminar, <span class="btn pri">Cargar stock</span>.</li>
+      <li>En la lista de productos, poné el <b>mínimo</b> de Liceo en los que quieras que avise.</li>
+      <li>En <b>Caja diaria</b>, contá el efectivo y abrí la caja de Liceo.</li>
+    </ol>
+    <div class="nota"><b>Se puede cargar de a partes:</b> lo que quede vacío sigue en la lista. Cada producto se carga una sola vez; si te equivocaste en la cantidad, se corrige con el botón Stock de su fila.</div>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Trasladar mercadería <span class="menu">Menú Traslados</span></h3>
+    <ol class="pasos">
+      <li>Elegí de qué sucursal <b>sale</b> y a cuál <b>va</b>. En la nota podés poner quién lo llevó.</li>
+      <li>Buscá cada producto, escribí la cantidad y tocá <span class="btn">Agregar</span>. Se ve cuánto hay en cada lado y cuánto va a quedar.</li>
+      <li>Tocá <span class="btn pri">Trasladar a Liceo</span>. El stock baja en una sucursal y sube en la otra en el momento, con el mismo costo y el mismo vencimiento.</li>
+    </ol>
+    <p class="chico">Un traslado no es una venta ni una compra: no cambia los informes. Queda en el historial, que se descarga con Excel. No se borra: si hubo un error, se carga otro en sentido contrario.</p>
+  </div>
+
+  <div class="consejo"><b>Primero la carga inicial, después los traslados.</b> Un producto que ya recibió un traslado no aparece en la carga inicial. Y lo que llega desde Alta Córdoba no se carga como inicial: va por Traslados, para que se descuente allá.</div>
+
+  <div class="dos">
+    <div class="tarjeta gris">
+      <h3>El día a día de Cami y Melania</h3>
+      <ul>
+        <li>Venden el stock de Liceo y entregan el comprobante.</li>
+        <li>Cobran cuentas corrientes de cualquier cliente, sea de la sucursal que sea.</li>
+        <li>Ven la caja abierta; la abre y la cierra Lorenzo.</li>
+        <li>No ven costos ni ganancias.</li>
+      </ul>
+    </div>
+    <div class="tarjeta gris">
+      <h3>Qué sucursal carga la venta</h3>
+      <p>Siempre <b>la sucursal de donde sale la mercadería</b>. Si piden en Liceo pero se entrega desde Alta Córdoba, la venta la carga alguien de Alta Córdoba.</p>
+      <p>Si en Liceo falta un producto, el sistema muestra cuánto hay en Alta Córdoba.</p>
+    </div>
+  </div>
+
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">8</div></div>
+</section>
+
+<!-- ===================== 9 · COMPRAS Y GASTOS ===================== -->
+<section class="hoja">
   <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Compras y gastos</div></div>
 
   <h2>Compras y gastos</h2>
   <div class="bajada">La mercadería que entra y la plata que sale.</div>
 
   <div class="tarjeta">
-    <h3>Cargar una compra <span class="menu">Menú Compras · Lorenzo y Thiago</span></h3>
+    <h3>Cargar una compra <span class="menu">Menú Compras · solo Lorenzo</span></h3>
+    <p>Entra en la sucursal elegida arriba a la derecha: <b>revisala antes de empezar</b>.</p>
     <ol class="pasos">
       <li>Elegí el <b>proveedor</b> y la <b>fecha</b>. Si el proveedor no está, tocá <span class="btn">Nuevo</span>.</li>
-      <li>Por cada producto: la <b>cantidad</b> en packs, cajas o cajones, el <b>costo por unidad</b> (botella o lata) y el <b>vencimiento</b> si lo tiene. El sistema calcula el costo del bulto y el subtotal.</li>
+      <li>En <b>Producto</b> escribí parte del nombre o el código y elegilo de la lista.</li>
+      <li>Cargá la <b>cantidad</b> en packs, cajas o cajones, el <b>costo por unidad</b> (botella o lata) y el <b>vencimiento</b> si lo tiene. El sistema calcula el costo del bulto y el subtotal.</li>
       <li>Tocá <span class="btn">Agregar</span> en cada renglón y al terminar <span class="btn pri">Ingresar stock</span>.</li>
     </ol>
   </div>
@@ -413,10 +568,10 @@
     <div class="tarjeta gris">
       <h3>Qué pasa al ingresar</h3>
       <ul>
-        <li>El <b>stock sube</b> en ese momento.</li>
-        <li>El <b>costo</b> del producto pasa a ser el de esta compra.</li>
+        <li>El <b>stock sube</b> en esa sucursal.</li>
+        <li>El <b>costo</b> del producto pasa a ser el de esta compra, en las dos.</li>
         <li>Si el precio va con %, se <b>recalcula solo</b>.</li>
-        <li>Cada ingreso queda como un <b>lote</b> con su vencimiento. Al vender sale primero lo que vence antes.</li>
+        <li>Queda como un <b>lote</b> con su vencimiento. Al vender sale primero lo que vence antes.</li>
       </ul>
     </div>
     <div class="tarjeta">
@@ -426,18 +581,79 @@
   </div>
 
   <div class="tarjeta">
-    <h3>Gastos del negocio <span class="menu">Menú Gastos · Lorenzo y Thiago</span></h3>
-    <p>Cada gasto se carga con <b>fecha, monto, categoría, medio de pago, a quién se le pagó</b> y un detalle. Todo gasto entra en el balance de Informes.</p>
-    <p>Vienen seis categorías: <span class="campo">Combustible</span> <span class="campo">Sueldos</span> <span class="campo">Alquiler</span> <span class="campo">Servicios</span> <span class="campo">Mantenimiento</span> <span class="campo">Otros</span>. Con el botón <span class="btn">Categorías</span> se agregan otras o se desactivan las que no se usan.</p>
-    <p>Un gasto no se edita: si está mal, se <b>anula con un motivo</b> y se carga de nuevo. El anulado deja de contar en el balance.</p>
+    <h3>Gastos del negocio <span class="menu">Menú Gastos · Lorenzo, Thiago y Patricia</span></h3>
+    <p>Cada gasto se carga con <b>fecha, monto, categoría, medio de pago, a quién se le pagó</b> y un detalle, y se confirma con <span class="btn pri">Cargar gasto</span>. Queda en la sucursal de quien lo carga (Lorenzo, en la elegida arriba) y entra en el balance de Informes.</p>
+    <p>Si se pagó en <b>efectivo</b>, se resta solo de la caja abierta. Si le ponés una fecha anterior a la apertura, no la mueve.</p>
+    <p>Un gasto no se edita: Lorenzo o Thiago lo <b>anulan con un motivo</b> y se carga de nuevo. Con <span class="btn">Categorías</span>, ellos agregan o desactivan las de la lista. Patricia ve los gastos que cargó.</p>
   </div>
 
   <div class="consejo"><b>Sueldos y adelantos.</b> Se cargan como un gasto más, con la categoría Sueldos y el nombre de la persona en “a quién se le pagó”.</div>
 
-  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">6</div></div>
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">9</div></div>
 </section>
 
-<!-- ===================== 7 · INFORMES Y ADMINISTRACIÓN ===================== -->
+<!-- ===================== 10 · CAJA DIARIA ===================== -->
+<section class="hoja par">
+  <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Caja diaria</div></div>
+
+  <h2>Caja diaria</h2>
+  <div class="bajada">El efectivo de cada sucursal, desde que se abre hasta que se cierra.</div>
+
+  <div class="par-chico">
+    <div class="tarjeta">
+      <h3>Abrir y cerrar <span class="menu">Menú Caja diaria</span></h3>
+      <ol class="pasos">
+        <li><b>Al empezar el día</b>, contá el efectivo, escribilo y tocá <span class="btn pri">Abrir caja</span>. El sistema propone lo que tendría que haber; si contaste otra cosa, corregilo.</li>
+        <li><b>Durante el día</b> no hay que anotar nada: las ventas, los cobros y los gastos en efectivo se suman y se restan solos.</li>
+        <li><b>Al terminar</b>, contá todo lo que hay en el cajón, incluido el cambio, y tocá <span class="btn pri">Cerrar caja</span>. El sistema dice si sobra o falta. Si hay diferencia, pide una nota.</li>
+      </ol>
+    </div>
+    <div class="tarjeta gris caja">
+      <h3>Cómo se arma la cuenta</h3>
+      <div><span>Efectivo al abrir</span><span>$ 20.000</span></div>
+      <div><span>+ Ventas en efectivo</span><span>$ 150.000</span></div>
+      <div><span>+ Cobros en efectivo</span><span>$ 40.000</span></div>
+      <div><span>− Gastos en efectivo</span><span>$ 10.000</span></div>
+      <div class="total"><span>Tiene que haber</span><span>$ 200.000</span></div>
+      <p class="chico" style="margin-top:2.4mm">Los números son un ejemplo. Las transferencias y las ventas en cuenta corriente se muestran aparte, porque no pasan por el cajón.</p>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Una caja por sucursal</h3>
+    <table style="margin-bottom:2mm">
+      <tr><td style="width:36mm"><b>Alta Córdoba</b></td><td>La abren y la cierran Lorenzo, Thiago o Patricia.</td></tr>
+      <tr><td><b>Liceo</b></td><td>La abre y la cierra Lorenzo, con Liceo elegido arriba. Cami y Melania la ven.</td></tr>
+    </table>
+    <p>El efectivo que cobra cada persona entra en la caja de su sucursal.</p>
+  </div>
+
+  <div class="dos fila">
+    <div class="tarjeta">
+      <h3>Entra y sale plata <span class="menu">Lorenzo y Thiago</span></h3>
+      <p><span class="btn">Entra plata</span> y <span class="btn">Sale plata</span> son para lo que no es venta, cobro ni gasto: traer cambio, un retiro o un pago a un proveedor. Siempre con motivo.</p>
+      <p class="chico">Lo que ya se cargó en Gastos no se carga también acá.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Cajas anteriores <span class="menu">Lorenzo y Thiago</span></h3>
+      <p>Las cajas cerradas, con sus movimientos, la diferencia y la nota. Se descargan con <span class="btn">Excel</span>.</p>
+      <p class="chico">Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día.</p>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Para tener en cuenta</h3>
+    <ul>
+      <li><b>Con la caja cerrada se puede vender y cobrar igual.</b> Ese efectivo se suma a lo que el sistema propone en la próxima apertura.</li>
+      <li><b>Si quedó abierta de otro día</b>, aparece un aviso: contá el efectivo, cerrala y abrí la de hoy.</li>
+      <li><b>Anular una venta en efectivo de otro día</b> resta de la caja de hoy, porque se devuelve la plata. Si no se devolvió nada, Lorenzo o Thiago cargan ese importe en Entra plata.</li>
+    </ul>
+  </div>
+
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">10</div></div>
+</section>
+
+<!-- ===================== 11 · INFORMES Y ADMINISTRACIÓN ===================== -->
 <section class="hoja">
   <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Informes y administración</div></div>
 
@@ -446,44 +662,47 @@
 
   <div class="tarjeta">
     <h3>Informes <span class="menu">Menú Informes</span></h3>
-    <p>El <b>balance</b> del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado. Atajos para
-      <span class="campo">Hoy</span> <span class="campo">7 días</span> <span class="campo">Este mes</span> <span class="campo">Mes anterior</span> <span class="campo">30 días</span> <span class="campo">Este año</span>,
-      o un rango de fechas a mano. Se ve por día o por mes. Las ventas y los gastos anulados no cuentan.</p>
+    <p>El <b>balance</b> del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado, por día o por mes. Hay atajos (hoy, 7 días, este mes, mes anterior, 30 días, este año) o un rango a mano. Las ventas y los gastos anulados no cuentan.</p>
+    <table style="margin-bottom:2mm">
+      <tr><td style="width:36mm"><b>Por sucursal</b></td><td>Muestra la elegida arriba. Con <b>Todas</b> suma las dos y agrega una tabla que las compara: ventas, costo, gastos, resultado y stock.</td></tr>
+      <tr><td><b>Comparar con</b></td><td>El período anterior, otra fecha o sin comparar. Debajo de cada importe se ve cuánto era y la variación en %.</td></tr>
+      <tr><td><b>Excel</b></td><td>Descarga el balance con la comparación y el detalle.</td></tr>
+    </table>
   </div>
 
   <div class="dos fila">
     <div class="tarjeta">
       <h3>Usuarios</h3>
-      <p>Cambiar el rol de una persona o <b>desactivar su acceso</b> si deja de trabajar. Abajo, <b>Últimos movimientos</b>: quién hizo qué y cuándo.</p>
+      <p>Cambiar el <b>rol</b> o la <b>sucursal</b> de una persona, o <b>desactivar su acceso</b> si deja de trabajar. Abajo, <b>Últimos movimientos</b>: quién hizo qué y cuándo.</p>
       <p class="chico">Los usuarios nuevos y las contraseñas nuevas los da NEXUSS.</p>
     </div>
     <div class="tarjeta">
       <h3>Configuración</h3>
       <ul>
-        <li>Datos del comprobante y si se muestran junto al logo.</li>
-        <li>Vencimiento de la cuenta corriente (7 días) y aviso previo (1 día).</li>
-        <li>Aviso de productos por vencer (15 días).</li>
-        <li>Redondeo del precio calculado ($10).</li>
+        <li>Datos del comprobante.</li>
+        <li><b>Sucursales</b>: nombre, dirección y teléfono.</li>
+        <li>Vencimiento de la cuenta corriente y avisos.</li>
+        <li>Redondeo del precio calculado.</li>
         <li>Texto del WhatsApp, con <b>{cliente}</b>, <b>{saldo}</b> y <b>{vencimiento}</b>.</li>
       </ul>
     </div>
   </div>
 
   <div class="tarjeta">
-    <h3>Carga inicial desde Excel <span class="menu">Menú Importar datos</span></h3>
+    <h3>Cargar datos desde Excel <span class="menu">Menú Importar datos</span></h3>
     <ol class="pasos">
       <li>Tocá <span class="btn">Descargar la plantilla</span>. Tiene tres hojas: <b>Productos</b>, <b>Clientes</b> y <b>Proveedores</b>, con filas de ejemplo que se borran o se pisan.</li>
-      <li>Completala <b>sin cambiar los títulos</b> de las columnas. Precios y costos en pesos, sin centavos. Unidad de venta: pack, caja o cajon. Stock en bultos. En Clientes: <b>saldo que debe</b> y <b>debe desde</b> (día/mes/año).</li>
+      <li>Completala <b>sin cambiar los títulos</b> de las columnas. Precios y costos en pesos, sin centavos. Unidad de venta: unidad, pack, caja o cajon. En Clientes: <b>saldo que debe</b> y <b>debe desde</b> (día/mes/año).</li>
       <li>Elegí el archivo. El sistema muestra una vista previa y marca las filas con errores: corregilas en el Excel y volvé a elegirlo.</li>
       <li>Tocá <span class="btn pri">Importar</span>. Al final dice cuántos se crearon, cuántos se actualizaron y si alguno falló.</li>
     </ol>
-    <div class="nota"><b>Se puede importar de nuevo</b> la misma planilla corregida: lo que ya existe se actualiza y no se duplica. El stock y el saldo inicial se cargan una sola vez.</div>
+    <div class="nota"><b>El stock de la planilla va a Alta Córdoba.</b> El de Liceo se carga con Carga inicial (página 8). Se puede importar de nuevo la misma planilla: lo que ya existe se actualiza; el stock y el saldo inicial se cargan una sola vez.</div>
   </div>
 
-  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">7</div></div>
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">11</div></div>
 </section>
 
-<!-- ===================== 8 · PREGUNTAS FRECUENTES ===================== -->
+<!-- ===================== 12 · PREGUNTAS FRECUENTES ===================== -->
 <section class="hoja par">
   <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Preguntas frecuentes</div></div>
 
@@ -492,18 +711,22 @@
 
   <div class="dos">
     <div>
-      <div class="faq"><b>Vendí mal, ¿qué hago?</b>Anulá la venta con el motivo y hacela de nuevo. El stock y la cuenta del cliente se acomodan solos.</div>
-      <div class="faq"><b>El cliente devolvió una parte.</b>Anulá la venta completa y volvé a cargarla solo con lo que se llevó.</div>
-      <div class="faq"><b>Cargué una compra con el costo equivocado.</b>Corregí el costo en la tabla de Productos. Si la cantidad estaba mal, hacé un ajuste de stock.</div>
-      <div class="faq"><b>Se rompió o se venció mercadería.</b>En Productos, botón Stock, “Sale stock”, con el motivo rotura o vencido.</div>
-      <div class="faq"><b>El precio me dio raro.</b>Revisá el costo y el % de ganancia. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio.</div>
+      <div class="faq"><b>Vendí mal, ¿qué hago?</b>Si es la forma de pago, se corrige. Si son los productos, se anula y se hace de nuevo. Lo hace Lorenzo o, en Alta Córdoba, Thiago (página 5).</div>
+      <div class="faq"><b>El cliente devolvió una parte.</b>Se anula la venta completa y se vuelve a cargar solo con lo que se llevó.</div>
+      <div class="faq"><b>Un cliente de Alta Córdoba compra o paga en Liceo.</b>Se carga en Liceo. La deuda es una sola y en la ficha se ve dónde fue cada movimiento.</div>
+      <div class="faq"><b>No encuentro una venta o un gasto (Lorenzo).</b>Fijate qué sucursal tenés elegida arriba a la derecha, o poné Todas.</div>
+      <div class="faq"><b>El sistema no me deja vender un producto.</b>No hay stock en tu sucursal. Debajo se ve cuánto hay en la otra: Lorenzo puede hacer un traslado.</div>
+      <div class="faq"><b>¿Por qué a un cliente le salió otro precio?</b>Tiene precio especial. La etiqueta se ve junto a su nombre en Cuentas corrientes.</div>
+      <div class="faq"><b>Cerré la caja y me olvidé una venta.</b>Cargala igual. Si ya abriste otra caja, entra en esa; si no, se tiene en cuenta en la próxima apertura.</div>
     </div>
     <div>
-      <div class="faq"><b>Un cliente pagó una parte por transferencia.</b>En Cuentas corrientes, Registrar pago, con el importe, “Transferencia” y una nota.</div>
+      <div class="faq"><b>Aumenté los precios y los especiales quedaron igual.</b>Es a propósito: los especiales se cambian siempre a mano, producto por producto.</div>
+      <div class="faq"><b>El precio me dio raro.</b>Revisá el costo y el % de ganancia. Se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio.</div>
+      <div class="faq"><b>Se rompió o se venció mercadería.</b>En Productos, botón Stock, “Sale stock”, con el motivo. Lo hace Lorenzo o, en Alta Córdoba, Thiago.</div>
+      <div class="faq"><b>Cargué una compra con el costo equivocado.</b>Corregí el costo en la tabla de Productos. Si la cantidad estaba mal, hacé un ajuste de stock.</div>
       <div class="faq"><b>El botón de WhatsApp no abre el chat.</b>Revisá que el teléfono del cliente tenga el código de área, sin el 0 ni el 15.</div>
-      <div class="faq"><b>Un producto se vende solo en verano.</b>Tocá el ojo en su fila para desactivarlo. En temporada se vuelve a activar desde el filtro Desactivados.</div>
-      <div class="faq"><b>¿Se pierde algo si se corta internet?</b>No. Lo confirmado ya está guardado en el servidor. Lo que no se llegó a confirmar, hay que volver a cargarlo.</div>
-      <div class="faq"><b>¿Quién hizo tal cosa?</b>Lorenzo lo ve en Usuarios, Últimos movimientos. Los movimientos de stock y de cuenta corriente también muestran el usuario.</div>
+      <div class="faq"><b>¿Se pierde algo si se corta internet?</b>No. Lo confirmado ya está guardado. Lo que no se llegó a confirmar, hay que volver a cargarlo.</div>
+      <div class="faq"><b>¿Quién hizo tal cosa?</b>Lorenzo lo ve en Usuarios, Últimos movimientos.</div>
     </div>
   </div>
 
@@ -520,7 +743,7 @@
     </div>
   </div>
 
-  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">8</div></div>
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">12</div></div>
 </section>
 
 </body>
