@@ -35,4 +35,11 @@ describe('comprobante por WhatsApp', () => {
     expect(m).toContain('Nota: Entregar a la mañana')
     expect(m).toContain('Alias: prueba.alias')
   })
+  it('con el total puesto a mano muestra el subtotal y el descuento o el recargo', () => {
+    const v = { numero: 4, fecha: '2026-12-11T12:18:00Z', cliente: null, forma_pago: 'efectivo' as const, vence_el: null, total: 38000, nota: '', ajuste: -1100 }
+    const m = mensajeComprobante(v, items, negocio)
+    expect(m).toContain(['Subtotal: $ 39.100', 'Descuento: − $ 1.100', '*Total: $ 38.000*'].join('\n'))
+    expect(mensajeComprobante({ ...v, total: 40000, ajuste: 900 }, items, negocio)).toContain('Recargo: + $ 900')
+    expect(mensajeComprobante({ ...v, total: 39100, ajuste: 0 }, items, negocio)).not.toContain('Subtotal')
+  })
 })

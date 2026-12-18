@@ -1,10 +1,10 @@
 import { Fragment, useMemo, useState, type FormEvent } from 'react'
-import { ChevronDown, ChevronRight, Minus, Plus, Printer, Search, Trash2, XCircle } from 'lucide-react'
+import { ChevronDown, ChevronRight, Minus, Plus, Printer, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
 import { usePerfil } from '@/app/AuthProvider'
 import { PedirSucursal, useSucursal } from '@/app/Sucursal'
 import { OtrasSucursales } from '@/modulos/stock/OtrasSucursales'
 import { puede } from '@/lib/permisos'
-import { fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
+import { aPesos, fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
 import { etiquetaUnidad, NOMBRE_FORMA_PAGO, type ClienteVista, type FormaPago, type ProductoVista, type VentaVista } from '@/tipos/supabase'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
@@ -25,6 +25,8 @@ import { nombreArchivo, type HojaExcel } from '@/lib/excel'
 interface Renglon {
   producto: ProductoVista
   cantidad: number
+  /** Precio puesto a mano para esta venta (solo el superusuario). Sin valor: el que corresponde. */
+  precio?: number
 }
 
 function restarDias(iso: string, n: number): string {
@@ -58,6 +60,10 @@ export function Ventas() {
   const [abiertas, setAbiertas] = useState<Set<string>>(new Set())
   const [nuevoCliente, setNuevoCliente] = useState(false)
   const creaClientes = puede(perfil.rol, 'editar_clientes')
+  // Solo el superusuario: el servidor rechaza un precio o un total a mano de cualquier otro.
+  const cambiaPrecios = puede(perfil.rol, 'cambiar_precio_venta')
+  // Total a mano. Vale mientras la suma de los productos sea la misma sobre la que se escribió.
+  const [totalMano, setTotalMano] = useState<{ valor: number; sobre: number } | null>(null)
 
   const hoy = hoyISO()
   const desde = rango === 'hoy' ? hoy : restarDias(hoy, rango === '7' ? 6 : 29)
@@ -77,7 +83,12 @@ export function Ventas() {
   const conEspecial = Boolean(clienteSel?.precio_especial)
   const esEspecial = (p: ProductoVista) => conEspecial && p.precio_especial != null
   const precioDe = (p: ProductoVista) => (esEspecial(p) ? p.precio_especial! : p.precio_venta)
-  const total = carrito.reduce((s, r) => s + r.cantidad * precioDe(r.producto), 0)
+  const cobraDe = (r: Renglon) => r.precio ?? precioDe(r.producto)
+  const suma = carrito.reduce((s, r) => s + r.cantidad * cobraDe(r), 0)
+  const totalPuesto = totalMano && totalMano.sobre === suma ? totalMano.valor : null
+  const total = totalPuesto ?? suma
+  const ajuste = total - suma
+  const costoTotal = carrito.reduce((s, r) => s + r.cantidad * (r.producto.costo_actual ?? 0), 0)
   const clientesActivos = useMemo(() => (clientes.data ?? []).filter((c) => c.activo), [clientes.data])
 
   function agregar(p: ProductoVista, cantidad = 1) {
@@ -113,6 +124,11 @@ export function Ventas() {
     setCarrito((c) => c.map((r) => (r.producto.id === id ? { ...r, cantidad: Math.max(1, Math.min(n, r.producto.stock_actual)) } : r)))
   }
 
+  function fijarPrecio(id: string, n: number | null) {
+    setError(null)
+    setCarrito((c) => c.map((r) => (r.producto.id === id ? { ...r, precio: n == null || n === precioDe(r.producto) ? undefined : n } : r)))
+  }
+
   function agregarPorBusqueda() {
     if (disponibles.length === 1) agregar(disponibles[0])
     else if (disponibles.length > 1) {
@@ -139,6 +155,7 @@ export function Ventas() {
     if (carrito.length === 0) return setError('Agregá al menos un producto.')
     if (!forma) return setError('Elegí la forma de pago: efectivo, transferencia o cuenta corriente.')
     if (forma === 'cuenta_corriente' && !clienteId) return setError('Para cuenta corriente elegí un cliente.')
+    if (forma === 'cuenta_corriente' && total === 0) return setError('Una venta en cuenta corriente no puede quedar en $ 0.')
     if (forma !== 'cuenta_corriente' && clienteSel?.cuenta_corriente) return setAvisoContado(true)
     registrar(forma)
   }
@@ -146,12 +163,13 @@ export function Ventas() {
   function registrar(formaPago: FormaPago) {
     setAvisoContado(false)
     confirmar.mutate(
-      { sucursal_id: sucursal.id, cliente_id: clienteId || null, forma_pago: formaPago, nota: nota.trim(), items: carrito.map((r) => ({ producto_id: r.producto.id, cantidad: r.cantidad })) },
+      { sucursal_id: sucursal.id, cliente_id: clienteId || null, forma_pago: formaPago, nota: nota.trim(), items: carrito.map((r) => ({ producto_id: r.producto.id, cantidad: r.cantidad, ...(r.precio != null ? { precio: r.precio } : {}) })), ...(totalPuesto != null ? { total: totalPuesto } : {}) },
       {
         onSuccess: (id) => {
           const bajos = carrito.filter((r) => r.producto.stock_minimo > 0 && r.producto.stock_actual - r.cantidad <= r.producto.stock_minimo).map((r) => r.producto.nombre)
           avisar(bajos.length ? `Venta confirmada por ${pesos(total)}. Stock mínimo: ${bajos.join(', ')}` : `Venta confirmada por ${pesos(total)}`, 'ok')
           setCarrito([])
+          setTotalMano(null)
           setClienteId('')
           setForma(null)
           setNota('')
@@ -266,8 +284,33 @@ export function Ventas() {
                       />{' '}
                       <Boton chico onClick={() => cambiar(r.producto.id, 1)} aria-label="Más"><Plus size={14} /></Boton>
                     </td>
-                    <td className="text-right"><PrecioRenglon p={r.producto} especial={esEspecial(r.producto)} /></td>
-                    <td className="text-right font-semibold">{pesos(r.cantidad * precioDe(r.producto))}</td>
+                    <td className="text-right">
+                      {cambiaPrecios ? (
+                        <span className="inline-flex flex-col items-end gap-0.5 leading-tight">
+                          <ImporteEditable valor={cobraDe(r)} onCambiar={(n) => fijarPrecio(r.producto.id, n)} etiqueta={`Precio de ${r.producto.nombre}`} />
+                          {/* Notas cortas, una por línea: la columna no se ensancha en pantallas angostas. */}
+                          {r.precio != null ? (
+                            <>
+                              <small className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-aviso">
+                                a mano
+                                <button type="button" className="text-azul hover:text-tinta" onClick={() => fijarPrecio(r.producto.id, null)} title={`Volver a ${pesos(precioDe(r.producto))}`} aria-label={`Volver al precio de ${r.producto.nombre}`}>
+                                  <RotateCcw size={12} />
+                                </button>
+                              </small>
+                              <small className="whitespace-nowrap text-tinta-3"><s>{pesos(precioDe(r.producto))}</s></small>
+                            </>
+                          ) : esEspecial(r.producto) && (
+                            <small className="whitespace-nowrap text-tinta-3">precio especial · <s>{pesos(r.producto.precio_venta)}</s></small>
+                          )}
+                          {r.producto.costo_actual != null && cobraDe(r) < r.producto.costo_actual && (
+                            <small className="whitespace-nowrap font-semibold text-mal">bajo el costo</small>
+                          )}
+                        </span>
+                      ) : (
+                        <PrecioRenglon p={r.producto} especial={esEspecial(r.producto)} />
+                      )}
+                    </td>
+                    <td className="text-right font-semibold">{pesos(r.cantidad * cobraDe(r))}</td>
                     <td className="text-right">
                       <Boton chico variante="fantasma" onClick={() => setCarrito((c) => c.filter((x) => x.producto.id !== r.producto.id))} aria-label="Quitar"><Trash2 size={14} /></Boton>
                     </td>
@@ -312,10 +355,37 @@ export function Ventas() {
             <Campo etiqueta="Nota" ayuda="Opcional. Sale en el comprobante.">
               <Entrada value={nota} onChange={(e) => setNota(e.target.value)} />
             </Campo>
-            <div className="flex items-end justify-between border-t border-borde pt-3">
-              <span className="text-sm text-tinta-2">{carrito.length} {carrito.length === 1 ? 'producto' : 'productos'}</span>
-              <span className="font-titulo text-[28px] font-semibold tracking-tight">{pesos(total)}</span>
+            <div className="border-t border-borde pt-3">
+              {ajuste !== 0 && (
+                <div className="mb-1 text-sm">
+                  <div className="flex justify-between gap-2 text-tinta-2"><span>Suma de productos</span><span className="whitespace-nowrap">{pesos(suma)}</span></div>
+                  <div className="flex justify-between gap-2 font-semibold text-aviso"><span>{ajuste < 0 ? 'Descuento' : 'Recargo'}</span><span className="whitespace-nowrap">{ajuste < 0 ? '−' : '+'} {pesos(Math.abs(ajuste))}</span></div>
+                </div>
+              )}
+              <div className="flex flex-wrap items-end justify-between gap-x-2">
+                <span className="text-sm text-tinta-2">{carrito.length} {carrito.length === 1 ? 'producto' : 'productos'}</span>
+                {cambiaPrecios && carrito.length > 0 ? (
+                  <span className="ml-auto"><ImporteEditable grande valor={total} onCambiar={(n) => { setError(null); setTotalMano(n === suma ? null : { valor: n, sobre: suma }) }} etiqueta="Total a cobrar" /></span>
+                ) : (
+                  <span className="ml-auto font-titulo text-[28px] font-semibold tracking-tight">{pesos(total)}</span>
+                )}
+              </div>
+              {cambiaPrecios && carrito.length > 0 && (
+                <div className="mt-1 text-right text-xs text-tinta-2">
+                  {totalPuesto != null ? (
+                    <button type="button" className="text-azul hover:underline" onClick={() => setTotalMano(null)}>Volver al total calculado</button>
+                  ) : (
+                    'Podés escribir otro total o cambiar el precio de un producto. Vale solo para esta venta.'
+                  )}
+                </div>
+              )}
             </div>
+            {totalMano && totalMano.sobre !== suma && (
+              <Aviso tono="aviso">Cambiaste los productos y el total volvió al calculado. Si hace falta, escribilo de nuevo.</Aviso>
+            )}
+            {cambiaPrecios && carrito.length > 0 && total < costoTotal && (
+              <Aviso tono="aviso">Con este total la venta queda por debajo del costo ({pesos(costoTotal)}).</Aviso>
+            )}
             <DestinoPago forma={forma} cliente={clienteSel} total={total} />
             <Boton variante="primario" className="w-full py-2.75" onClick={confirmarVenta} cargando={confirmar.isPending} disabled={carrito.length === 0}>
               Confirmar venta
@@ -403,6 +473,7 @@ export function Ventas() {
                   <td className="text-right font-semibold whitespace-nowrap">
                     {v.estado === 'anulada' ? <s>{pesos(v.total)}</s> : pesos(v.total)}
                     {v.estado === 'anulada' && <small className="block font-normal text-mal">Anulada</small>}
+                    {v.precio_a_mano && <small className="block font-normal text-aviso">Precio a mano</small>}
                   </td>
                   {veCostos && <td className="text-right">{v.estado === 'anulada' ? '—' : pesos(v.ganancia)}</td>}
                   <td className="whitespace-nowrap text-tinta-2">{v.usuario ?? '—'}</td>
@@ -476,6 +547,7 @@ function DetalleVenta({ venta }: { venta: VentaVista }) {
               <td className="py-0.5 text-right">{i.cantidad}</td>
               <td className="py-0.5 pl-2 text-right whitespace-nowrap">
                 {i.precio_especial && <span className="mr-1 text-[11px] font-semibold text-aviso">especial</span>}
+                {i.precio_lista != null && <span className="mr-1 text-[11px] font-semibold text-aviso">a mano · <s className="font-normal text-tinta-3">{pesos(i.precio_lista)}</s></span>}
                 {pesos(i.precio_unitario)}
               </td>
               <td className="py-0.5 pl-2 text-right font-semibold whitespace-nowrap">{pesos(i.subtotal)}</td>
@@ -483,6 +555,11 @@ function DetalleVenta({ venta }: { venta: VentaVista }) {
           ))}
         </tbody>
       </table>
+      {Boolean(venta.ajuste) && (
+        <div className="mt-1 text-[12.5px] text-tinta-2">
+          Suma de los productos {pesos(venta.total - venta.ajuste)} · <b className="text-aviso">{venta.ajuste < 0 ? 'descuento' : 'recargo'} a mano de {pesos(Math.abs(venta.ajuste))}</b> · total cobrado {pesos(venta.total)}
+        </div>
+      )}
       {venta.vence_el && <div className="mt-1 text-[12.5px] text-tinta-2">Vence el {fecha(venta.vence_el)}</div>}
       {venta.nota && <div className="mt-1 text-[12.5px] text-tinta-2">Nota: {venta.nota}</div>}
       {venta.forma_pago_anterior && (
@@ -561,6 +638,7 @@ function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGananci
       { titulo: 'Cliente', valor: (v) => v.cliente ?? 'Sin cliente', ancho: 26 },
       { titulo: 'Detalle', valor: (v) => v.detalle, ancho: 50 },
       { titulo: 'Forma de pago', valor: (v) => NOMBRE_FORMA_PAGO[v.forma_pago], ancho: 16 },
+      { titulo: 'Descuento o recargo', valor: (v) => v.ajuste || null, tipo: 'pesos', ancho: 13 },
       { titulo: 'Total', valor: (v) => v.total, tipo: 'pesos', ancho: 13 },
       ...(veGanancias ? ([{ titulo: 'Ganancia', valor: (v) => (v.estado === 'anulada' ? null : v.ganancia), tipo: 'pesos', ancho: 13 }] as HojaExcel<VentaVista>['columnas']) : []),
       { titulo: 'Estado', valor: (v) => (v.estado === 'anulada' ? `Anulada: ${v.motivo_anulacion ?? ''}` : 'Confirmada'), ancho: 16 },
@@ -582,6 +660,44 @@ function DestinoPago({ forma, cliente, total }: { forma: FormaPago | null; clien
       Se suma a la cuenta corriente de {cliente.nombre}: {pesos(total)}
       {!cliente.cuenta_corriente && <small className="block text-[12.5px] font-normal">No está marcado como cliente de cuenta corriente. Fijate que sea el cliente correcto.</small>}
     </div>
+  )
+}
+
+/**
+ * Importe que se puede pisar escribiendo otro: el precio de un renglón o el total de la venta.
+ * Al entrar, el campo queda vacío y el importe que había se ve en gris: se escribe de cero y no
+ * se mezcla con el anterior. Si se deja vacío, queda el que estaba.
+ */
+function ImporteEditable({ valor, onCambiar, etiqueta, grande = false }: { valor: number; onCambiar: (n: number) => void; etiqueta: string; grande?: boolean }) {
+  const [edicion, setEdicion] = useState<{ texto: string; antes: number } | null>(null)
+  const antes = (edicion?.antes ?? valor).toLocaleString('es-AR')
+  // Ocupa lo mismo que el importe escrito (los puntos son más angostos que los números):
+  // en pantallas chicas no empuja la tabla ni el panel.
+  const guia = edicion ? edicion.texto || antes : antes
+  const digitos = Math.max(guia.replace(/\D/g, '').length, 2)
+  const puntos = guia.length - guia.replace(/\D/g, '').length
+  return (
+    <span className={`inline-flex items-baseline gap-0.5 whitespace-nowrap font-semibold ${grande ? 'font-titulo text-[28px] tracking-tight' : 'text-sm'}`}>
+      $
+      <input
+        inputMode="numeric"
+        aria-label={etiqueta}
+        title="Escribí otro importe para esta venta"
+        value={edicion ? edicion.texto : antes}
+        placeholder={antes}
+        style={{ width: `calc(${digitos}ch + ${puntos * 0.3}em + 2px)` }}
+        onFocus={() => setEdicion({ texto: '', antes: valor })}
+        onChange={(e) => {
+          const limpio = e.target.value.replace(/\D/g, '').slice(0, 9)
+          const previo = edicion?.antes ?? valor
+          setEdicion({ texto: limpio, antes: previo })
+          onCambiar(aPesos(limpio) ?? previo)
+        }}
+        onBlur={() => setEdicion(null)}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+        className="border-0 border-b border-dashed border-tinta-3 bg-transparent p-0 text-right font-semibold placeholder:text-tinta-3 hover:border-tinta focus:border-solid focus:border-azul focus:outline-none"
+      />
+    </span>
   )
 }
 

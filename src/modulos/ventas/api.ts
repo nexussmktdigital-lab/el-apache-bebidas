@@ -95,7 +95,10 @@ export interface NuevaVenta {
   cliente_id: string | null
   forma_pago: FormaPago
   nota: string
-  items: Array<{ producto_id: string; cantidad: number }>
+  /** `precio`: precio a mano de ese renglón. Solo lo acepta el servidor si es el superusuario. */
+  items: Array<{ producto_id: string; cantidad: number; precio?: number }>
+  /** Total a mano: la diferencia con la suma de los renglones es descuento o recargo. Solo superusuario. */
+  total?: number
 }
 
 export function useConfirmarVenta() {

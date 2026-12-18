@@ -42,6 +42,11 @@ describe('permisos por rol', () => {
     expect(puede('superusuario', 'trasladar_stock')).toBe(true)
   })
 
+  it('solo Lorenzo cambia el precio o el total al vender', () => {
+    expect(puede('superusuario', 'cambiar_precio_venta')).toBe(true)
+    for (const rol of ['administracion', 'ventas_caja', 'reparto'] as const) expect(puede(rol, 'cambiar_precio_venta')).toBe(false)
+  })
+
   it('sin rol no se puede nada', () => {
     expect(puedeVer(null, 'inicio')).toBe(false)
     expect(puede(undefined, 'vender')).toBe(false)

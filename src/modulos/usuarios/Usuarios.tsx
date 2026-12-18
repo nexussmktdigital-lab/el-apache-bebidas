@@ -5,7 +5,7 @@ import { useSucursal } from '@/app/Sucursal'
 import { Panel, Tabla, Insignia, Selector, Boton, Vacio, Aviso } from '@/componentes/ui'
 import { useAvisar } from '@/componentes/Toast'
 import { DESCRIPCION_ROL, NOMBRE_ROL } from '@/lib/permisos'
-import { fechaHora } from '@/lib/formato'
+import { fechaHora, pesos } from '@/lib/formato'
 import type { Auditoria, Perfil, RolUsuario } from '@/tipos/supabase'
 
 const ROLES: RolUsuario[] = ['superusuario', 'administracion', 'ventas_caja', 'reparto']
@@ -146,6 +146,7 @@ export function Usuarios() {
 
 const NOMBRE_TABLA: Record<string, string> = {
   perfiles: 'un usuario',
+  ventas: 'una venta',
   configuracion: 'la configuración',
   categorias: 'una categoría',
   marcas: 'una marca',
@@ -174,6 +175,12 @@ function describir(m: Auditoria, nombreSucursal: (id: unknown) => string): strin
     if (m.accion === 'insert') return `cargó el producto ${nombre}`
     if (antes && antes.activo !== despues.activo) return despues.activo ? `reactivó el producto ${nombre}` : `desactivó el producto ${nombre}`
     return `editó el producto ${nombre}`
+  }
+  // Precio o total puesto a mano al vender: queda dicho cuánto se cobró y de cuánto fue la diferencia.
+  if (tabla === 'ventas' && m.accion === 'update' && antes && despues && !antes.precio_a_mano && despues.precio_a_mano) {
+    const ajuste = Number(despues.ajuste ?? 0)
+    const diferencia = ajuste === 0 ? '' : `, con ${ajuste < 0 ? 'un descuento' : 'un recargo'} de ${pesos(Math.abs(ajuste))}`
+    return `puso el precio a mano en la venta N.º ${String(despues.numero ?? '')}: cobró ${pesos(Number(despues.total ?? 0))}${diferencia}`
   }
   if (tabla === 'cajas') return `${m.accion === 'insert' ? 'abrió' : 'cerró'} la caja ${nombreSucursal(despues?.sucursal_id)}`.trim()
   const verbo = m.accion === 'insert' ? 'creó' : m.accion === 'update' ? 'modificó' : 'eliminó'

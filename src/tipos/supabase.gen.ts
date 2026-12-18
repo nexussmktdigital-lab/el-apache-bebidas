@@ -1096,6 +1096,7 @@ export type Database = {
           cantidad: number
           descripcion: string
           id: string
+          precio_lista: number | null
           precio_unitario: number
           producto_id: string
           subtotal: number | null
@@ -1107,6 +1108,7 @@ export type Database = {
           cantidad: number
           descripcion: string
           id?: string
+          precio_lista?: number | null
           precio_unitario: number
           producto_id: string
           subtotal?: number | null
@@ -1118,6 +1120,7 @@ export type Database = {
           cantidad?: number
           descripcion?: string
           id?: string
+          precio_lista?: number | null
           precio_unitario?: number
           producto_id?: string
           subtotal?: number | null
@@ -1159,6 +1162,7 @@ export type Database = {
         Row: {
           actualizado_en: string
           actualizado_por: string | null
+          ajuste: number
           anulada_en: string | null
           anulada_por: string | null
           cliente_id: string | null
@@ -1175,6 +1179,7 @@ export type Database = {
           motivo_anulacion: string | null
           nota: string
           numero: number
+          precio_a_mano: boolean
           sucursal_id: string
           total: number
           vence_el: string | null
@@ -1593,6 +1598,7 @@ export type Database = {
       }
       v_ventas: {
         Row: {
+          ajuste: number | null
           anulada_en: string | null
           anulada_por: string | null
           anulada_por_nombre: string | null
@@ -1615,6 +1621,7 @@ export type Database = {
           motivo_anulacion: string | null
           nota: string | null
           numero: number | null
+          precio_a_mano: boolean | null
           sucursal: string | null
           sucursal_id: string | null
           total: number | null

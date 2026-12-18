@@ -98,6 +98,18 @@ export function ContenidoComprobante({ venta: v, items, conf: c, cliente, sucurs
           ))}
         </tbody>
         <tfoot className="table-row-group">
+          {Boolean(v.ajuste) && (
+            <>
+              <tr className="break-inside-avoid">
+                <td colSpan={3} className={`${imp ? 'pt-1' : 'pt-2'} text-right`}>Subtotal</td>
+                <td className={`${imp ? 'pt-1' : 'pt-2'} pl-2 text-right whitespace-nowrap`}>{pesos(v.total - v.ajuste)}</td>
+              </tr>
+              <tr className="break-inside-avoid">
+                <td colSpan={3} className="text-right">{v.ajuste < 0 ? 'Descuento' : 'Recargo'}</td>
+                <td className="pl-2 text-right whitespace-nowrap">{v.ajuste < 0 ? '−' : '+'} {pesos(Math.abs(v.ajuste))}</td>
+              </tr>
+            </>
+          )}
           <tr className="break-inside-avoid">
             <td colSpan={3} className={`${imp ? 'pt-1' : 'pt-2'} text-right font-semibold`}>Total</td>
             <td className={`${imp ? 'pt-1 text-base' : 'pt-2 text-lg'} pl-2 text-right font-titulo font-bold whitespace-nowrap`}>{pesos(v.total)}</td>

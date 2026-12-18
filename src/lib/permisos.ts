@@ -26,6 +26,7 @@ export type Accion =
   | 'cargar_compras'
   | 'trasladar_stock'
   | 'vender'
+  | 'cambiar_precio_venta'
   | 'anular_ventas'
   | 'anular_ventas_antiguas'
   | 'editar_clientes'
@@ -55,6 +56,7 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'cargar_compras',
     'trasladar_stock',
     'vender',
+    'cambiar_precio_venta', // precio o total a mano al vender: solo el superusuario
     'anular_ventas',
     'anular_ventas_antiguas',
     'editar_clientes',

@@ -222,6 +222,10 @@ export type VentaVista = {
   forma_pago_corregida_por_nombre: string | null
   sucursal_id: string
   sucursal: string
+  /** Total cobrado menos la suma de los renglones, puesto a mano. Negativo: descuento. Positivo: recargo. */
+  ajuste: number
+  /** El superusuario cambió el precio de algún renglón o el total. */
+  precio_a_mano: boolean
 }
 
 export type CcMovimientoVista = {
