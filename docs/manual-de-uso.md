@@ -1,6 +1,6 @@
 # Manual de uso · Sistema de gestión El Apache Bebidas
 
-Sucursales Alta Córdoba y Liceo. Versión 2, diciembre de 2026. Desarrollado por NEXUSS Agencia Digital.
+Sucursales Alta Córdoba y Liceo. Versión 3, diciembre de 2026. Desarrollado por NEXUSS Agencia Digital.
 
 Este manual explica cómo usar el sistema en el trabajo de todos los días. Está pensado para leerse en diez minutos y tenerlo a mano. Si algo no funciona como dice acá, escribile a NEXUSS por WhatsApp al 3574 432907.
 
@@ -23,6 +23,7 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 | Ver precios de venta y stock | Sí | Sí | Sí | Sí |
 | Cargar y editar productos, cambiar precios | Sí | Sí | No | No |
 | Poner precios especiales y marcar clientes con precio especial | Sí | Sí | No | No |
+| Cambiar el precio o el total de una venta al cobrarla | Sí | No | No | No |
 | Crear y editar clientes, y marcar los de cuenta corriente | Sí | Sí | No | No |
 | Ver costos | Sí | Sí | No | No |
 | Ajustes de stock | Sí | Sí | No | No |
@@ -89,6 +90,26 @@ El sistema lo reconoce por la ficha del producto: marca **BAGUEL** y categoría 
 Si elegís un cliente marcado con precio especial, aparece un aviso y cada producto que tiene precio especial pasa a ese precio. En el renglón se ve el precio especial con el normal tachado al lado. Los productos sin precio especial van al precio normal. Si sacás el cliente, vuelven todos los precios normales.
 
 No hace falta hacer nada más: al confirmar, el sistema cobra el precio especial que corresponde. En el detalle de la venta esos productos figuran con la palabra "especial".
+
+### Cambiar el precio o el total de una venta (solo Lorenzo)
+
+Al armar una venta, Lorenzo puede cobrar otro importe sin tocar el precio del producto. Hay dos formas y se pueden usar juntas:
+
+- **Precio de un producto.** En el carrito, el precio tiene una línea punteada debajo. Tocalo y escribí el nuevo: el campo queda vacío para escribir de cero y el precio anterior se ve en gris. Debajo aparece **a mano** con el precio que correspondía tachado. La flecha **↺** lo vuelve atrás.
+- **Total de la venta.** En "Cerrar la venta", tocá el total y escribí lo que vas a cobrar. Arriba aparecen la **suma de productos** y el **descuento** (o el **recargo**, si es más). **Volver al total calculado** lo deshace.
+
+Qué conviene saber:
+
+- **Vale solo para esa venta.** El precio del producto y los precios especiales no cambian.
+- No hay tope: puede ser más o menos, incluso por debajo del costo. En ese caso el sistema avisa (**bajo el costo**), pero deja seguir.
+- Si después de escribir el total agregás, sacás o cambiás un producto, el total vuelve al calculado y hay que escribirlo de nuevo. Así no queda un descuento que no querías.
+- Lo que se cobró de verdad es lo que va a la **cuenta corriente**, a la **caja** y a los **informes**, ganancia incluida.
+- En el **comprobante** y en el WhatsApp, el producto sale con el precio que le pusiste. Si cambiaste el total, salen el subtotal, el descuento o recargo y el total.
+- La venta queda marcada **Precio a mano** en la lista. En el detalle se ve el precio que correspondía y de cuánto fue el descuento, y en **Usuarios → Últimos movimientos** queda quién lo hizo.
+- Se hace al cobrar. Una venta ya confirmada no se edita: se anula y se hace de nuevo.
+- No hace falta poner el motivo; si querés dejarlo, escribilo en **Nota**.
+
+El resto del equipo ve los precios como siempre y no los puede cambiar. Si hace falta un precio distinto, la venta la carga Lorenzo.
 
 ### Clientes de cuenta corriente
 
@@ -247,6 +268,8 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 ## 11. Preguntas frecuentes
 
 **Vendí mal, ¿qué hago?** Anulá la venta con el motivo y hacela de nuevo.
+
+**Quiero hacerle un precio a un cliente en esta venta.** Lo hace Lorenzo al cobrar: toca el precio del producto o el total y escribe el nuevo. Vale solo para esa venta. Si el cliente va a tener siempre otro precio, conviene el **precio especial**.
 
 **Cargué una compra con el costo equivocado.** Corregí el costo en Productos y, si la cantidad estaba mal, hacé un ajuste de stock.
 

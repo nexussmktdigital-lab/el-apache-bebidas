@@ -33,7 +33,7 @@
 <body>
 <main>
 <h1>Manual de uso · Sistema de gestión El Apache Bebidas</h1>
-<p>Sucursales Alta Córdoba y Liceo. Versión 2, diciembre de 2026. Desarrollado por NEXUSS Agencia Digital.</p>
+<p>Sucursales Alta Córdoba y Liceo. Versión 3, diciembre de 2026. Desarrollado por NEXUSS Agencia Digital.</p>
 <p>Este manual explica cómo usar el sistema en el trabajo de todos los días. Está pensado para leerse en diez minutos y tenerlo a mano. Si algo no funciona como dice acá, escribile a NEXUSS por WhatsApp al 3574 432907.</p>
 <hr>
 <h2>1. Entrar al sistema</h2>
@@ -93,6 +93,13 @@
 <td>Poner precios especiales y marcar clientes con precio especial</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
+<td align="center">No</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Cambiar el precio o el total de una venta al cobrarla</td>
+<td align="center">Sí</td>
+<td align="center">No</td>
 <td align="center">No</td>
 <td align="center">No</td>
 </tr>
@@ -221,6 +228,24 @@
 <h3>Clientes con precio especial</h3>
 <p>Si elegís un cliente marcado con precio especial, aparece un aviso y cada producto que tiene precio especial pasa a ese precio. En el renglón se ve el precio especial con el normal tachado al lado. Los productos sin precio especial van al precio normal. Si sacás el cliente, vuelven todos los precios normales.</p>
 <p>No hace falta hacer nada más: al confirmar, el sistema cobra el precio especial que corresponde. En el detalle de la venta esos productos figuran con la palabra &quot;especial&quot;.</p>
+<h3>Cambiar el precio o el total de una venta (solo Lorenzo)</h3>
+<p>Al armar una venta, Lorenzo puede cobrar otro importe sin tocar el precio del producto. Hay dos formas y se pueden usar juntas:</p>
+<ul>
+<li><strong>Precio de un producto.</strong> En el carrito, el precio tiene una línea punteada debajo. Tocalo y escribí el nuevo: el campo queda vacío para escribir de cero y el precio anterior se ve en gris. Debajo aparece <strong>a mano</strong> con el precio que correspondía tachado. La flecha <strong>↺</strong> lo vuelve atrás.</li>
+<li><strong>Total de la venta.</strong> En &quot;Cerrar la venta&quot;, tocá el total y escribí lo que vas a cobrar. Arriba aparecen la <strong>suma de productos</strong> y el <strong>descuento</strong> (o el <strong>recargo</strong>, si es más). <strong>Volver al total calculado</strong> lo deshace.</li>
+</ul>
+<p>Qué conviene saber:</p>
+<ul>
+<li><strong>Vale solo para esa venta.</strong> El precio del producto y los precios especiales no cambian.</li>
+<li>No hay tope: puede ser más o menos, incluso por debajo del costo. En ese caso el sistema avisa (<strong>bajo el costo</strong>), pero deja seguir.</li>
+<li>Si después de escribir el total agregás, sacás o cambiás un producto, el total vuelve al calculado y hay que escribirlo de nuevo. Así no queda un descuento que no querías.</li>
+<li>Lo que se cobró de verdad es lo que va a la <strong>cuenta corriente</strong>, a la <strong>caja</strong> y a los <strong>informes</strong>, ganancia incluida.</li>
+<li>En el <strong>comprobante</strong> y en el WhatsApp, el producto sale con el precio que le pusiste. Si cambiaste el total, salen el subtotal, el descuento o recargo y el total.</li>
+<li>La venta queda marcada <strong>Precio a mano</strong> en la lista. En el detalle se ve el precio que correspondía y de cuánto fue el descuento, y en <strong>Usuarios → Últimos movimientos</strong> queda quién lo hizo.</li>
+<li>Se hace al cobrar. Una venta ya confirmada no se edita: se anula y se hace de nuevo.</li>
+<li>No hace falta poner el motivo; si querés dejarlo, escribilo en <strong>Nota</strong>.</li>
+</ul>
+<p>El resto del equipo ve los precios como siempre y no los puede cambiar. Si hace falta un precio distinto, la venta la carga Lorenzo.</p>
 <h3>Clientes de cuenta corriente</h3>
 <p>Si elegís un cliente marcado como <strong>cuenta corriente</strong>, la forma de pago pasa sola a cuenta corriente. Si igual elegís efectivo o transferencia, al confirmar el sistema pregunta: <strong>Va a la cuenta corriente</strong> o <strong>Sí, pagó con efectivo</strong>. Así no queda como contado una venta que iba a la cuenta.</p>
 <h3>Corregir la forma de pago</h3>
@@ -340,6 +365,7 @@
 <hr>
 <h2>11. Preguntas frecuentes</h2>
 <p><strong>Vendí mal, ¿qué hago?</strong> Anulá la venta con el motivo y hacela de nuevo.</p>
+<p><strong>Quiero hacerle un precio a un cliente en esta venta.</strong> Lo hace Lorenzo al cobrar: toca el precio del producto o el total y escribe el nuevo. Vale solo para esa venta. Si el cliente va a tener siempre otro precio, conviene el <strong>precio especial</strong>.</p>
 <p><strong>Cargué una compra con el costo equivocado.</strong> Corregí el costo en Productos y, si la cantidad estaba mal, hacé un ajuste de stock.</p>
 <p><strong>Un cliente me pagó por transferencia parte de la deuda.</strong> Cuentas corrientes → Registrar pago → importe, &quot;Transferencia&quot;, nota.</p>
 <p><strong>El precio me dio raro.</strong> Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).</p>

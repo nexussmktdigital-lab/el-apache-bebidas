@@ -193,11 +193,11 @@
   </div>
   <div class="datos">
     <div>Para<b>Todo el equipo</b></div>
-    <div>Versión<b>2 · Diciembre 2026</b></div>
+    <div>Versión<b>3 · Diciembre 2026</b></div>
     <div>Se usa desde<b>Computadora y celular</b></div>
   </div>
   <div class="firma">
-    <div>Reemplaza a la versión 1.<br>Incluye la sucursal Liceo y la caja diaria.</div>
+    <div>Reemplaza a las versiones 1 y 2.<br>Incluye Liceo, la caja diaria y el precio a mano.</div>
     <div style="text-align:right">Desarrollado por<br><span class="nx">NEXUSS<i>.</i></span><br>Agencia Digital</div>
   </div>
 </section>
@@ -301,6 +301,7 @@
     <tr><td>Crear y editar clientes, ajustar saldos</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
     <tr><td>Cargar y editar productos y precios</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
     <tr><td>Ver costos y hacer ajustes de stock</td><td class="c si">✓</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td></tr>
+    <tr><td>Cambiar el precio o el total al cobrar</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td><td class="c no">—</td></tr>
     <tr><td>Anular y corregir ventas</td><td class="c si">✓</td><td class="c parcial">Solo del día</td><td class="c no">—</td><td class="c no">—</td></tr>
     <tr><td>Compras, traslados y carga inicial de stock</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td><td class="c no">—</td></tr>
     <tr><td>Ganancias, informes, usuarios y configuración</td><td class="c si">✓</td><td class="c no">—</td><td class="c no">—</td><td class="c no">—</td></tr>
@@ -354,6 +355,8 @@
     </div>
   </div>
 
+  <div class="consejo"><b>Comprobante de Fideos Baguel.</b> Si todos los productos de la venta son fideos Baguel (marca BAGUEL y categoría FIDEOS en la ficha), el comprobante sale con el logo y el nombre de Fideos Baguel. Con un solo producto de otra cosa, sale como El Apache Bebidas.</div>
+
   <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">4</div></div>
 </section>
 
@@ -362,7 +365,7 @@
   <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Manual de uso</b>Sistema de gestión</div><div class="seccion">Ventas: casos especiales</div></div>
 
   <h2>Ventas: casos especiales</h2>
-  <div class="bajada">Precios especiales, cuentas corrientes, correcciones y anulaciones.</div>
+  <div class="bajada">Precios especiales, precio a mano, cuentas corrientes, correcciones y anulaciones.</div>
 
   <div class="dos fila">
     <div class="tarjeta">
@@ -374,6 +377,14 @@
       <h3>Cliente de cuenta corriente</h3>
       <p>Al elegirlo, la forma de pago pasa sola a cuenta corriente. Si igual elegís efectivo o transferencia, el sistema pregunta: <span class="btn pri">Va a la cuenta corriente</span> o <span class="btn">Sí, pagó con efectivo</span></p>
     </div>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Cambiar el precio o el total al cobrar <span class="menu">Solo Lorenzo</span></h3>
+    <p>Lorenzo puede cobrar otro importe <b>solo en esa venta</b>, sin tocar el precio del producto:</p>
+    <p><b>Precio de un producto.</b> En el carrito, tocá el precio (tiene una línea punteada) y escribí el nuevo. Queda marcado <b>a mano</b>, con el anterior tachado; la flecha de al lado lo vuelve atrás.</p>
+    <p><b>Total de la venta.</b> Tocá el total y escribí lo que vas a cobrar. La diferencia figura como <b>descuento</b> o <b>recargo</b>, también en el comprobante.</p>
+    <p class="chico">Lo cobrado es lo que va a la cuenta corriente, la caja y los informes. Bajo el costo, el sistema avisa pero deja seguir. Si después cambiás los productos, el total vuelve al calculado. Queda registrado en la venta.</p>
   </div>
 
   <div class="tarjeta">
@@ -389,12 +400,6 @@
   <div class="tarjeta">
     <h3>Anular una venta <span class="menu">Lorenzo y Thiago</span></h3>
     <p>Solo si hubo un error en los productos o el cliente devolvió todo. Pide un <b>motivo</b>. El stock vuelve a la sucursal que hizo la venta y, si era en cuenta corriente, se descuenta de la deuda. La venta no se borra: queda tachada, con el motivo.</p>
-  </div>
-
-  <div class="tarjeta gris">
-    <h3>Comprobante de Fideos Baguel</h3>
-    <p>Si <b>todos</b> los productos de la venta son fideos Baguel, el comprobante sale solo con el logo y el nombre de <b>Fideos Baguel</b>. Con un solo producto de otra cosa, sale como El Apache Bebidas.</p>
-    <p class="chico">El sistema lo reconoce por la ficha del producto: marca BAGUEL y categoría FIDEOS. Al cargar un fideo nuevo, poné las dos.</p>
   </div>
 
   <div class="consejo"><b>Para tener en cuenta.</b> Thiago corrige y anula solo las ventas del día en Alta Córdoba; Lorenzo, cualquiera de las dos sucursales. Si Patricia encuentra un error, le avisa a uno de los dos; Cami y Melania, a Lorenzo.</div>
