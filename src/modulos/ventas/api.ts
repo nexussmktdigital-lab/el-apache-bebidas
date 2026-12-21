@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useSucursal } from '@/app/Sucursal'
-import type { FormaPago, VentaVista, VentasPorDia } from '@/tipos/supabase'
+import type { FormaCobro, FormaPago, VentaVista, VentasPorDia } from '@/tipos/supabase'
 import { claves as clavesProductos } from '@/modulos/productos/api'
 import type { VentaItemConMarca } from './marcaComprobante'
 
@@ -118,6 +118,34 @@ export function useCorregirFormaPago() {
   return useMutation({
     mutationFn: async (p: { venta_id: string; forma_pago: FormaPago; motivo: string; cliente_id?: string }) => {
       const { error } = await supabase.rpc('corregir_forma_pago', { p_venta_id: p.venta_id, p_forma: p.forma_pago, p_motivo: p.motivo, p_cliente_id: p.cliente_id })
+      if (error) throw error
+    },
+    onSuccess: () => invalidarVentas(qc),
+  })
+}
+
+/** Ventas confirmadas que salieron "a definir" y todavía no tienen el pago cargado, de cualquier fecha. La más nueva primero. */
+export function usePagosADefinir() {
+  const { id: sucursal } = useSucursal()
+  return useQuery({
+    queryKey: [...clavesVentas.ventas, 'a_definir', sucursal],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      let q = supabase.from('v_ventas').select('*').eq('forma_pago', 'a_definir').eq('estado', 'confirmada')
+      if (sucursal) q = q.eq('sucursal_id', sucursal)
+      const { data, error } = await q.order('fecha', { ascending: false })
+      if (error) throw error
+      return data as unknown as VentaVista[]
+    },
+  })
+}
+
+/** Carga cómo pagó una venta que salió "a definir". Recién ahí entra en la caja o en la cuenta corriente. */
+export function useCargarPagoVenta() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (p: { venta_id: string; forma_pago: FormaCobro; cliente_id?: string }) => {
+      const { error } = await supabase.rpc('cargar_pago_venta', { p_venta_id: p.venta_id, p_forma: p.forma_pago, p_cliente_id: p.cliente_id })
       if (error) throw error
     },
     onSuccess: () => invalidarVentas(qc),

@@ -1,5 +1,6 @@
 import { fecha, fechaHora, pesos } from '@/lib/formato'
-import { NOMBRE_FORMA_PAGO, type Configuracion, type VentaItem, type VentaVista } from '@/tipos/supabase'
+import type { Configuracion, VentaItem, VentaVista } from '@/tipos/supabase'
+import { formaEnComprobante } from './pago'
 
 type DatosVenta = Pick<VentaVista, 'numero' | 'fecha' | 'cliente' | 'forma_pago' | 'vence_el' | 'total' | 'nota'> & { ajuste?: number }
 type DatosItem = Pick<VentaItem, 'descripcion' | 'unidad' | 'cantidad' | 'precio_unitario' | 'subtotal'>
@@ -17,7 +18,7 @@ export function mensajeComprobante(v: DatosVenta, items: DatosItem[], c: DatosNe
       // Total puesto a mano: se ve la suma de los productos y el descuento o el recargo.
       v.ajuste ? `Subtotal: ${pesos(v.total - v.ajuste)}` : '',
       v.ajuste ? `${v.ajuste < 0 ? 'Descuento: −' : 'Recargo: +'} ${pesos(Math.abs(v.ajuste))}` : '',
-      `*Total: ${pesos(v.total)}*`, `Forma de pago: ${NOMBRE_FORMA_PAGO[v.forma_pago]}`, v.vence_el && `Vence el ${fecha(v.vence_el)}`,
+      `*Total: ${pesos(v.total)}*`, `Forma de pago: ${formaEnComprobante(v.forma_pago)}`, v.vence_el && `Vence el ${fecha(v.vence_el)}`,
     ],
     [v.nota && `Nota: ${v.nota}`],
     [c.pie_comprobante, c.leyenda_comprobante],

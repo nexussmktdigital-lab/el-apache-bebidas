@@ -27,6 +27,12 @@ describe('comprobante por WhatsApp', () => {
       ].join('\n'),
     )
   })
+  it('una venta con el pago a definir lo dice, sin vencimiento', () => {
+    const v = { numero: 5, fecha: '2026-12-21T12:18:00Z', cliente: 'Kiosco El Trébol', forma_pago: 'a_definir' as const, vence_el: null, total: 39100, nota: '' }
+    const m = mensajeComprobante(v, items, negocio)
+    expect(m).toContain('Forma de pago: A definir en la entrega')
+    expect(m).not.toContain('Vence el')
+  })
   it('suma vencimiento, nota y pie cuando los hay, y no inventa cliente', () => {
     const v = { numero: 3, fecha: '2026-12-11T12:18:00Z', cliente: null, forma_pago: 'cuenta_corriente' as const, vence_el: '2026-12-18', total: 39100, nota: 'Entregar a la mañana' }
     const m = mensajeComprobante(v, items, { ...negocio, pie_comprobante: 'Alias: prueba.alias' })

@@ -1,16 +1,19 @@
-import { Banknote, Landmark, NotebookPen } from 'lucide-react'
-import { NOMBRE_FORMA_PAGO, type FormaPago } from '@/tipos/supabase'
+import { Banknote, Clock, Landmark, NotebookPen } from 'lucide-react'
+import { FORMAS_COBRO, NOMBRE_FORMA_PAGO, type FormaPago } from '@/tipos/supabase'
 
-const ICONOS = { efectivo: Banknote, transferencia: Landmark, cuenta_corriente: NotebookPen } satisfies Record<FormaPago, unknown>
+const ICONOS = { efectivo: Banknote, transferencia: Landmark, cuenta_corriente: NotebookPen, a_definir: Clock } satisfies Record<FormaPago, unknown>
 
-/** Tres botones grandes, para que la forma de pago se elija siempre a propósito. */
-export function SelectorFormaPago({ valor, onElegir, excluir, etiqueta = 'Forma de pago' }: { valor: FormaPago | null; onElegir: (f: FormaPago) => void; excluir?: FormaPago; etiqueta?: string }) {
-  const formas = (Object.keys(NOMBRE_FORMA_PAGO) as FormaPago[]).filter((f) => f !== excluir)
+/**
+ * Botones grandes, para que la forma de pago se elija siempre a propósito.
+ * Sin `formas` ofrece las tres en que se cobra; "a definir" solo aparece si se la pide.
+ */
+export function SelectorFormaPago({ valor, onElegir, excluir, formas = FORMAS_COBRO, etiqueta = 'Forma de pago' }: { valor: FormaPago | null; onElegir: (f: FormaPago) => void; excluir?: FormaPago; formas?: readonly FormaPago[]; etiqueta?: string }) {
+  const opciones = formas.filter((f) => f !== excluir)
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs text-tinta-2">{etiqueta}</span>
-      <div className={`grid gap-1.5 ${formas.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`} role="group" aria-label={etiqueta}>
-        {formas.map((f) => {
+      <div className={`grid gap-1.5 ${opciones.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`} role="group" aria-label={etiqueta}>
+        {opciones.map((f) => {
           const Icono = ICONOS[f]
           const elegida = valor === f
           return (

@@ -252,7 +252,12 @@ export const NOMBRE_FORMA_PAGO: Record<FormaPago, string> = {
   efectivo: 'Efectivo',
   transferencia: 'Transferencia',
   cuenta_corriente: 'Cuenta corriente',
+  a_definir: 'A definir',
 }
+
+/** Las formas en que se cobra. "A definir" no es una: es una venta que salió sin saber cómo paga el cliente. */
+export const FORMAS_COBRO = ['efectivo', 'transferencia', 'cuenta_corriente'] as const satisfies readonly FormaPago[]
+export type FormaCobro = (typeof FORMAS_COBRO)[number]
 
 export const NOMBRE_TIPO_CC: Record<TipoCc, string> = {
   saldo_inicial: 'Saldo inicial',
@@ -339,6 +344,8 @@ export type CajaVista = {
   ventas_cuenta_corriente: number
   sucursal_id: string
   sucursal: string
+  /** Efectivo que se sacó al cerrar. Lo contado menos esto es lo que quedó. */
+  efectivo_retirado: number
 }
 
 export type CajaMovimientoVista = {
@@ -359,4 +366,4 @@ export type CajaMovimientoVista = {
 }
 
 /** Último cierre, para proponer con cuánto abrir. sin_caja: efectivo que se movió después, sin caja abierta. */
-export type CajaApertura = { cerrada_en: string; efectivo_contado: number; sin_caja: number }
+export type CajaApertura = { cerrada_en: string; efectivo_contado: number; efectivo_retirado: number; sin_caja: number }

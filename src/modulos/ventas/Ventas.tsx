@@ -5,7 +5,7 @@ import { PedirSucursal, useSucursal } from '@/app/Sucursal'
 import { OtrasSucursales } from '@/modulos/stock/OtrasSucursales'
 import { puede } from '@/lib/permisos'
 import { aPesos, fecha, fechaHora, hoyISO, pesos } from '@/lib/formato'
-import { etiquetaUnidad, NOMBRE_FORMA_PAGO, type ClienteVista, type FormaPago, type ProductoVista, type VentaVista } from '@/tipos/supabase'
+import { etiquetaUnidad, FORMAS_COBRO, NOMBRE_FORMA_PAGO, type ClienteVista, type FormaPago, type ProductoVista, type VentaVista } from '@/tipos/supabase'
 import { Aviso, Boton, Campo, Entrada, Insignia, Panel, Tabla, Vacio } from '@/componentes/ui'
 import { Modal } from '@/componentes/Modal'
 import { BuscadorLista } from '@/componentes/BuscadorLista'
@@ -16,6 +16,8 @@ import { useClientes } from '@/modulos/clientes/api'
 import { FormularioCliente } from '@/modulos/clientes/Clientes'
 import { diaCorto, diaLargo, resumenPorDia } from './dias'
 import { CorregirFormaPago } from './CorregirFormaPago'
+import { CargarPagoVenta } from './CargarPagoVenta'
+import { PagosADefinir } from './PagosADefinir'
 import { SelectorFormaPago } from './SelectorFormaPago'
 import { useAnularVenta, useConfirmarVenta, useVentaItems, useVentas } from './api'
 import { Comprobante } from './Comprobante'
@@ -30,6 +32,9 @@ interface Renglon {
   precio?: number
 }
 
+/** Al vender se puede dejar el pago para después: el reparto sale sin saber cómo paga el cliente. */
+const FORMAS_AL_VENDER: readonly FormaPago[] = [...FORMAS_COBRO, 'a_definir']
+
 function restarDias(iso: string, n: number): string {
   const [y, m, d] = iso.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10)
@@ -41,6 +46,7 @@ export function Ventas() {
   const veCostos = puede(perfil.rol, 'ver_ganancias')
   const anula = puede(perfil.rol, 'anular_ventas')
   const anulaAntiguas = puede(perfil.rol, 'anular_ventas_antiguas')
+  const manejaCaja = puede(perfil.rol, 'manejar_caja')
   const avisar = useAvisar()
 
   const productos = useProductos()
@@ -60,6 +66,7 @@ export function Ventas() {
   const [diaMarcado, setDiaMarcado] = useState<string | null>(null)
   const [anulando, setAnulando] = useState<VentaVista | null>(null)
   const [corrigiendo, setCorrigiendo] = useState<VentaVista | null>(null)
+  const [cargandoPago, setCargandoPago] = useState<VentaVista | null>(null)
   const [avisoContado, setAvisoContado] = useState(false)
   const [abiertas, setAbiertas] = useState<Set<string>>(new Set())
   const [nuevoCliente, setNuevoCliente] = useState(false)
@@ -158,10 +165,10 @@ export function Ventas() {
   function confirmarVenta() {
     setError(null)
     if (carrito.length === 0) return setError('Agregá al menos un producto.')
-    if (!forma) return setError('Elegí la forma de pago: efectivo, transferencia o cuenta corriente.')
+    if (!forma) return setError('Elegí la forma de pago: efectivo, transferencia, cuenta corriente o a definir.')
     if (forma === 'cuenta_corriente' && !clienteId) return setError('Para cuenta corriente elegí un cliente.')
     if (forma === 'cuenta_corriente' && total === 0) return setError('Una venta en cuenta corriente no puede quedar en $ 0.')
-    if (forma !== 'cuenta_corriente' && clienteSel?.cuenta_corriente) return setAvisoContado(true)
+    if (forma !== 'cuenta_corriente' && forma !== 'a_definir' && clienteSel?.cuenta_corriente) return setAvisoContado(true)
     registrar(forma)
   }
 
@@ -172,7 +179,8 @@ export function Ventas() {
       {
         onSuccess: (id) => {
           const bajos = carrito.filter((r) => r.producto.stock_minimo > 0 && r.producto.stock_actual - r.cantidad <= r.producto.stock_minimo).map((r) => r.producto.nombre)
-          avisar(bajos.length ? `Venta confirmada por ${pesos(total)}. Stock mínimo: ${bajos.join(', ')}` : `Venta confirmada por ${pesos(total)}`, 'ok')
+          const hecha = `Venta confirmada por ${pesos(total)}${formaPago === 'a_definir' ? ', con el pago a definir' : ''}`
+          avisar(bajos.length ? `${hecha}. Stock mínimo: ${bajos.join(', ')}` : hecha, 'ok')
           setCarrito([])
           setTotalMano(null)
           setClienteId('')
@@ -207,7 +215,7 @@ export function Ventas() {
   }
   const totalRango = lista.filter((v) => v.estado === 'confirmada').reduce((s, v) => s + v.total, 0)
   const confirmadas = lista.filter((v) => v.estado === 'confirmada')
-  const porForma = (['efectivo', 'transferencia', 'cuenta_corriente'] as FormaPago[])
+  const porForma = FORMAS_AL_VENDER
     .map((f) => ({ forma: f, total: confirmadas.filter((v) => v.forma_pago === f).reduce((s, v) => s + v.total, 0) }))
     .filter((x) => x.total > 0)
   const todas = sucursal.id === null
@@ -391,7 +399,7 @@ export function Ventas() {
                 <b>{clienteSel!.nombre}</b> tiene precio especial: los productos que lo tienen ya figuran con ese precio.
               </Aviso>
             )}
-            <SelectorFormaPago valor={forma} onElegir={(f) => { setError(null); setForma(f) }} />
+            <SelectorFormaPago valor={forma} formas={FORMAS_AL_VENDER} onElegir={(f) => { setError(null); setForma(f) }} />
             {forma === 'cuenta_corriente' && clienteSel && clienteSel.saldo > 0 && (
               <Aviso tono={clienteSel.estado === 'vencida' ? 'mal' : 'aviso'}>
                 {clienteSel.nombre} ya debe <b>{pesos(clienteSel.saldo)}</b>{clienteSel.estado === 'vencida' ? ' y tiene cuenta vencida' : ''}. Con esta venta pasaría a {pesos(clienteSel.saldo + total)}.
@@ -435,12 +443,14 @@ export function Ventas() {
             <Boton variante="primario" className="w-full py-2.75" onClick={confirmarVenta} cargando={confirmar.isPending} disabled={carrito.length === 0}>
               Confirmar venta
             </Boton>
-            <div className="text-xs text-tinta-2">La cuenta corriente necesita un cliente. Efectivo y transferencia pueden ir sin cliente.</div>
+            <div className="text-xs text-tinta-2">La cuenta corriente necesita un cliente. Efectivo y transferencia pueden ir sin cliente. <b>A definir</b> es para lo que sale al reparto sin saber cómo paga: se carga cuando vuelve.</div>
             {error && <div className="rounded-lg bg-mal-tinte px-3 py-2 text-[13px] text-mal">{error}</div>}
           </div>
         </Panel>
       </div>
       )}
+
+      <PagosADefinir />
 
       <Panel
         titulo={
@@ -531,8 +541,11 @@ export function Ventas() {
                     </button>
                   </td>
                   <td className="whitespace-nowrap">
-                    <Insignia tono={v.forma_pago === 'cuenta_corriente' ? 'aviso' : 'neutro'}>{NOMBRE_FORMA_PAGO[v.forma_pago]}</Insignia>
-                    {anula && v.estado === 'confirmada' && (v.dia === hoy || anulaAntiguas) && (
+                    <Insignia tono={v.forma_pago === 'cuenta_corriente' || v.forma_pago === 'a_definir' ? 'aviso' : 'neutro'}>{NOMBRE_FORMA_PAGO[v.forma_pago]}</Insignia>
+                    {manejaCaja && v.estado === 'confirmada' && v.forma_pago === 'a_definir' && (
+                      <button type="button" className="mt-0.5 block text-[12px] font-semibold text-azul hover:underline" onClick={() => setCargandoPago(v)} title="Cargar cómo pagó">Cargar pago</button>
+                    )}
+                    {anula && v.estado === 'confirmada' && v.forma_pago !== 'a_definir' && (v.dia === hoy || anulaAntiguas) && (
                       <button type="button" className="mt-0.5 block text-[12px] text-azul hover:underline" onClick={() => setCorrigiendo(v)} title="Corregir la forma de pago">Corregir</button>
                     )}
                   </td>
@@ -567,6 +580,7 @@ export function Ventas() {
       {comprobante && <Comprobante ventaId={comprobante} onCerrar={() => setComprobante(null)} />}
       {anulando && <AnularVenta venta={anulando} onCerrar={() => setAnulando(null)} />}
       {corrigiendo && <CorregirFormaPago venta={corrigiendo} clientes={clientesActivos} onCerrar={() => setCorrigiendo(null)} />}
+      {cargandoPago && <CargarPagoVenta venta={cargandoPago} clientes={clientesActivos} onCerrar={() => setCargandoPago(null)} />}
       {avisoContado && clienteSel && forma && (
         <Modal
           titulo="Este cliente es de cuenta corriente"
@@ -628,7 +642,15 @@ function DetalleVenta({ venta }: { venta: VentaVista }) {
       )}
       {venta.vence_el && <div className="mt-1 text-[12.5px] text-tinta-2">Vence el {fecha(venta.vence_el)}</div>}
       {venta.nota && <div className="mt-1 text-[12.5px] text-tinta-2">Nota: {venta.nota}</div>}
-      {venta.forma_pago_anterior && (
+      {venta.forma_pago === 'a_definir' && venta.estado === 'confirmada' && (
+        <div className="mt-1 text-[12.5px] font-semibold text-aviso">Pago a definir: todavía no entró en la caja ni en la cuenta corriente.</div>
+      )}
+      {venta.forma_pago_anterior === 'a_definir' && (
+        <div className="mt-1 text-[12.5px] text-tinta-2">
+          Salió con el pago a definir. Se cargó {NOMBRE_FORMA_PAGO[venta.forma_pago].toLowerCase()}{venta.forma_pago_corregida_en ? ` el ${fechaHora(venta.forma_pago_corregida_en)}` : ''}{venta.forma_pago_corregida_por_nombre ? `, por ${venta.forma_pago_corregida_por_nombre}` : ''}.
+        </div>
+      )}
+      {venta.forma_pago_anterior && venta.forma_pago_anterior !== 'a_definir' && (
         <div className="mt-1 text-[12.5px] text-tinta-2">
           Forma de pago corregida{venta.forma_pago_corregida_por_nombre ? ` por ${venta.forma_pago_corregida_por_nombre}` : ''}: estaba en {NOMBRE_FORMA_PAGO[venta.forma_pago_anterior].toLowerCase()}. {venta.forma_pago_motivo}
         </div>
@@ -717,6 +739,14 @@ function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGananci
 function DestinoPago({ forma, cliente, total }: { forma: FormaPago | null; cliente: ClienteVista | null; total: number }) {
   const base = 'rounded-lg border px-3 py-2.5 text-[15px] font-semibold'
   if (!forma) return <div className={`${base} border-borde bg-fondo text-tinta-2`}>Elegí cómo paga el cliente.</div>
+  if (forma === 'a_definir') {
+    return (
+      <div className={`${base} border-aviso bg-aviso-tinte text-aviso`}>
+        No se cobra ahora: {pesos(total)} con el pago a definir
+        <small className="block text-[12.5px] font-normal">Baja el stock y sale el comprobante, pero no entra en la caja hasta que se cargue cómo pagó.</small>
+      </div>
+    )
+  }
   if (forma !== 'cuenta_corriente') {
     return <div className={`${base} border-ok bg-ok-tinte text-ok`}>Se cobra ahora: {pesos(total)} {forma === 'efectivo' ? 'en efectivo' : 'por transferencia'}</div>
   }

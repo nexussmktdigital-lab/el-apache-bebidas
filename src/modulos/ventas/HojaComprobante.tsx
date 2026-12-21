@@ -1,5 +1,6 @@
 import { fechaHora, fecha, pesos } from '@/lib/formato'
-import { NOMBRE_FORMA_PAGO, type Configuracion, type ClienteVista, type Sucursal, type VentaVista } from '@/tipos/supabase'
+import type { Configuracion, ClienteVista, Sucursal, VentaVista } from '@/tipos/supabase'
+import { formaEnComprobante } from './pago'
 import logo from '@/recursos/logo.webp'
 import logoBaguel from '@/recursos/baguel.png'
 import { esSoloFideosBaguel, nombreComprobante, type VentaItemConMarca } from './marcaComprobante'
@@ -69,7 +70,7 @@ export function ContenidoComprobante({ venta: v, items, conf: c, cliente, sucurs
         </div>
         <div className="text-right">
           <div className="uppercase tracking-wide text-black/60">Forma de pago</div>
-          <div className="font-semibold">{NOMBRE_FORMA_PAGO[v.forma_pago]}</div>
+          <div className="font-semibold">{formaEnComprobante(v.forma_pago)}</div>
           {v.vence_el && <div>Vence el {fecha(v.vence_el)}</div>}
           <div className="mt-1 text-black/60">Atendió: {v.usuario ?? '—'}</div>
         </div>

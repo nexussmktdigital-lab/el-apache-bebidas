@@ -103,6 +103,7 @@ export type Database = {
           efectivo_contado: number | null
           efectivo_esperado: number | null
           efectivo_inicial: number
+          efectivo_retirado: number
           id: string
           nota_cierre: string
           sucursal_id: string
@@ -116,6 +117,7 @@ export type Database = {
           efectivo_contado?: number | null
           efectivo_esperado?: number | null
           efectivo_inicial: number
+          efectivo_retirado?: number
           id?: string
           nota_cierre?: string
           sucursal_id: string
@@ -129,6 +131,7 @@ export type Database = {
           efectivo_contado?: number | null
           efectivo_esperado?: number | null
           efectivo_inicial?: number
+          efectivo_retirado?: number
           id?: string
           nota_cierre?: string
           sucursal_id?: string
@@ -1267,6 +1270,7 @@ export type Database = {
         Row: {
           cerrada_en: string | null
           efectivo_contado: number | null
+          efectivo_retirado: number | null
           sin_caja: number | null
           sucursal_id: string | null
         }
@@ -1304,6 +1308,7 @@ export type Database = {
           diferencia: number | null
           efectivo_contado: number | null
           efectivo_inicial: number | null
+          efectivo_retirado: number | null
           entradas: number | null
           esperado: number | null
           gastos: number | null
@@ -1722,6 +1727,14 @@ export type Database = {
         }
         Returns: number
       }
+      cargar_pago_venta: {
+        Args: {
+          p_cliente_id?: string
+          p_forma: Database["public"]["Enums"]["forma_pago"]
+          p_venta_id: string
+        }
+        Returns: undefined
+      }
       cargar_stock_inicial: {
         Args: {
           p_cantidad: number
@@ -1749,7 +1762,7 @@ export type Database = {
       }
       es_superusuario: { Args: never; Returns: boolean }
       cerrar_caja: {
-        Args: { p_caja_id: string; p_efectivo_contado: number; p_nota?: string }
+        Args: { p_caja_id: string; p_efectivo_contado: number; p_efectivo_queda?: number; p_nota?: string }
         Returns: number
       }
       corregir_forma_pago: {
@@ -1856,7 +1869,7 @@ export type Database = {
     }
     Enums: {
       estado_venta: "confirmada" | "anulada"
-      forma_pago: "efectivo" | "transferencia" | "cuenta_corriente"
+      forma_pago: "efectivo" | "transferencia" | "cuenta_corriente" | "a_definir"
       motivo_ajuste: "rotura" | "vencido" | "conteo" | "otro"
       origen_caja:
         | "venta"
@@ -2006,7 +2019,7 @@ export const Constants = {
   public: {
     Enums: {
       estado_venta: ["confirmada", "anulada"],
-      forma_pago: ["efectivo", "transferencia", "cuenta_corriente"],
+      forma_pago: ["efectivo", "transferencia", "cuenta_corriente", "a_definir"],
       motivo_ajuste: ["rotura", "vencido", "conteo", "otro"],
       origen_caja: [
         "venta",

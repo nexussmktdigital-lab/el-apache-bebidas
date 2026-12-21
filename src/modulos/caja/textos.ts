@@ -33,7 +33,7 @@ export function textoDiferencia(d: number): string {
   return d > 0 ? `Sobran ${pesos(d)}` : `Faltan ${pesos(-d)}`
 }
 
-/** Con cuánto tendría que abrir: lo contado en el último cierre más lo que se movió sin caja. Nulo si nunca se cerró una. */
+/** Con cuánto tendría que abrir: lo que quedó en el último cierre (contado menos retirado) más lo que se movió sin caja. Nulo si nunca se cerró una. */
 export function efectivoPropuesto(a: CajaApertura | null | undefined): number | null {
-  return a ? Math.max(0, a.efectivo_contado + a.sin_caja) : null
+  return a ? Math.max(0, a.efectivo_contado - (a.efectivo_retirado ?? 0) + a.sin_caja) : null
 }

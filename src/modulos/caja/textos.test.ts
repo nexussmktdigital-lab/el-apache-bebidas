@@ -18,7 +18,13 @@ describe('textos de la caja', () => {
     expect(textoDiferencia(500)).toBe('Sobran $ 500')
     expect(textoDiferencia(-1000)).toBe('Faltan $ 1.000')
     expect(efectivoPropuesto(null)).toBeNull()
-    expect(efectivoPropuesto({ cerrada_en: '', efectivo_contado: 10000, sin_caja: 27000 })).toBe(37000)
-    expect(efectivoPropuesto({ cerrada_en: '', efectivo_contado: 1000, sin_caja: -3000 })).toBe(0)
+    expect(efectivoPropuesto({ cerrada_en: '', efectivo_contado: 10000, efectivo_retirado: 0, sin_caja: 27000 })).toBe(37000)
+    expect(efectivoPropuesto({ cerrada_en: '', efectivo_contado: 1000, efectivo_retirado: 0, sin_caja: -3000 })).toBe(0)
+  })
+  it('al abrir propone lo que quedó: lo contado menos lo que se retiró al cerrar', () => {
+    expect(efectivoPropuesto({ cerrada_en: '', efectivo_contado: 11217573, efectivo_retirado: 11197573, sin_caja: 0 })).toBe(20000)
+    expect(efectivoPropuesto({ cerrada_en: '', efectivo_contado: 50000, efectivo_retirado: 50000, sin_caja: 0 })).toBe(0)
+    // Lo que entró con la caja cerrada (por ejemplo, un reparto que pagó tarde) se suma a lo que quedó.
+    expect(efectivoPropuesto({ cerrada_en: '', efectivo_contado: 50000, efectivo_retirado: 40000, sin_caja: 15000 })).toBe(25000)
   })
 })

@@ -13,6 +13,7 @@ import { NOMBRE_FORMA_PAGO, type CajaVista } from '@/tipos/supabase'
 import { mensajeError } from '@/modulos/productos/api'
 import { useAbrirCaja, useCajaAbierta, useCajaApertura, useCajaMovimientos, useCajasCerradas, useCerrarCaja, useMovimientoCaja } from './api'
 import { describirMovimiento, efectivoPropuesto, textoDiferencia } from './textos'
+import { AvisoPagosADefinir } from '@/modulos/ventas/PagosADefinir'
 
 export function Caja() {
   const perfil = usePerfil()
@@ -26,13 +27,15 @@ export function Caja() {
 
   return (
     <>
-      <p className="mb-4 text-tinta-2">Las ventas, los cobros y los gastos en efectivo se suman solos a la caja abierta. Al final del día se cuenta la plata y se cierra.</p>
+      <p className="mb-4 text-tinta-2">Las ventas, los cobros y los gastos en efectivo se suman solos a la caja abierta. Al final del día se cuenta la plata, se anota cuánto se retira y se cierra.</p>
 
       {!sucursal.id && <PedirSucursal titulo="Caja del día" para="ver la caja" />}
       {abierta.isLoading && <Panel><Vacio>Cargando…</Vacio></Panel>}
       {abierta.isError && <Aviso tono="mal">{mensajeError(abierta.error)}</Aviso>}
 
       {abierta.isSuccess && !caja && (maneja ? <AbrirCaja /> : <Panel titulo="La caja está cerrada"><Vacio>Cuando la abran, acá vas a ver la caja del día. Podés vender y cobrar igual.</Vacio></Panel>)}
+
+      {sucursal.id && abierta.isSuccess && <AvisoPagosADefinir />}
 
       {caja && (
         <>
@@ -159,7 +162,8 @@ function AbrirCaja() {
       <form onSubmit={enviar} className="flex max-w-[420px] flex-col gap-3">
         {apertura.data && (
           <div className="text-[13px] text-tinta-2">
-            En el último cierre ({fechaHora(apertura.data.cerrada_en)}) se contaron <b className="text-tinta">{pesos(apertura.data.efectivo_contado)}</b>.
+            En el último cierre ({fechaHora(apertura.data.cerrada_en)}) se contaron <b className="text-tinta">{pesos(apertura.data.efectivo_contado)}</b>
+            {apertura.data.efectivo_retirado > 0 ? <> y se retiraron <b className="text-tinta">{pesos(apertura.data.efectivo_retirado)}</b>: quedaron <b className="text-tinta">{pesos(apertura.data.efectivo_contado - apertura.data.efectivo_retirado)}</b>.</> : '.'}
             {apertura.data.sin_caja !== 0 && <> Después, con la caja cerrada, {apertura.data.sin_caja > 0 ? 'entraron' : 'salieron'} <b className="text-tinta">{pesos(Math.abs(apertura.data.sin_caja))}</b> en efectivo.</>}
           </div>
         )}
@@ -221,18 +225,23 @@ function CerrarCaja({ caja, onCerrar }: { caja: CajaVista; onCerrar: () => void 
   const cerrar = useCerrarCaja()
   const avisar = useAvisar()
   const [contado, setContado] = useState('')
+  const [queda, setQueda] = useState('')
   const [nota, setNota] = useState('')
   const [error, setError] = useState<string | null>(null)
   const n = aPesos(contado)
+  const q = aPesos(queda)
   const diferencia = n == null ? null : n - caja.esperado
+  const retiro = n == null || q == null || q > n ? null : n - q
 
   function confirmar() {
     if (n == null || n < 0) return setError('Escribí cuánto efectivo contaste. Si no hay nada, poné 0.')
+    if (q == null || q < 0) return setError('Escribí cuánto efectivo queda en la caja. Si se retira todo, poné 0.')
+    if (q > n) return setError('No puede quedar en la caja más efectivo del que contaste.')
     if (diferencia !== 0 && !nota.trim()) return setError('Hay diferencia: escribí una nota con lo que pasó.')
     setError(null)
     cerrar.mutate(
-      { caja_id: caja.id, contado: n, nota: nota.trim() },
-      { onSuccess: (d) => { avisar(`Caja cerrada. ${textoDiferencia(d)}`, d === 0 ? 'ok' : 'mal'); onCerrar() }, onError: (e) => setError(mensajeError(e)) },
+      { caja_id: caja.id, contado: n, queda: q, nota: nota.trim() },
+      { onSuccess: (d) => { avisar(`Caja cerrada. ${textoDiferencia(d)}. ${n - q > 0 ? `Se retiraron ${pesos(n - q)} y quedan ${pesos(q)}` : `Quedan ${pesos(q)} en la caja`}.`, d === 0 ? 'ok' : 'mal'); onCerrar() }, onError: (e) => setError(mensajeError(e)) },
     )
   }
 
@@ -249,6 +258,7 @@ function CerrarCaja({ caja, onCerrar }: { caja: CajaVista; onCerrar: () => void 
       }
     >
       <div className="flex flex-col gap-3">
+        <AvisoPagosADefinir conEnlace={false} />
         <div className="flex items-baseline justify-between text-sm">
           <span className="text-tinta-2">Tiene que haber</span>
           <b className="font-titulo text-lg">{pesos(caja.esperado)}</b>
@@ -258,6 +268,14 @@ function CerrarCaja({ caja, onCerrar }: { caja: CajaVista; onCerrar: () => void 
         </Campo>
         {diferencia != null && (
           <div className={`rounded-lg px-3 py-2.5 text-center font-semibold ${diferencia === 0 ? 'bg-ok-tinte text-ok' : 'bg-mal-tinte text-mal'}`} aria-live="polite">{textoDiferencia(diferencia)}</div>
+        )}
+        <Campo etiqueta="Efectivo que queda en la caja" ayuda="Lo que se deja para abrir mañana. El resto se retira. Si se retira todo, poné 0.">
+          <Entrada inputMode="numeric" value={queda} onChange={(e) => setQueda(e.target.value)} />
+        </Campo>
+        {n != null && q != null && (
+          <div className={`rounded-lg px-3 py-2.5 text-center font-semibold ${retiro == null ? 'bg-mal-tinte text-mal' : 'bg-fondo text-tinta'}`} aria-live="polite">
+            {retiro == null ? 'No puede quedar más de lo que contaste' : retiro === 0 ? 'No se retira nada' : `Se retiran ${pesos(retiro)}`}
+          </div>
         )}
         <Campo etiqueta={diferencia ? 'Nota (obligatoria)' : 'Nota'} ayuda={diferencia ? 'Contá de nuevo antes de cerrar. Si sigue la diferencia, escribí qué pasó.' : 'Opcional.'}>
           <Entrada value={nota} onChange={(e) => setNota(e.target.value)} />
@@ -291,6 +309,8 @@ function Historial() {
               <th className="text-right!">Al abrir</th>
               <th className="text-right!">Tenía que haber</th>
               <th className="text-right!">Contado</th>
+              <th className="text-right!">Retirado</th>
+              <th className="text-right!">Quedó</th>
               <th>Diferencia</th>
               <th>Abrió / cerró</th>
               <th></th>
@@ -304,6 +324,8 @@ function Historial() {
                 <td className="text-right whitespace-nowrap">{pesos(c.efectivo_inicial)}</td>
                 <td className="text-right whitespace-nowrap">{pesos(c.esperado)}</td>
                 <td className="text-right font-semibold whitespace-nowrap">{pesos(c.efectivo_contado)}</td>
+                <td className="text-right whitespace-nowrap">{pesos(c.efectivo_retirado)}</td>
+                <td className="text-right whitespace-nowrap">{pesos((c.efectivo_contado ?? 0) - c.efectivo_retirado)}</td>
                 <td className="max-w-[260px]">
                   <InsigniaDiferencia d={c.diferencia ?? 0} />
                   {c.nota_cierre && <small className="block text-tinta-2">{c.nota_cierre}</small>}
@@ -320,6 +342,8 @@ function Historial() {
           <Resumen caja={detalle} />
           <div className="mt-3">
             <Linea nombre="Efectivo contado" fuerte>{pesos(detalle.efectivo_contado)}</Linea>
+            <Linea nombre="Retirado al cerrar">{pesos(detalle.efectivo_retirado)}</Linea>
+            <Linea nombre="Quedó en la caja">{pesos((detalle.efectivo_contado ?? 0) - detalle.efectivo_retirado)}</Linea>
             <Linea nombre={`Cerró ${detalle.cerrada_por_nombre ?? '—'} el ${fechaHora(detalle.cerrada_en)}`}><InsigniaDiferencia d={detalle.diferencia ?? 0} /></Linea>
             {detalle.nota_cierre && <div className="text-sm text-tinta-2">Nota: {detalle.nota_cierre}</div>}
           </div>
@@ -350,6 +374,8 @@ function hojaCajas(filas: CajaVista[], sucursal: string): HojaExcel<CajaVista> {
       plata('Tenía que haber', (c) => c.esperado),
       plata('Contado', (c) => c.efectivo_contado),
       plata('Diferencia', (c) => c.diferencia),
+      plata('Retirado', (c) => c.efectivo_retirado),
+      plata('Quedó en la caja', (c) => (c.efectivo_contado ?? 0) - c.efectivo_retirado),
       plata('Ventas transferencia', (c) => c.ventas_transferencia),
       plata('Cobros transferencia', (c) => c.cobros_transferencia),
       plata('Ventas cuenta corriente', (c) => c.ventas_cuenta_corriente),

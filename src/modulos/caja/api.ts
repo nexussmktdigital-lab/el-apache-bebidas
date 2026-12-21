@@ -95,8 +95,8 @@ export function useMovimientoCaja() {
 
 export function useCerrarCaja() {
   return useMutation({
-    mutationFn: async (p: { caja_id: string; contado: number; nota: string }) => {
-      const { data, error } = await supabase.rpc('cerrar_caja', { p_caja_id: p.caja_id, p_efectivo_contado: p.contado, p_nota: p.nota })
+    mutationFn: async (p: { caja_id: string; contado: number; queda: number; nota: string }) => {
+      const { data, error } = await supabase.rpc('cerrar_caja', { p_caja_id: p.caja_id, p_efectivo_contado: p.contado, p_nota: p.nota, p_efectivo_queda: p.queda })
       if (error) throw error
       return Number(data)
     },

@@ -6,7 +6,7 @@ import { Panel, Tabla, Insignia, Selector, Boton, Vacio, Aviso } from '@/compone
 import { useAvisar } from '@/componentes/Toast'
 import { DESCRIPCION_ROL, NOMBRE_ROL } from '@/lib/permisos'
 import { fechaHora, pesos } from '@/lib/formato'
-import type { Auditoria, Perfil, RolUsuario } from '@/tipos/supabase'
+import { NOMBRE_FORMA_PAGO, type Auditoria, type FormaPago, type Perfil, type RolUsuario } from '@/tipos/supabase'
 
 const ROLES: RolUsuario[] = ['superusuario', 'administracion', 'ventas_caja', 'reparto']
 
@@ -182,7 +182,14 @@ function describir(m: Auditoria, nombreSucursal: (id: unknown) => string): strin
     const diferencia = ajuste === 0 ? '' : `, con ${ajuste < 0 ? 'un descuento' : 'un recargo'} de ${pesos(Math.abs(ajuste))}`
     return `puso el precio a mano en la venta N.º ${String(despues.numero ?? '')}: cobró ${pesos(Number(despues.total ?? 0))}${diferencia}`
   }
-  if (tabla === 'cajas') return `${m.accion === 'insert' ? 'abrió' : 'cerró'} la caja ${nombreSucursal(despues?.sucursal_id)}`.trim()
+  // Venta que salió con el pago a definir: queda dicho quién cargó cómo pagó.
+  if (tabla === 'ventas' && m.accion === 'update' && antes && despues && antes.forma_pago === 'a_definir' && despues.forma_pago !== 'a_definir') {
+    return `cargó el pago de la venta N.º ${String(despues.numero ?? '')}: ${(NOMBRE_FORMA_PAGO[despues.forma_pago as FormaPago] ?? '').toLowerCase()}, ${pesos(Number(despues.total ?? 0))}`
+  }
+  if (tabla === 'cajas') {
+    const retiro = Number(despues?.efectivo_retirado ?? 0)
+    return `${m.accion === 'insert' ? 'abrió' : 'cerró'} la caja ${nombreSucursal(despues?.sucursal_id)}`.trim() + (m.accion !== 'insert' && retiro > 0 ? ` y retiró ${pesos(retiro)}` : '')
+  }
   const verbo = m.accion === 'insert' ? 'creó' : m.accion === 'update' ? 'modificó' : 'eliminó'
   return `${verbo} ${que}`
 }
