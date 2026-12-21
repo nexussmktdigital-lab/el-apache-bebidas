@@ -79,6 +79,8 @@ Menú **Ventas y repartos**.
 
 En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Arriba de la lista está la cantidad de ventas y el total en efectivo, transferencia y cuenta corriente. Tocando el detalle de una venta se despliegan sus productos, cantidades y precios; **Ver el detalle de todas** las abre juntas. Con **Excel** se descarga esa lista.
 
+**Ventas día por día.** Con **7 días** o **30 días** aparece arriba un cuadro por cada día, con su total y su cantidad de ventas. Tocando un día, la lista, los totales por forma de pago y el Excel pasan a ser solo de ese día; tocándolo de nuevo se vuelve a ver todo. Para un día más viejo, elegilo en el **calendario** que está al lado de los botones.
+
 ### Comprobante de Fideos Baguel
 
 Si **todos** los productos de la venta son fideos Baguel, el comprobante sale solo con el logo y el nombre de **Fideos Baguel**: en pantalla, impreso, en el PDF y por WhatsApp. Con un solo producto de otra cosa, sale como El Apache Bebidas.

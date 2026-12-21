@@ -14,6 +14,7 @@ import { useAvisar } from '@/componentes/Toast'
 import { useProductos, mensajeError } from '@/modulos/productos/api'
 import { useClientes } from '@/modulos/clientes/api'
 import { FormularioCliente } from '@/modulos/clientes/Clientes'
+import { diaCorto, diaLargo, resumenPorDia } from './dias'
 import { CorregirFormaPago } from './CorregirFormaPago'
 import { SelectorFormaPago } from './SelectorFormaPago'
 import { useAnularVenta, useConfirmarVenta, useVentaItems, useVentas } from './api'
@@ -53,7 +54,10 @@ export function Ventas() {
   const [nota, setNota] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [comprobante, setComprobante] = useState<string | null>(null)
-  const [rango, setRango] = useState<'hoy' | '7' | '30'>('hoy')
+  const [rango, setRango] = useState<'hoy' | '7' | '30' | 'dia'>('hoy')
+  // Un día suelto elegido en el calendario, o un día marcado dentro de los 7 o 30 que se están viendo.
+  const [diaSuelto, setDiaSuelto] = useState('')
+  const [diaMarcado, setDiaMarcado] = useState<string | null>(null)
   const [anulando, setAnulando] = useState<VentaVista | null>(null)
   const [corrigiendo, setCorrigiendo] = useState<VentaVista | null>(null)
   const [avisoContado, setAvisoContado] = useState(false)
@@ -66,8 +70,9 @@ export function Ventas() {
   const [totalMano, setTotalMano] = useState<{ valor: number; sobre: number } | null>(null)
 
   const hoy = hoyISO()
-  const desde = rango === 'hoy' ? hoy : restarDias(hoy, rango === '7' ? 6 : 29)
-  const ventas = useVentas(desde, hoy)
+  const desde = rango === 'dia' ? diaSuelto : rango === 'hoy' ? hoy : restarDias(hoy, rango === '7' ? 6 : 29)
+  const hasta = rango === 'dia' ? diaSuelto : hoy
+  const ventas = useVentas(desde, hasta)
 
   const disponibles = useMemo(() => {
     return (productos.data ?? [])
@@ -180,7 +185,26 @@ export function Ventas() {
     )
   }
 
-  const lista = ventas.data ?? []
+  const delRango = ventas.data ?? []
+  const variosDias = rango === '7' || rango === '30'
+  const porDia = variosDias ? resumenPorDia(delRango) : []
+  // El día que se está mirando, si es uno solo que no es hoy.
+  const diaVisto = rango === 'dia' ? diaSuelto : variosDias ? diaMarcado : null
+  const lista = variosDias && diaMarcado ? delRango.filter((v) => v.dia === diaMarcado) : delRango
+  const desdeLista = diaVisto ?? desde
+  const hastaLista = diaVisto ?? hasta
+
+  function elegirRango(r: 'hoy' | '7' | '30') {
+    setRango(r)
+    setDiaMarcado(null)
+  }
+
+  function elegirDia(d: string) {
+    setDiaMarcado(null)
+    if (!d || d >= hoy) return setRango('hoy')
+    setDiaSuelto(d)
+    setRango('dia')
+  }
   const totalRango = lista.filter((v) => v.estado === 'confirmada').reduce((s, v) => s + v.total, 0)
   const confirmadas = lista.filter((v) => v.estado === 'confirmada')
   const porForma = (['efectivo', 'transferencia', 'cuenta_corriente'] as FormaPago[])
@@ -199,6 +223,27 @@ export function Ventas() {
   }
 
   const gananciaRango = veCostos ? lista.filter((v) => v.estado === 'confirmada').reduce((s, v) => s + (v.ganancia ?? 0), 0) : null
+
+  // Período de la lista y Excel. Van al lado del título; en el celular, debajo.
+  const controlesLista = (
+    <>
+      {(['hoy', '7', '30'] as const).map((r) => (
+        <Boton key={r} chico variante={rango === r ? 'primario' : 'secundario'} onClick={() => elegirRango(r)}>
+          {r === 'hoy' ? 'Hoy' : `${r} días`}
+        </Boton>
+      ))}
+      <input
+        type="date"
+        aria-label="Ver las ventas de un día"
+        title="Ver las ventas de un día"
+        max={hoy}
+        value={rango === 'dia' ? diaSuelto : ''}
+        onChange={(e) => elegirDia(e.target.value)}
+        className={`rounded-lg border bg-white px-2 py-[3px] text-[12.5px] outline-none focus:border-azul focus:ring-2 focus:ring-azul-tinte ${rango === 'dia' ? 'border-azul text-tinta' : 'border-borde text-tinta-2'}`}
+      />
+      <BotonExcel archivo={nombreArchivo('ventas', desdeLista === hastaLista ? desdeLista : `${desdeLista}-al-${hastaLista}`)} disabled={lista.length === 0} hojas={() => [hojaVentas(lista, desdeLista, hastaLista, veCostos, sucursal.nombre)]} />
+    </>
+  )
 
   return (
     <>
@@ -400,23 +445,44 @@ export function Ventas() {
       <Panel
         titulo={
           <>
-            {rango === 'hoy' ? 'Ventas de hoy' : rango === '7' ? 'Ventas de los últimos 7 días' : 'Ventas de los últimos 30 días'}
+            {diaVisto ? `Ventas del ${diaLargo(diaVisto)}` : rango === 'hoy' ? 'Ventas de hoy' : rango === '7' ? 'Ventas de los últimos 7 días' : 'Ventas de los últimos 30 días'}
             <span className="text-[13px] font-normal text-mudo">{pesos(totalRango)}{gananciaRango != null ? ` · ganancia ${pesos(gananciaRango)}` : ''}</span>
           </>
         }
         extra={
-          <div className="flex gap-1">
-            {(['hoy', '7', '30'] as const).map((r) => (
-              <Boton key={r} chico variante={rango === r ? 'primario' : 'secundario'} onClick={() => setRango(r)}>
-                {r === 'hoy' ? 'Hoy' : `${r} días`}
-              </Boton>
-            ))}
-            <BotonExcel archivo={nombreArchivo('ventas', desde === hoy ? hoy : `${desde}-al-${hoy}`)} disabled={lista.length === 0} hojas={() => [hojaVentas(lista, desde, hoy, veCostos, sucursal.nombre)]} />
-          </div>
+          <div className="hidden flex-wrap justify-end gap-1 sm:flex">{controlesLista}</div>
         }
       >
+        <div className="mb-2.5 flex flex-wrap gap-1 sm:hidden">{controlesLista}</div>
         {ventas.isLoading && <Vacio>Cargando…</Vacio>}
-        {ventas.data?.length === 0 && <Vacio>Todavía no hay ventas en este período.</Vacio>}
+        {ventas.data?.length === 0 && <Vacio>{rango === 'dia' ? 'Ese día no hubo ventas.' : 'Todavía no hay ventas en este período.'}</Vacio>}
+        {porDia.length > 0 && (
+          <div className="mb-3">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
+              {porDia.map((d) => (
+                <button
+                  key={d.dia}
+                  type="button"
+                  aria-pressed={diaMarcado === d.dia}
+                  title={diaMarcado === d.dia ? 'Volver a ver todos los días' : 'Ver solo las ventas de este día'}
+                  onClick={() => setDiaMarcado(diaMarcado === d.dia ? null : d.dia)}
+                  className={`rounded-lg border px-2.5 py-1.5 text-left ${diaMarcado === d.dia ? 'border-azul bg-azul-tinte' : 'border-borde bg-white hover:border-tinta-3'}`}
+                >
+                  <span className="block text-[12px] text-tinta-3 first-letter:uppercase">{d.dia === hoy ? 'Hoy' : diaCorto(d.dia)}</span>
+                  <b className="block whitespace-nowrap">{pesos(d.total)}</b>
+                  <span className="block text-[12px] text-tinta-2">{d.cantidad} {d.cantidad === 1 ? 'venta' : 'ventas'}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[12px] text-tinta-3">
+              {diaMarcado ? (
+                <button type="button" className="text-azul hover:underline" onClick={() => setDiaMarcado(null)}>Volver a ver todos los días</button>
+              ) : (
+                'Tocá un día para ver solo sus ventas.'
+              )}
+            </p>
+          </div>
+        )}
         {lista.length > 0 && (
           <div className="mb-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-tinta-2">
             <span>
