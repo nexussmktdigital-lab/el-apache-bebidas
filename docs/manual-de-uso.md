@@ -182,6 +182,7 @@ En la tabla se puede editar directo (Lorenzo y Thiago):
 Botones:
 
 - **Nuevo producto**: nombre, categoría, marca, proveedor, se vende por (unidad, pack, caja o cajón) y cuántas unidades trae, código, mínimo, costo y precio.
+  A medida que escribís el nombre, el sistema muestra los productos **ya cargados** que se parecen, con su stock y su precio, aunque estén escritos distinto ("coca cola 1.5L" encuentra COCA COLA 1,5 L). Si el producto ya está, no lo cargues de nuevo: tocá **Sumar stock** para agregarle mercadería o **Abrir** para ver sus datos. Con el mismo nombre el sistema no deja cargarlo otra vez.
 - **Ojo** (en cada fila): desactiva el producto. Deja de aparecer en Ventas y Compras pero no se borra; sirve para lo que se vende por temporada, como el carbón. Se vuelve a activar desde el filtro Estado > Desactivados, con el mismo botón.
 - **Stock** (en cada fila): ajuste manual. "Sale stock" por rotura, vencido o conteo; "Entra stock" por un conteo. Siempre con motivo; queda en el historial.
 - **Carga inicial** (solo Lorenzo): el stock de arranque de una sucursal. Ver más abajo.
@@ -317,6 +318,8 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 **¿Por qué a un cliente le salió otro precio?** Fijate si tiene precio especial (sale la etiqueta junto al nombre en Cuentas corrientes). Esos clientes pagan el precio especial de cada producto que lo tenga.
 
 **Aumenté los precios y los especiales quedaron igual.** Es así a propósito: los precios especiales se cambian siempre a mano, producto por producto, en la columna Precio especial o en la ficha.
+
+**Hay un producto cargado dos veces.** No se borra: en Productos y stock dejá el que tiene stock y ventas, y tocá el ojo en el otro para desactivarlo. Si el repetido tiene stock, primero pasalo al bueno con Ajustar stock. Al cargar uno nuevo, el sistema avisa si ya existe.
 
 **Un producto dejó de venderse o es de temporada.** Tocá el ojo en su fila para desactivarlo. No se borra: conserva su historial y se vuelve a activar cuando haga falta.
 
