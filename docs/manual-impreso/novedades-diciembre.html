@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novedades · El Apache Bebidas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #1f5ac8; --azul-oscuro: #103a8b; --azul-tinte: #eef3ff;
+    --amarillo: #f5b301; --amarillo-tinte: #fff6d6; --amarillo-texto: #9a6b00;
+    --fondo: #f5f7fb; --borde: #e7eaf0; --tinta: #16161d; --tinta-2: #4b5565; --tinta-3: #667085; --mudo: #9aa3b2;
+    --ok: #1e8e5a; --ok-tinte: #e6f5ec; --aviso: #b7791f; --aviso-tinte: #fff4dc; --mal: #c0392b; --mal-tinte: #fdecea;
+    --whatsapp: #1fa855;
+  }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 0; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', system-ui, 'Segoe UI', Arial, sans-serif;
+    color: var(--tinta); font-size: 9.6pt; line-height: 1.45;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    background: #d9dde5;
+  }
+  h1, h2, h3 { font-family: 'Outfit', 'DM Sans', system-ui, sans-serif; letter-spacing: -0.01em; }
+  p { margin: 0 0 2.2mm; }
+  ul, ol { margin: 0 0 2.2mm; padding-left: 4.6mm; }
+  li { margin-bottom: 1mm; }
+  b, strong { font-weight: 600; }
+
+  /* ---------- hoja A4 ---------- */
+  .hoja {
+    width: 210mm; height: 297mm; position: relative; overflow: hidden;
+    background: #fff; padding: 15mm 17mm 22mm;
+    margin: 8mm auto; box-shadow: 0 2px 12px rgba(16,24,40,.18);
+    break-after: page; page-break-after: always;
+  }
+  @media print {
+    body { background: #fff; }
+    .hoja { margin: 0; box-shadow: none; }
+    .hoja:last-child { break-after: auto; page-break-after: auto; }
+  }
+
+  /* cabecera de las páginas interiores */
+  .cabecera { display: flex; align-items: center; gap: 3mm; padding-bottom: 3mm; margin-bottom: 6mm; border-bottom: 1px solid var(--borde); }
+  .cabecera img { height: 8.5mm; }
+  .cabecera .doc { font-size: 8pt; color: var(--tinta-3); line-height: 1.2; }
+  .cabecera .doc b { display: block; color: var(--azul-oscuro); font-family: 'Outfit', sans-serif; font-size: 9.5pt; font-weight: 600; }
+  .cabecera .seccion { margin-left: auto; font-size: 8pt; font-weight: 600; color: var(--azul); text-transform: uppercase; letter-spacing: .08em; }
+  .par .cabecera { flex-direction: row-reverse; }
+  .par .cabecera .seccion { margin-left: 0; margin-right: auto; }
+  .par .cabecera .doc { text-align: right; }
+
+  /* pie: número del lado de afuera para doble faz */
+  .pie {
+    position: absolute; left: 17mm; right: 17mm; bottom: 10mm;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--borde); padding-top: 2.5mm;
+    font-size: 7.8pt; color: var(--tinta-3);
+  }
+  .pie .marca b { color: var(--azul-oscuro); letter-spacing: .04em; }
+  .pie .num { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 10pt; color: var(--azul); min-width: 7mm; text-align: center;
+    background: var(--azul-tinte); border-radius: 6px; padding: .6mm 1.6mm; }
+  .par .pie { flex-direction: row-reverse; }
+
+  /* títulos */
+  h2 { font-size: 19pt; color: var(--azul-oscuro); margin: 0 0 1.2mm; font-weight: 600; }
+  .bajada { color: var(--tinta-2); font-size: 10pt; margin-bottom: 5mm; }
+  .bajada::after { content: ''; display: block; width: 16mm; height: 1.2mm; border-radius: 1mm; background: var(--amarillo); margin-top: 2.6mm; }
+  h3 { font-size: 11.5pt; color: var(--tinta); margin: 0 0 1.8mm; font-weight: 600; display: flex; align-items: center; gap: 2mm; flex-wrap: wrap; }
+  h3 .menu { font-family: 'DM Sans', sans-serif; font-size: 7.6pt; font-weight: 600; color: var(--azul); background: var(--azul-tinte); border-radius: 99px; padding: .5mm 2.2mm; letter-spacing: 0; }
+
+  /* bloques */
+  .tarjeta { border: 1px solid var(--borde); border-radius: 4mm; padding: 4mm 4.5mm 2.4mm; margin-bottom: 4mm; background: #fff; }
+  .tarjeta.gris { background: var(--fondo); }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .dos > .tarjeta { margin-bottom: 0; }
+  .fila { margin-bottom: 4mm; }
+  .chico { font-size: 8.8pt; color: var(--tinta-2); }
+
+  .consejo { background: var(--amarillo-tinte); border-left: 1.2mm solid var(--amarillo); border-radius: 0 3mm 3mm 0; padding: 2.6mm 3.6mm 1mm; margin-bottom: 4mm; font-size: 9.2pt; }
+  .consejo b:first-child { color: var(--amarillo-texto); }
+  .nota { background: var(--azul-tinte); border-radius: 3mm; padding: 2.6mm 3.6mm 1mm; margin-bottom: 2mm; font-size: 9.2pt; }
+
+  /* pasos numerados */
+  .pasos { list-style: none; padding: 0; margin: 0 0 2mm; counter-reset: paso; }
+  .pasos li { counter-increment: paso; position: relative; padding-left: 8.5mm; margin-bottom: 2.4mm; min-height: 6mm; }
+  .pasos li::before { content: counter(paso); position: absolute; left: 0; top: -.2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%;
+    background: var(--azul); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 8.6pt; display: flex; align-items: center; justify-content: center; }
+
+  /* imitación de los controles del sistema */
+  .btn { display: inline-flex; align-items: center; gap: 1.2mm; border-radius: 2mm; padding: .2mm 2.2mm; font-size: 8.4pt; font-weight: 500; white-space: nowrap;
+    border: 1px solid var(--borde); background: #fff; color: var(--tinta); vertical-align: baseline; line-height: 1.5; }
+  .btn.pri { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .btn.wa { background: var(--whatsapp); border-color: var(--whatsapp); color: #fff; }
+  .btn.fan { border-color: transparent; background: var(--fondo); color: var(--tinta-2); }
+  .btn svg { width: 3.2mm; height: 3.2mm; }
+  .ins { display: inline-block; border-radius: 99px; padding: 0 2mm; font-size: 7.8pt; font-weight: 600; white-space: nowrap; line-height: 1.6; }
+  .ins.ok { background: var(--ok-tinte); color: var(--ok); }
+  .ins.mal { background: var(--mal-tinte); color: var(--mal); }
+  .ins.aviso { background: var(--aviso-tinte); color: var(--aviso); }
+  .ins.neutro { background: var(--fondo); color: var(--tinta-2); border: 1px solid var(--borde); }
+  .campo { display: inline-block; border: 1px solid var(--borde); border-radius: 1.6mm; padding: 0 2mm; font-size: 8.4pt; background: #fff; color: var(--tinta-2); line-height: 1.6; white-space: nowrap; }
+
+  /* indicadores como los del Inicio */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.6mm; margin-bottom: 3mm; }
+  .kpi { border: 1px solid var(--borde); border-radius: 3mm; padding: 2.4mm 3mm; }
+  .kpi small { display: block; font-size: 7.6pt; color: var(--tinta-3); }
+  .kpi span { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 10.5pt; }
+
+  /* tablas */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 8.8pt; border: 1px solid var(--borde); border-radius: 3mm; overflow: hidden; margin-bottom: 4mm; }
+  th, td { padding: 1.6mm 2.6mm; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { background: var(--azul-tinte); color: var(--azul-oscuro); font-weight: 600; font-size: 8.2pt; }
+  td.c, th.c { text-align: center; }
+  .si { color: var(--ok); font-weight: 700; }
+  .no { color: var(--mudo); }
+  .parcial { color: var(--aviso); font-weight: 600; font-size: 8pt; }
+
+  /* índice */
+  .indice { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 8mm; }
+  .indice li { display: flex; gap: 2mm; align-items: baseline; break-inside: avoid; }
+  .indice li::after { content: ''; order: 2; flex: 1; border-bottom: 1px dotted var(--mudo); transform: translateY(-1mm); }
+  .indice li span { order: 3; font-weight: 600; color: var(--azul); }
+
+  /* par-chico: dos columnas desparejas · caja: cuenta de ejemplo */
+  .par-chico { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+  .par-chico > .tarjeta { margin-bottom: 0; }
+  .caja div { display: flex; justify-content: space-between; padding: .7mm 0; font-size: 9pt; color: var(--tinta-2); }
+  .caja div.total { border-top: 1px solid var(--borde); margin-top: 1mm; padding-top: 1.6mm; color: var(--tinta); font-weight: 600; }
+  .compacta td.c, .compacta th.c { padding-left: 1mm; padding-right: 1mm; white-space: nowrap; }
+  .compacta td, .compacta th { padding-top: 1.25mm; padding-bottom: 1.25mm; }
+
+  /* preguntas */
+  .faq { margin-bottom: 3.6mm; break-inside: avoid; }
+  .faq b { display: block; color: var(--azul-oscuro); margin-bottom: .6mm; }
+
+  /* ---------- portada ---------- */
+  .portada { padding: 0; display: flex; flex-direction: column; }
+  .portada .arriba { padding: 30mm 22mm 0; text-align: center; }
+  .portada .arriba img { width: 92mm; }
+  .portada .sucursal { margin-top: 5mm; font-size: 10.5pt; color: var(--tinta-3); letter-spacing: .02em; }
+  .portada .bloque { margin: 22mm 17mm 0; border-radius: 7mm; background: linear-gradient(135deg, var(--azul) 0%, var(--azul-oscuro) 100%); color: #fff; padding: 16mm 15mm 15mm; position: relative; overflow: hidden; }
+  .portada .bloque::after { content: ''; position: absolute; right: -18mm; top: -18mm; width: 62mm; height: 62mm; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .portada .bloque .etiqueta { display: inline-block; background: var(--amarillo); color: var(--azul-oscuro); font-weight: 700; font-size: 8.5pt; border-radius: 99px; padding: .8mm 3.4mm; letter-spacing: .06em; text-transform: uppercase; }
+  .portada .bloque h1 { font-size: 40pt; line-height: 1; margin: 6mm 0 3mm; font-weight: 700; }
+  .portada .bloque p { font-size: 12pt; color: rgba(255,255,255,.86); margin: 0; max-width: 125mm; }
+  .portada .datos { margin: 9mm 17mm 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .portada .datos div { border: 1px solid var(--borde); border-radius: 4mm; padding: 3.4mm 4mm; font-size: 8.4pt; color: var(--tinta-3); }
+  .portada .datos b { display: block; font-family: 'Outfit', sans-serif; font-size: 10.5pt; color: var(--tinta); font-weight: 600; margin-top: .6mm; }
+  .portada .firma { margin-top: auto; padding: 0 17mm 14mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8.4pt; color: var(--tinta-3); }
+  .portada .firma .nx { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 15pt; color: var(--azul-oscuro); letter-spacing: .02em; }
+  .nx i { color: var(--amarillo); font-style: normal; }
+
+  /* soporte */
+  .soporte { margin-top: 3mm; border-radius: 5mm; background: linear-gradient(135deg, var(--azul) 0%, var(--azul-oscuro) 100%); color: #fff; padding: 7mm 8mm; display: flex; gap: 6mm; align-items: center; }
+  .soporte h3 { color: #fff; font-size: 13pt; margin-bottom: 1.4mm; }
+  .soporte p { color: rgba(255,255,255,.88); margin: 0 0 1mm; }
+  .soporte .wa-num { display: inline-flex; align-items: center; gap: 1.6mm; margin-top: 2.4mm; background: #fff; color: var(--azul-oscuro);
+    border-radius: 99px; padding: 1mm 3.4mm; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 11pt; white-space: nowrap; }
+  .soporte .wa-num svg { width: 4mm; height: 4mm; color: var(--whatsapp); }
+  .soporte.abajo { position: absolute; left: 17mm; right: 17mm; bottom: 26mm; margin: 0; }
+  .soporte .nx { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 20pt; white-space: nowrap; }
+  /* vista de una sola página (manual-impreso.html#p3), para revisar */
+  .solo body { background: #fff; }
+  .solo .hoja { margin: 0; box-shadow: none; }
+  .solo .hoja:not(.ver) { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ===================== 1 · REPARTO Y VENTAS POR DÍA ===================== -->
+<section class="hoja">
+  <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Novedades del sistema</b>Diciembre 2026 · se suma al manual versión 3</div><div class="seccion">Ventas y repartos</div></div>
+
+  <h2>Novedades: ventas y repartos</h2>
+  <div class="bajada">Lo que se agregó después del manual versión 3. Guardá esta hoja junto al manual.</div>
+
+  <div class="tarjeta">
+    <h3>Reparto: pago a definir <span class="menu">Menú Ventas y repartos</span></h3>
+    <p>Para lo que sale al reparto cuando todavía <b>no se sabe cómo va a pagar el cliente</b>.</p>
+    <ol class="pasos">
+      <li>Armá la venta como siempre y en la forma de pago elegí <span class="btn">A definir</span>. Lo puede hacer cualquiera que vende.</li>
+      <li>La venta queda hecha: <b>baja el stock</b> y sale el comprobante, que dice "A definir en la entrega". Todavía <b>no entra en la caja ni en la cuenta corriente</b>.</li>
+      <li>Cuando vuelve el reparto, en Ventas aparece la lista <b>Pagos a definir</b>, con las ventas pendientes de cualquier día. Tocá <span class="btn pri">Cargar pago</span> y elegí cómo pagó.</li>
+    </ol>
+  </div>
+
+  <div class="tarjeta">
+    <h3>Qué pasa al cargar el pago <span class="menu">Lorenzo, Thiago y Patricia</span></h3>
+    <table style="margin-bottom:2mm">
+      <tr><td style="width:36mm"><b>Efectivo</b></td><td>Entra en la caja que esté abierta en ese momento, aunque la venta sea de otro día. Con la caja cerrada, se suma a lo que propone la próxima apertura.</td></tr>
+      <tr><td><b>Transferencia</b></td><td>Queda anotada aparte: no pasa por el cajón.</td></tr>
+      <tr><td><b>Cuenta corriente</b></td><td>Se suma a la deuda del cliente y vence contando desde el día de la venta. Si la venta no tenía cliente, hay que elegirlo.</td></tr>
+    </table>
+    <p class="chico">No pide motivo y no tiene límite de días. En Liceo lo carga Lorenzo. El número, la fecha, los precios y el stock de la venta no cambian.</p>
+  </div>
+
+  <div class="consejo"><b>Para tener en cuenta.</b> Mientras no se cargue el pago, esa plata no está en la caja: la Caja diaria avisa cuántas ventas hay a definir y cuánto suman. Si el cliente no quiso la mercadería, la venta se <b>anula</b> (Lorenzo o Thiago) y el stock vuelve. Si después de cargar el pago hay que cambiarlo, se usa <b>Corregir</b>.</div>
+
+  <div class="tarjeta">
+    <h3>Ventas día por día <span class="menu">Menú Ventas y repartos</span></h3>
+    <p>En la lista de ventas, al tocar <span class="btn">7 días</span> o <span class="btn">30 días</span> aparece <b>un cuadro por cada día</b>, con el total vendido y la cantidad de ventas.</p>
+    <p><b>Tocá un día</b> para ver solo sus ventas y sus totales; tocalo de nuevo para volver a todos. Con el <b>calendario</b> de al lado se elige cualquier día anterior. <span class="btn">Excel</span> descarga lo que se está viendo.</p>
+  </div>
+
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">1</div></div>
+</section>
+
+<!-- ===================== 2 · CAJA: RETIRO AL CERRAR ===================== -->
+<section class="hoja par">
+  <div class="cabecera"><img src="logo.webp" alt=""><div class="doc"><b>Novedades del sistema</b>Diciembre 2026 · se suma al manual versión 3</div><div class="seccion">Caja diaria</div></div>
+
+  <h2>Novedades: retiro al cerrar la caja</h2>
+  <div class="bajada">Al cerrar se anota cuánto queda y cuánto se retira. Así la caja no abre con plata que ya no está.</div>
+
+  <div class="par-chico">
+    <div class="tarjeta">
+      <h3>Cómo se cierra ahora <span class="menu">Menú Caja diaria</span></h3>
+      <ol class="pasos">
+        <li>Tocá <span class="btn pri">Cerrar caja</span> y escribí el <b>efectivo contado</b>: todo lo que hay en el cajón, incluido el cambio.</li>
+        <li>El sistema dice si sobra o falta. Si hay diferencia, pide una nota.</li>
+        <li>Escribí el <b>efectivo que queda en la caja</b>: lo que se deja para abrir mañana. El sistema muestra cuánto <b>se retira</b>. Si se retira todo, poné 0.</li>
+        <li>Al otro día, al abrir, el sistema propone <b>lo que quedó</b>, no todo lo contado.</li>
+      </ol>
+    </div>
+    <div class="tarjeta gris caja">
+      <h3>Un cierre de ejemplo</h3>
+      <div><span>Tiene que haber</span><span>$ 236.690</span></div>
+      <div><span>Efectivo contado</span><span>$ 236.690</span></div>
+      <div><span>Diferencia</span><span><span class="ins ok">Sin diferencia</span></span></div>
+      <div><span>Queda en la caja</span><span>$ 30.000</span></div>
+      <div class="total"><span>Se retiran</span><span>$ 206.690</span></div>
+      <p class="chico" style="margin-top:2.4mm">Los números son un ejemplo. Al día siguiente la caja abre con $ 30.000.</p>
+    </div>
+  </div>
+
+  <div class="consejo"><b>Contá siempre la plata.</b> El efectivo contado es lo que hay de verdad en el cajón. Si se copia el número que muestra el sistema, la caja nunca va a decir si sobra o falta.</div>
+
+  <div class="dos fila">
+    <div class="tarjeta">
+      <h3>Quién anota el retiro</h3>
+      <p>Quien cierra la caja: <b>Lorenzo, Thiago o Patricia</b> en Alta Córdoba y Lorenzo en Liceo. Queda guardado con el cierre.</p>
+      <p class="chico">En <b>Cajas anteriores</b> (Lorenzo y Thiago) y en el Excel figuran lo contado, lo retirado y lo que quedó.</p>
+    </div>
+    <div class="tarjeta">
+      <h3>Retiros durante el día <span class="menu">Lorenzo y Thiago</span></h3>
+      <p>Si se saca plata antes de cerrar, se carga en <span class="btn">Sale plata</span>, con el motivo. Así la cuenta del cierre da bien.</p>
+      <p class="chico">Lo que ya se cargó en Gastos no se carga también acá.</p>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h3>El primer cierre con esta novedad</h3>
+    <p>Si de la caja se retiró plata que nunca se cargó, el primer cierre va a mostrar que <b>falta efectivo</b>. Es una sola vez:</p>
+    <ol class="pasos">
+      <li>Contá lo que hay de verdad y escribilo.</li>
+      <li>En la nota poné qué pasó, por ejemplo "retiros anteriores sin cargar".</li>
+      <li>Escribí lo que queda en la caja y cerrá. Desde ese día la caja abre con lo que quedó.</li>
+    </ol>
+  </div>
+
+  <div class="pie"><div class="marca">Desarrollado por <b>NEXUSS</b> Agencia Digital · nexuss.com.ar</div><div class="num">2</div></div>
+</section>
+
+</body>
+</html>
