@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { coincide } from '@/lib/buscar'
 import { Link } from 'react-router-dom'
 import { Plus, Search, TrendingUp, ListTree, ListChecks, Pencil, History, PackagePlus, EyeOff, Eye } from 'lucide-react'
-import { AjusteStock } from '@/modulos/stock/AjusteStock'
+import { AjusteStock, type Sentido } from '@/modulos/stock/AjusteStock'
 import { diasHasta, fecha } from '@/lib/formato'
 import { usePerfil } from '@/app/AuthProvider'
 import { useSucursal } from '@/app/Sucursal'
@@ -41,7 +41,7 @@ export function Productos() {
   const [estado, setEstado] = useState<Estado>('activos')
   const [soloAvisos, setSoloAvisos] = useState(false)
   const [editando, setEditando] = useState<ProductoVista | 'nuevo' | null>(null)
-  const [ajustando, setAjustando] = useState<ProductoVista | null>(null)
+  const [ajustando, setAjustando] = useState<{ producto: ProductoVista; sentido: Sentido } | null>(null)
   const [aumento, setAumento] = useState(false)
   const ajusta = puede(perfil.rol, 'ajustar_stock')
 
@@ -192,7 +192,7 @@ export function Productos() {
                 </thead>
                 <tbody>
                   {filtrados.map((p) => (
-                    <Fila key={p.id} p={p} veCostos={veCostos} veGanancias={veGanancias} edita={edita} onEditar={() => setEditando(p)} onAjustar={ajusta ? () => setAjustando(p) : undefined} avisar={avisar} />
+                    <Fila key={p.id} p={p} veCostos={veCostos} veGanancias={veGanancias} edita={edita} onEditar={() => setEditando(p)} onAjustar={ajusta ? () => setAjustando({ producto: p, sentido: 'sale' }) : undefined} avisar={avisar} />
                   ))}
                 </tbody>
               </Tabla>
@@ -227,8 +227,16 @@ export function Productos() {
         )}
       </Panel>
 
-      {editando && <FormularioProducto producto={editando === 'nuevo' ? null : editando} onCerrar={() => setEditando(null)} onAjustar={ajusta ? (p) => { setEditando(null); setAjustando(p) } : undefined} />}
-      {ajustando && <AjusteStock producto={ajustando} onCerrar={() => setAjustando(null)} />}
+      {editando && (
+        <FormularioProducto
+          key={editando === 'nuevo' ? 'nuevo' : editando.id}
+          producto={editando === 'nuevo' ? null : editando}
+          onCerrar={() => setEditando(null)}
+          onAbrir={setEditando}
+          onAjustar={ajusta ? (p, sentido = 'sale') => { setEditando(null); setAjustando({ producto: p, sentido }) } : undefined}
+        />
+      )}
+      {ajustando && <AjusteStock producto={ajustando.producto} sentidoInicial={ajustando.sentido} onCerrar={() => setAjustando(null)} />}
       {aumento && <AumentoMasivo onCerrar={() => setAumento(false)} />}
     </>
   )

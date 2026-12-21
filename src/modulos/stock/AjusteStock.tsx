@@ -9,9 +9,9 @@ import { mensajeError } from '@/modulos/productos/api'
 import { enSucursal } from '@/modulos/productos/stock'
 import { useAjustarStock, useLotes } from './api'
 
-type Sentido = 'sale' | 'entra'
+export type Sentido = 'sale' | 'entra'
 
-export function AjusteStock({ producto: original, onCerrar }: { producto: ProductoVista; onCerrar: () => void }) {
+export function AjusteStock({ producto: original, onCerrar, sentidoInicial = 'sale' }: { producto: ProductoVista; onCerrar: () => void; sentidoInicial?: Sentido }) {
   const avisar = useAvisar()
   const ajustar = useAjustarStock()
   const { sucursales } = useSucursal()
@@ -19,7 +19,7 @@ export function AjusteStock({ producto: original, onCerrar }: { producto: Produc
   const producto = enSucursal(original, sucursalId)
   const lotes = useLotes(sucursalId ? producto.id : null, sucursalId)
 
-  const [sentido, setSentido] = useState<Sentido>('sale')
+  const [sentido, setSentido] = useState<Sentido>(sentidoInicial)
   const [cantidad, setCantidad] = useState('1')
   const [motivo, setMotivo] = useState<MotivoAjuste>('conteo')
   const [nota, setNota] = useState('')

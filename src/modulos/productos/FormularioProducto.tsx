@@ -1,15 +1,17 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useSucursal } from '@/app/Sucursal'
 import { Modal } from '@/componentes/Modal'
-import { Aviso, Boton, Campo, Entrada, Selector, Tabla, Vacio } from '@/componentes/ui'
+import { Aviso, Boton, Campo, Entrada, Insignia, Selector, Tabla, Vacio } from '@/componentes/ui'
 import { useAvisar } from '@/componentes/Toast'
 import { pesos, porcentaje, fecha, fechaHora, aPesos } from '@/lib/formato'
 import { etiquetaUnidad, type ProductoVista, type UnidadVenta } from '@/tipos/supabase'
 import { useLotes, useMovimientos } from '@/modulos/stock/api'
 import { TablaMovimientos } from '@/modulos/stock/Movimientos'
-import { useCategorias, useGuardarProducto, useHistorialPrecios, useMarcas, useProveedores, useGuardarItemLista, mensajeError, type DatosProducto } from './api'
+import type { Sentido } from '@/modulos/stock/AjusteStock'
+import { useCategorias, useGuardarProducto, useHistorialPrecios, useMarcas, useProductos, useProveedores, useGuardarItemLista, mensajeError, type DatosProducto } from './api'
+import { productosParecidos } from './parecidos'
 import { calcularPrecio } from './precios'
 
 type Modo = 'porcentaje' | 'manual'
@@ -17,11 +19,14 @@ type Modo = 'porcentaje' | 'manual'
 export function FormularioProducto({
   producto,
   onCerrar,
+  onAbrir,
   onAjustar,
 }: {
   producto: ProductoVista | null
   onCerrar: () => void
-  onAjustar?: (p: ProductoVista) => void
+  /** Deja este formulario y abre otro producto ya cargado. */
+  onAbrir?: (p: ProductoVista) => void
+  onAjustar?: (p: ProductoVista, sentido?: Sentido) => void
 }) {
   const avisar = useAvisar()
   const sucursal = useSucursal()
@@ -29,6 +34,7 @@ export function FormularioProducto({
   const marcas = useMarcas()
   const proveedores = useProveedores()
   const guardar = useGuardarProducto()
+  const cargados = useProductos()
   const nuevaCategoria = useGuardarItemLista('categorias')
   const nuevaMarca = useGuardarItemLista('marcas')
   const nuevoProveedor = useGuardarItemLista('proveedores')
@@ -65,6 +71,9 @@ export function FormularioProducto({
   const lotes = useLotes(pestana === 'stock' ? (producto?.id ?? null) : null, sucursal.id)
   const [error, setError] = useState<string | null>(null)
 
+  // Al cargar uno nuevo, se muestran los que ya existen con ese nombre para no repetirlos.
+  const parecidos = useMemo(() => (producto ? null : productosParecidos(f.nombre, cargados.data ?? [])), [producto, f.nombre, cargados.data])
+
   const set = <K extends keyof DatosProducto>(k: K, v: DatosProducto[K]) => setF((prev) => ({ ...prev, [k]: v }))
 
   const precio = calcularPrecio(f.costo_actual, f.margen_pct, modo === 'manual' ? f.precio_manual : null, redondeo.data ?? 10)
@@ -90,6 +99,7 @@ export function FormularioProducto({
     e.preventDefault()
     setError(null)
     if (!f.nombre.trim()) return setError('Escribí el nombre del producto.')
+    if (parecidos?.igual) return setError(`${parecidos.igual.nombre} ya está cargado${parecidos.igual.activo ? '' : ', desactivado'}. Usalo desde la lista de arriba en vez de cargarlo de nuevo.`)
     if (f.unidades_por_bulto < 1) return setError('Las unidades por bulto tienen que ser 1 o más.')
     if (modo === 'manual' && (f.precio_manual == null || f.precio_manual < 0)) return setError('Escribí el precio de venta.')
     if (especial != null && especial < 0) return setError('El precio especial no puede ser negativo.')
@@ -213,8 +223,54 @@ export function FormularioProducto({
         <form id="form-producto" onSubmit={enviar} className="flex flex-col gap-4">
           <div className="grid gap-3 md:grid-cols-2">
             <Campo etiqueta="Nombre" className="md:col-span-2">
-              <Entrada value={f.nombre} onChange={(e) => set('nombre', e.target.value)} placeholder="Coca-Cola 2,25 L" autoFocus required />
+              <Entrada value={f.nombre} onChange={(e) => set('nombre', e.target.value)} placeholder="Coca-Cola 2,25 L" autoFocus required autoComplete="off" />
             </Campo>
+            {parecidos && parecidos.lista.length > 0 && (
+              <div className="md:col-span-2 -mt-1 rounded-xl border border-borde bg-fondo/60 p-3" role="region" aria-label="Productos ya cargados con ese nombre">
+                <div className="mb-2 text-sm font-semibold">
+                  {parecidos.igual ? 'Este producto ya está cargado' : 'Ya cargados con ese nombre'}
+                </div>
+                {parecidos.igual && (
+                  <div className="mb-2">
+                    <Aviso tono="aviso">
+                      No lo cargues de nuevo.{' '}
+                      {parecidos.igual.activo
+                        ? onAjustar ? 'Si llegó mercadería, tocá Sumar stock.' : 'Abrilo para ver sus datos.'
+                        : 'Está desactivado: abrilo y marcá Producto activo.'}
+                    </Aviso>
+                  </div>
+                )}
+                <ul className="flex flex-col divide-y divide-[#F0F0F3]">
+                  {parecidos.lista.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2 first:pt-0 last:pb-0">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium">
+                          <span>{p.nombre}</span>
+                          {p.id === parecidos.igual?.id && <Insignia tono="aviso">Mismo nombre</Insignia>}
+                          {!p.activo && <Insignia>Desactivado</Insignia>}
+                        </div>
+                        <div className="text-[13px] text-tinta-2">
+                          Stock{sucursal.id ? ` en ${sucursal.nombre}` : ''}: <b className="text-tinta">{p.stock_actual}</b> {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · {pesos(p.precio_venta)}
+                        </div>
+                      </div>
+                      <div className="flex gap-1.5">
+                        {onAjustar && p.activo && (
+                          <Boton chico type="button" variante={p.id === parecidos.igual?.id ? 'primario' : undefined} onClick={() => onAjustar(p, 'entra')}>
+                            Sumar stock
+                          </Boton>
+                        )}
+                        {onAbrir && (
+                          <Boton chico type="button" onClick={() => onAbrir(p)}>
+                            Abrir
+                          </Boton>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {parecidos.resto > 0 && <div className="mt-2 text-[13px] text-mudo">Y {parecidos.resto} más. Seguí escribiendo para acotar.</div>}
+              </div>
+            )}
             <Campo etiqueta="Categoría">
               <div className="flex gap-1.5">
                 <Selector className="flex-1" value={f.categoria_id ?? ''} onChange={(e) => set('categoria_id', e.target.value || null)}>
