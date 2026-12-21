@@ -30,7 +30,9 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 | Compras, traslados y carga inicial de stock | Sí | No | No | No |
 | Cargar gastos | Sí | Sí | Sí (ve los que cargó) | No |
 | Anular gastos y editar categorías | Sí | Sí | No | No |
-| Abrir y cerrar la caja | Sí | Sí | Sí | No |
+| Abrir y cerrar la caja, y anotar lo que se retira al cerrar | Sí | Sí | Sí | No |
+| Vender con el pago **a definir** | Sí | Sí | Sí | Sí |
+| Cargar el pago de una venta a definir | Sí | Sí | Sí | No |
 | Cargar entradas y salidas de caja, ver cajas anteriores | Sí | Sí | No | No |
 | Ver la caja abierta | Sí | Sí | Sí | Sí |
 | Anular ventas y corregir la forma de pago | Cualquiera | Solo las del día | No | No |
@@ -116,6 +118,22 @@ El resto del equipo ve los precios como siempre y no los puede cambiar. Si hace 
 ### Clientes de cuenta corriente
 
 Si elegís un cliente marcado como **cuenta corriente**, la forma de pago pasa sola a cuenta corriente. Si igual elegís efectivo o transferencia, al confirmar el sistema pregunta: **Va a la cuenta corriente** o **Sí, pagó con efectivo**. Así no queda como contado una venta que iba a la cuenta.
+
+### Ventas del reparto: pago a definir
+
+Cuando la mercadería sale al reparto y todavía no se sabe cómo va a pagar el cliente, elegí **A definir** como forma de pago. Lo puede hacer cualquiera que vende.
+
+- La venta queda hecha: **baja el stock** y sale el **comprobante**, que dice "A definir en la entrega".
+- **No entra en la caja ni en la cuenta corriente** hasta que se cargue cómo pagó.
+- Mientras tanto aparece en **Pagos a definir**, arriba de la lista de ventas, con las de cualquier día. En **Caja diaria** hay un aviso con cuántas son y cuánto suman.
+
+Cuando vuelve el reparto, quien maneja la caja (Lorenzo, Thiago o Patricia; en Liceo, Lorenzo) toca **Cargar pago** y elige:
+
+- **Efectivo**: entra en la caja que esté abierta en ese momento, aunque la venta sea de otro día. Si la caja está cerrada, se suma a lo que propone la próxima apertura.
+- **Transferencia**: queda anotada aparte, no pasa por el cajón.
+- **Cuenta corriente**: se suma a la deuda del cliente. El plazo corre desde el día de la venta. Si la venta no tenía cliente, hay que elegirlo.
+
+No pide motivo y no tiene límite de días. Si el cliente no quiso la mercadería, la venta se **anula** (Lorenzo o Thiago) y el stock vuelve. Si después de cargar el pago hay que cambiarlo, se usa **Corregir**.
 
 ### Corregir la forma de pago
 
@@ -220,10 +238,15 @@ Menú **Caja diaria**. Hay una caja por sucursal: el efectivo que cobra cada per
 1. **Abrir la caja** (Lorenzo, o Thiago y Patricia en Alta Córdoba): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.
 2. Durante el día se suman solos las **ventas** y los **cobros** en efectivo, y se restan los **gastos** en efectivo. Las transferencias y las ventas en cuenta corriente se muestran aparte, porque no pasan por el cajón.
 3. **Entra plata** y **Sale plata** (Lorenzo y Thiago): para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.
-4. **Cerrar caja**: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota.
+4. **Cerrar caja**: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota. Después escribí el **efectivo que queda en la caja** para abrir mañana: el resto es lo que **se retira**, y queda anotado. Si se retira todo, poné 0.
 
-Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día. En **Cajas anteriores** (Lorenzo y Thiago) están las cajas cerradas, con sus movimientos, la diferencia y la nota, y se descargan con **Excel**.
+Al día siguiente, al abrir, el sistema propone **lo que quedó** (lo contado menos lo retirado), no todo lo que se había contado.
 
+Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día. En **Cajas anteriores** (Lorenzo y Thiago) están las cajas cerradas, con sus movimientos, lo contado, lo retirado, lo que quedó, la diferencia y la nota, y se descargan con **Excel**.
+
+- **Contá siempre la plata** antes de escribir el efectivo contado. Si se copia el número que muestra el sistema, la caja nunca va a mostrar si sobra o falta.
+- **Retirar plata durante el día** (no al cerrar) se carga en **Sale plata** (Lorenzo y Thiago).
+- Las **ventas con el pago a definir** no están en la caja: entran cuando se les carga el pago.
 - **Con la caja cerrada** se puede vender y cobrar igual: aparece un aviso. Ese efectivo no queda en ninguna caja, pero el sistema lo suma a lo que propone en la próxima apertura.
 - **Anular una venta en efectivo** de otro día resta de la caja de hoy, porque se devuelve la plata. Si no se devolvió nada, cargá el mismo importe en **Entra plata** con el motivo.
 - **Corregir la forma de pago** de una venta de otro día no mueve la caja de hoy.
@@ -280,6 +303,10 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 **El precio me dio raro.** Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).
 
 **Cargué como contado una venta que era de cuenta corriente.** En la lista de ventas tocá **Corregir** debajo de la forma de pago (Lorenzo cualquier venta, Thiago las del día). No hace falta anularla.
+
+**El reparto salió y no sé cómo va a pagar el cliente.** Cargá la venta con **A definir**. Cuando vuelva, en Ventas → **Pagos a definir** tocá **Cargar pago** y elegí cómo pagó.
+
+**La caja abre todos los días con mucha plata que ya no está.** Al cerrar, escribí en **Efectivo que queda en la caja** solo lo que se deja. Lo demás queda anotado como retirado y al otro día el sistema propone lo que quedó.
 
 **Cerré la caja y me olvidé una venta.** Cargá la venta igual. Si ya abriste otra caja, entra en esa; si no, se tiene en cuenta en la próxima apertura.
 

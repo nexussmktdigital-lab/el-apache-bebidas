@@ -146,7 +146,21 @@
 <td align="center">No</td>
 </tr>
 <tr>
-<td>Abrir y cerrar la caja</td>
+<td>Abrir y cerrar la caja, y anotar lo que se retira al cerrar</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Vender con el pago <strong>a definir</strong></td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+<td align="center">Sí</td>
+</tr>
+<tr>
+<td>Cargar el pago de una venta a definir</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
 <td align="center">Sí</td>
@@ -249,6 +263,20 @@
 <p>El resto del equipo ve los precios como siempre y no los puede cambiar. Si hace falta un precio distinto, la venta la carga Lorenzo.</p>
 <h3>Clientes de cuenta corriente</h3>
 <p>Si elegís un cliente marcado como <strong>cuenta corriente</strong>, la forma de pago pasa sola a cuenta corriente. Si igual elegís efectivo o transferencia, al confirmar el sistema pregunta: <strong>Va a la cuenta corriente</strong> o <strong>Sí, pagó con efectivo</strong>. Así no queda como contado una venta que iba a la cuenta.</p>
+<h3>Ventas del reparto: pago a definir</h3>
+<p>Cuando la mercadería sale al reparto y todavía no se sabe cómo va a pagar el cliente, elegí <strong>A definir</strong> como forma de pago. Lo puede hacer cualquiera que vende.</p>
+<ul>
+<li>La venta queda hecha: <strong>baja el stock</strong> y sale el <strong>comprobante</strong>, que dice &quot;A definir en la entrega&quot;.</li>
+<li><strong>No entra en la caja ni en la cuenta corriente</strong> hasta que se cargue cómo pagó.</li>
+<li>Mientras tanto aparece en <strong>Pagos a definir</strong>, arriba de la lista de ventas, con las de cualquier día. En <strong>Caja diaria</strong> hay un aviso con cuántas son y cuánto suman.</li>
+</ul>
+<p>Cuando vuelve el reparto, quien maneja la caja (Lorenzo, Thiago o Patricia; en Liceo, Lorenzo) toca <strong>Cargar pago</strong> y elige:</p>
+<ul>
+<li><strong>Efectivo</strong>: entra en la caja que esté abierta en ese momento, aunque la venta sea de otro día. Si la caja está cerrada, se suma a lo que propone la próxima apertura.</li>
+<li><strong>Transferencia</strong>: queda anotada aparte, no pasa por el cajón.</li>
+<li><strong>Cuenta corriente</strong>: se suma a la deuda del cliente. El plazo corre desde el día de la venta. Si la venta no tenía cliente, hay que elegirlo.</li>
+</ul>
+<p>No pide motivo y no tiene límite de días. Si el cliente no quiso la mercadería, la venta se <strong>anula</strong> (Lorenzo o Thiago) y el stock vuelve. Si después de cargar el pago hay que cambiarlo, se usa <strong>Corregir</strong>.</p>
 <h3>Corregir la forma de pago</h3>
 <p>Si una venta quedó con la forma de pago equivocada, no hace falta anularla. En la lista de ventas, debajo de la forma de pago, tocá <strong>Corregir</strong>, elegí la correcta y escribí el motivo. Si la venta no es de hoy, primero tocá <strong>7 días</strong> o <strong>30 días</strong>.</p>
 <ul>
@@ -328,10 +356,14 @@
 <li><strong>Abrir la caja</strong> (Lorenzo, o Thiago y Patricia en Alta Córdoba): contá el efectivo que hay y escribilo. El sistema propone lo que tendría que haber según el último cierre; si contaste otra cosa, corregilo.</li>
 <li>Durante el día se suman solos las <strong>ventas</strong> y los <strong>cobros</strong> en efectivo, y se restan los <strong>gastos</strong> en efectivo. Las transferencias y las ventas en cuenta corriente se muestran aparte, porque no pasan por el cajón.</li>
 <li><strong>Entra plata</strong> y <strong>Sale plata</strong> (Lorenzo y Thiago): para lo que no es venta, cobro ni gasto, como traer cambio, un retiro o un pago a un proveedor. Siempre con motivo. Un gasto ya cargado en Gastos no se carga también acá.</li>
-<li><strong>Cerrar caja</strong>: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota.</li>
+<li><strong>Cerrar caja</strong>: contá todo el efectivo y escribilo. El sistema muestra si sobra o falta. Si hay diferencia, pide una nota. Después escribí el <strong>efectivo que queda en la caja</strong> para abrir mañana: el resto es lo que <strong>se retira</strong>, y queda anotado. Si se retira todo, poné 0.</li>
 </ol>
-<p>Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día. En <strong>Cajas anteriores</strong> (Lorenzo y Thiago) están las cajas cerradas, con sus movimientos, la diferencia y la nota, y se descargan con <strong>Excel</strong>.</p>
+<p>Al día siguiente, al abrir, el sistema propone <strong>lo que quedó</strong> (lo contado menos lo retirado), no todo lo que se había contado.</p>
+<p>Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiempo, se abre otra el mismo día. En <strong>Cajas anteriores</strong> (Lorenzo y Thiago) están las cajas cerradas, con sus movimientos, lo contado, lo retirado, lo que quedó, la diferencia y la nota, y se descargan con <strong>Excel</strong>.</p>
 <ul>
+<li><strong>Contá siempre la plata</strong> antes de escribir el efectivo contado. Si se copia el número que muestra el sistema, la caja nunca va a mostrar si sobra o falta.</li>
+<li><strong>Retirar plata durante el día</strong> (no al cerrar) se carga en <strong>Sale plata</strong> (Lorenzo y Thiago).</li>
+<li>Las <strong>ventas con el pago a definir</strong> no están en la caja: entran cuando se les carga el pago.</li>
 <li><strong>Con la caja cerrada</strong> se puede vender y cobrar igual: aparece un aviso. Ese efectivo no queda en ninguna caja, pero el sistema lo suma a lo que propone en la próxima apertura.</li>
 <li><strong>Anular una venta en efectivo</strong> de otro día resta de la caja de hoy, porque se devuelve la plata. Si no se devolvió nada, cargá el mismo importe en <strong>Entra plata</strong> con el motivo.</li>
 <li><strong>Corregir la forma de pago</strong> de una venta de otro día no mueve la caja de hoy.</li>
@@ -371,6 +403,8 @@
 <p><strong>Un cliente me pagó por transferencia parte de la deuda.</strong> Cuentas corrientes → Registrar pago → importe, &quot;Transferencia&quot;, nota.</p>
 <p><strong>El precio me dio raro.</strong> Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).</p>
 <p><strong>Cargué como contado una venta que era de cuenta corriente.</strong> En la lista de ventas tocá <strong>Corregir</strong> debajo de la forma de pago (Lorenzo cualquier venta, Thiago las del día). No hace falta anularla.</p>
+<p><strong>El reparto salió y no sé cómo va a pagar el cliente.</strong> Cargá la venta con <strong>A definir</strong>. Cuando vuelva, en Ventas → <strong>Pagos a definir</strong> tocá <strong>Cargar pago</strong> y elegí cómo pagó.</p>
+<p><strong>La caja abre todos los días con mucha plata que ya no está.</strong> Al cerrar, escribí en <strong>Efectivo que queda en la caja</strong> solo lo que se deja. Lo demás queda anotado como retirado y al otro día el sistema propone lo que quedó.</p>
 <p><strong>Cerré la caja y me olvidé una venta.</strong> Cargá la venta igual. Si ya abriste otra caja, entra en esa; si no, se tiene en cuenta en la próxima apertura.</p>
 <p><strong>Un cliente de Alta Córdoba compra o paga en Liceo.</strong> Se carga donde está: la venta baja el stock de esa sucursal y el efectivo entra en su caja. La deuda es una sola y en la ficha del cliente se ve dónde fue cada movimiento.</p>
 <p><strong>No encuentro una venta o un gasto (Lorenzo).</strong> Fijate qué sucursal tenés elegida arriba a la derecha, o poné <strong>Todas</strong>.</p>
