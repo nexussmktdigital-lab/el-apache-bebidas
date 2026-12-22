@@ -560,6 +560,11 @@ export function Ventas() {
                   <td className="whitespace-nowrap">
                     {fechaHora(v.fecha)}
                     <small className="block text-mudo">N.º {v.numero}</small>
+                    {v.estado === 'confirmada' && (
+                      <button type="button" className="mt-0.5 flex items-center gap-1 text-[12px] font-semibold text-azul hover:underline" onClick={() => setComprobante(v.id)} title="Abrir el comprobante para imprimirlo de nuevo">
+                        <Printer size={12} /> Reimprimir
+                      </button>
+                    )}
                   </td>
                   {todas && <td className="whitespace-nowrap">{v.sucursal}</td>}
                   <td>{v.cliente ?? <Insignia tono="neutro">Sin cliente</Insignia>}</td>
@@ -586,7 +591,7 @@ export function Ventas() {
                   {veCostos && <td className="text-right">{v.estado === 'anulada' ? '—' : pesos(v.ganancia)}</td>}
                   <td className="whitespace-nowrap text-tinta-2">{v.usuario ?? '—'}</td>
                   <td className="text-right whitespace-nowrap">
-                    <Boton chico onClick={() => setComprobante(v.id)} title="Comprobante"><Printer size={14} /></Boton>{' '}
+                    <Boton chico onClick={() => setComprobante(v.id)} title="Ver el comprobante y reimprimirlo" aria-label={`Comprobante de la venta N.º ${v.numero}`}><Printer size={14} /></Boton>{' '}
                     {anula && v.estado === 'confirmada' && (
                       <Boton chico variante="fantasma" onClick={() => setAnulando(v)} title="Anular venta"><XCircle size={14} /></Boton>
                     )}
