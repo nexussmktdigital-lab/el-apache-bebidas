@@ -321,6 +321,8 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 
 **Hay un producto cargado dos veces.** No se borra: en Productos y stock dejá el que tiene stock y ventas, y tocá el ojo en el otro para desactivarlo. Si el repetido tiene stock, primero pasalo al bueno con Ajustar stock. Al cargar uno nuevo, el sistema avisa si ya existe.
 
+**Se trabó la impresora y el comprobante no salió.** En Ventas y repartos, buscá la venta en la lista de abajo (Ventas de hoy) y tocá **Reimprimir**, debajo del número. Se abre el mismo comprobante para imprimirlo otra vez. Lo puede hacer cualquiera que vende; no se carga la venta de nuevo.
+
 **Un producto dejó de venderse o es de temporada.** Tocá el ojo en su fila para desactivarlo. No se borra: conserva su historial y se vuelve a activar cuando haga falta.
 
 **¿Se pierden los datos si se corta la luz o internet?** No. Todo se guarda en el servidor en el momento; nada queda solo en la computadora. Lo que no se llegó a confirmar, no se guardó.
