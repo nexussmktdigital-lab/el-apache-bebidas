@@ -88,6 +88,12 @@ export function Ventas() {
       .slice(0, 12)
   }, [productos.data, busqueda])
 
+  // Sucursal sin nada de stock: no se puede agregar ningún producto y hay que decir por qué.
+  // Le pasa a quien elige sucursal y quedó parado en una que todavía no tiene mercadería.
+  const activos = useMemo(() => (productos.data ?? []).filter((p) => p.activo), [productos.data])
+  const sinStockAca = sucursal.id !== null && activos.length > 0 && activos.every((p) => p.stock_actual <= 0)
+  const conStock = sucursal.sucursales.filter((s) => s.id !== sucursal.id && activos.some((p) => (p.stocks[s.id]?.actual ?? 0) > 0))
+
   const enCarrito = (id: string) => carrito.find((r) => r.producto.id === id)?.cantidad ?? 0
   const clienteSel = clientes.data?.find((c) => c.id === clienteId) ?? null
   // Cliente con precio especial: se usa el precio especial del producto, si lo tiene.
@@ -261,6 +267,27 @@ export function Ventas() {
       {todas ? <PedirSucursal titulo="Nueva venta" para="vender" /> : (
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[2fr_1fr]">
         <Panel titulo={sucursal.elige ? `Nueva venta · ${sucursal.nombre}` : 'Nueva venta'}>
+          {sinStockAca && (
+            <div className="mb-3" role="alert">
+              <Aviso tono="aviso">
+                <b>{sucursal.nombre} no tiene stock cargado</b>, por eso no se puede agregar ningún producto a la venta.{' '}
+                {sucursal.elige && conStock.length > 0 ? (
+                  <>
+                    Si querías vender en otra sucursal, cambiala acá:
+                    <span className="mt-2 flex flex-wrap gap-2">
+                      {conStock.map((s) => (
+                        <Boton key={s.id} type="button" variante="primario" onClick={() => { setCarrito([]); sucursal.elegir(s.id) }}>
+                          Vender en {s.nombre}
+                        </Boton>
+                      ))}
+                    </span>
+                  </>
+                ) : (
+                  'Se va a poder vender cuando Lorenzo cargue la mercadería, con una compra o un traslado.'
+                )}
+              </Aviso>
+            </div>
+          )}
           <form onSubmit={buscarEnter} className="relative">
             <Search size={16} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-mudo" />
             <Entrada
@@ -292,7 +319,9 @@ export function Ventas() {
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{p.nombre}</div>
                     <div className="text-xs text-tinta-3">
-                      {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} · quedan {p.stock_actual - enCarrito(p.id)}<OtrasSucursales p={p} />
+                      {etiquetaUnidad(p.unidad_venta, p.unidades_por_bulto)} ·{' '}
+                      {p.stock_actual <= 0 ? <b className="font-semibold text-mal">sin stock en {sucursal.nombre}</b> : <>quedan {p.stock_actual - enCarrito(p.id)}</>}
+                      <OtrasSucursales p={p} />
                     </div>
                   </div>
                   <PrecioRenglon p={p} especial={esEspecial(p)} />
