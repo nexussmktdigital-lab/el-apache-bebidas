@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { guardarFormato, leerFormato } from './formatoComprobante'
+import { guardarFormato, leerFormato, paginaTicket } from './formatoComprobante'
 
 function almacen(inicial: Record<string, string> = {}) {
   const datos = { ...inicial }
@@ -28,5 +28,20 @@ describe('papel del comprobante', () => {
     }
     expect(() => guardarFormato('ticket', roto)).not.toThrow()
     expect(leerFormato(roto)).toBe('hoja')
+  })
+})
+
+describe('página del ticket', () => {
+  it('mide lo que mide el ticket, no el rollo entero', () => {
+    // 348 px de alto en pantalla son 92,1 mm: se redondea para arriba y se suman 2 mm de aire.
+    expect(paginaTicket(348)).toBe('@page { size: 80mm 95mm; margin: 0; }')
+    expect(paginaTicket(1200)).toBe('@page { size: 80mm 320mm; margin: 0; }')
+  })
+  it('un ticket muy corto igual sale con un largo que la impresora pueda cortar', () => {
+    expect(paginaTicket(60)).toBe('@page { size: 80mm 40mm; margin: 0; }')
+  })
+  it('si no se pudo medir, el largo lo decide la impresora', () => {
+    expect(paginaTicket(0)).toBe('@page { size: auto; margin: 0; }')
+    expect(paginaTicket(Number.NaN)).toBe('@page { size: auto; margin: 0; }')
   })
 })

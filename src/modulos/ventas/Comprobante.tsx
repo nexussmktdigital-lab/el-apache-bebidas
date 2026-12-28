@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { MessageCircle, Printer } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -14,7 +14,7 @@ import { mensajeComprobante } from './whatsapp'
 import { ContenidoComprobante, HojaComprobante } from './HojaComprobante'
 import { nombreComprobante } from './marcaComprobante'
 import { TicketComprobante } from './TicketComprobante'
-import { guardarFormato, leerFormato, NOMBRE_FORMATO, type FormatoComprobante } from './formatoComprobante'
+import { guardarFormato, leerFormato, NOMBRE_FORMATO, paginaTicket, type FormatoComprobante } from './formatoComprobante'
 
 /**
  * Comprobante interno de una venta: se imprime, se guarda como PDF desde el navegador o se manda por WhatsApp.
@@ -23,6 +23,7 @@ import { guardarFormato, leerFormato, NOMBRE_FORMATO, type FormatoComprobante } 
 export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: () => void }) {
   const venta = useVenta(ventaId)
   const [formato, setFormato] = useState<FormatoComprobante>(leerFormato)
+  const vistaTicket = useRef<HTMLDivElement>(null)
   const items = useVentaItems(ventaId)
   const conf = useQuery({
     queryKey: ['configuracion'],
@@ -55,11 +56,21 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
     guardarFormato(f)
   }
 
-  /** El navegador propone el título de la página como nombre del PDF: que sea el del comprobante. */
+  /**
+   * El navegador propone el título de la página como nombre del PDF: que sea el del comprobante.
+   * En ticket, además, la página mide lo que mide el ticket (ver paginaTicket). La regla va al final
+   * del documento para pisar el tamaño A4 de index.css, y se saca al terminar de imprimir.
+   */
   function imprimir() {
     const titulo = document.title
     document.title = `${nombre} - Comprobante ${String(v!.numero).padStart(6, '0')}`
-    window.addEventListener('afterprint', () => { document.title = titulo }, { once: true })
+    let pagina: HTMLStyleElement | null = null
+    if (formato === 'ticket') {
+      pagina = document.createElement('style')
+      pagina.textContent = paginaTicket(vistaTicket.current?.offsetHeight ?? 0)
+      document.body.appendChild(pagina)
+    }
+    window.addEventListener('afterprint', () => { document.title = titulo; pagina?.remove() }, { once: true })
     window.print()
   }
 
@@ -106,13 +117,16 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
             </div>
           ) : (
             <div className="mx-auto w-fit max-w-full rounded-lg border border-borde">
-              <TicketComprobante {...datos} />
+              {/* El alto de esta vista es el largo con el que sale impreso. */}
+              <div ref={vistaTicket}>
+                <TicketComprobante {...datos} />
+              </div>
             </div>
           )}
           <p className="mt-2 text-center text-xs text-tinta-2">
             {formato === 'hoja'
               ? 'Se imprime dos veces en la misma hoja: una mitad para el cliente y otra para el negocio.'
-              : 'Sale una sola copia, para impresora de tickets de 58 u 80 mm. Este equipo va a seguir imprimiendo en ticket hasta que elijas Hoja A4.'}
+              : 'Sale una sola copia, para impresora de tickets con rollo de 80 mm. Este equipo va a seguir imprimiendo en ticket hasta que elijas Hoja A4.'}
           </p>
           {v!.estado !== 'anulada' && !telefonoWhatsApp(telefono) && (
             <p className="mt-1 text-center text-xs text-tinta-2">{v!.cliente ? 'Este cliente no tiene un teléfono válido cargado' : 'La venta no tiene cliente'}: al enviar por WhatsApp vas a elegir el contacto.</p>
@@ -122,11 +136,7 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
             {formato === 'hoja' ? (
               <HojaComprobante {...datos} />
             ) : (
-              <>
-                {/* Pisa el tamaño A4 de index.css: en ticket el largo y el ancho los pone el papel de la impresora. */}
-                <style>{'@page { size: auto; margin: 0; }'}</style>
-                <TicketComprobante {...datos} />
-              </>
+              <TicketComprobante {...datos} />
             )}
           </Impresion>
         </>

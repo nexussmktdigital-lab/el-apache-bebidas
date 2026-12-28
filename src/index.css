@@ -69,8 +69,8 @@ textarea::placeholder,
   text-transform: none;
 }
 
-/* Ticket de rollo (58 u 80 mm): ocupa el ancho del papel, con margen a los costados porque estas
-   impresoras no llegan al borde. En pantalla es la vista previa, del ancho de un rollo de 80 mm. */
+/* Ticket de rollo de 80 mm, con margen a los costados porque estas impresoras no llegan al borde.
+   En pantalla es la vista previa, con el mismo ancho: su alto es el largo de la página al imprimir. */
 .ticket-comprobante {
   box-sizing: border-box;
   width: 80mm;

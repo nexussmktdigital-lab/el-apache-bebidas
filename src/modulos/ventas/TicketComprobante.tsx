@@ -4,10 +4,10 @@ import { nombreComprobante } from './marcaComprobante'
 import type { DatosComprobante } from './HojaComprobante'
 
 /**
- * Comprobante para impresora de tickets (rollo de 58 u 80 mm).
+ * Comprobante para impresora de tickets (rollo de 80 mm).
  * Una sola columna y una sola copia. Todo en negro y sin logo: estas impresoras
- * no tienen grises y las imágenes salen punteadas. El ancho lo pone el papel
- * (.ticket-comprobante en index.css).
+ * no tienen grises y las imágenes salen punteadas. El largo de la página es el
+ * del contenido (paginaTicket); el ancho, el de .ticket-comprobante en index.css.
  */
 export function TicketComprobante({ venta: v, items, conf: c, cliente, sucursal }: DatosComprobante) {
   const nombre = nombreComprobante(items, c)
