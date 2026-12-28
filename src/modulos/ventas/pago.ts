@@ -17,3 +17,13 @@ export function destinoDelPago(f: FormaPago, cajaCerrada: boolean): string {
   if (f === 'cuenta_corriente') return 'Se suma a la cuenta corriente del cliente. El plazo corre desde el día de la venta.'
   return 'Todavía no entra en la caja ni en la cuenta corriente.'
 }
+
+/**
+ * Vuelto de un cobro en efectivo. `pagaCon` es lo que entrega el cliente.
+ * Sin importe escrito, o con la venta en cero, no hay nada que decir.
+ */
+export function calcularVuelto(total: number, pagaCon: number | null): { tipo: 'vuelto' | 'justo' | 'falta'; importe: number } | null {
+  if (pagaCon == null || pagaCon <= 0 || total <= 0) return null
+  if (pagaCon === total) return { tipo: 'justo', importe: 0 }
+  return pagaCon > total ? { tipo: 'vuelto', importe: pagaCon - total } : { tipo: 'falta', importe: total - pagaCon }
+}

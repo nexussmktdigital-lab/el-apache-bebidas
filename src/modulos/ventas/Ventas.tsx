@@ -19,6 +19,7 @@ import { CorregirFormaPago } from './CorregirFormaPago'
 import { CargarPagoVenta } from './CargarPagoVenta'
 import { PagosADefinir } from './PagosADefinir'
 import { SelectorFormaPago } from './SelectorFormaPago'
+import { Vuelto } from './Vuelto'
 import { useAnularVenta, useConfirmarVenta, useVentaItems, useVentas } from './api'
 import { Comprobante } from './Comprobante'
 import { AvisoCajaCerrada } from '@/modulos/caja/AvisoCajaCerrada'
@@ -58,6 +59,8 @@ export function Ventas() {
   const [clienteId, setClienteId] = useState('')
   const [forma, setForma] = useState<FormaPago | null>(null)
   const [nota, setNota] = useState('')
+  // Con cuánto paga en efectivo, para calcular el vuelto. Solo ayuda en pantalla: no viaja con la venta.
+  const [pagaCon, setPagaCon] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [comprobante, setComprobante] = useState<string | null>(null)
   const [rango, setRango] = useState<'hoy' | '7' | '30' | 'dia'>('hoy')
@@ -192,6 +195,7 @@ export function Ventas() {
           setClienteId('')
           setForma(null)
           setNota('')
+          setPagaCon('')
           setComprobante(id)
         },
         onError: (e) => setError(mensajeError(e)),
@@ -468,6 +472,7 @@ export function Ventas() {
             {cambiaPrecios && carrito.length > 0 && total < costoTotal && (
               <Aviso tono="aviso">Con este total la venta queda por debajo del costo ({pesos(costoTotal)}).</Aviso>
             )}
+            {forma === 'efectivo' && carrito.length > 0 && <Vuelto total={total} texto={pagaCon} onCambiar={setPagaCon} />}
             <DestinoPago forma={forma} cliente={clienteSel} total={total} />
             <Boton variante="primario" className="w-full py-2.75" onClick={confirmarVenta} cargando={confirmar.isPending} disabled={carrito.length === 0}>
               Confirmar venta
