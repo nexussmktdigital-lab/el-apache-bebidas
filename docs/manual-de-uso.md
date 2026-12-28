@@ -82,7 +82,7 @@ Menú **Ventas y repartos**.
 **Hoja A4 o ticket.** Arriba del comprobante se elige en qué papel se imprime:
 
 - **Hoja A4**: lo de siempre, dos copias en la misma hoja.
-- **Ticket**: para impresora de tickets, con rollo de 58 u 80 mm. Sale una sola copia, angosta, sin logo y con los mismos datos. Para una segunda copia, imprimilo otra vez.
+- **Ticket**: para impresora de tickets con rollo de 80 mm. Sale una sola copia, angosta, sin logo y con los mismos datos. El largo es el de la venta: no hay que elegir tamaño de papel. Para una segunda copia, imprimilo otra vez.
 
 Cada computadora o celular recuerda lo último que se eligió, así que se elige una sola vez. En la ventana de impresión del navegador hay que elegir la impresora de tickets como destino. La impresora tiene que estar instalada antes en el equipo.
 
@@ -330,7 +330,9 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 
 **Se trabó la impresora y el comprobante no salió.** En Ventas y repartos, buscá la venta en la lista de abajo (Ventas de hoy) y tocá **Reimprimir**, debajo del número. Se abre el mismo comprobante para imprimirlo otra vez. Lo puede hacer cualquiera que vende; no se carga la venta de nuevo.
 
-**El comprobante sale muy chico o cortado en la impresora de tickets.** Está saliendo en formato de hoja. Abrí el comprobante, elegí **Ticket** arriba y volvé a imprimir. Si sigue saliendo mal, revisá en la ventana de impresión que el destino sea la impresora de tickets, que el papel sea el del rollo (58 u 80 mm) y que la escala esté en 100.
+**El comprobante sale muy chico o cortado en la impresora de tickets.** Está saliendo en formato de hoja. Abrí el comprobante, elegí **Ticket** arriba y volvé a imprimir. Si sigue saliendo mal, revisá en la ventana de impresión que el destino sea la impresora de tickets y que la escala esté en 100.
+
+**El ticket sale con mucho papel en blanco.** Recargá la página y volvé a imprimir: el sistema le pasa a la impresora el largo justo de cada ticket. Si sigue saliendo largo, esa impresora no acepta el largo que le pide el navegador: avisale a NEXUSS.
 
 **Un producto dejó de venderse o es de temporada.** Tocá el ojo en su fila para desactivarlo. No se borra: conserva su historial y se vuelve a activar cuando haga falta.
 
