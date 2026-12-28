@@ -1182,6 +1182,9 @@ export type Database = {
           motivo_anulacion: string | null
           nota: string
           numero: number
+          pago_cuenta_corriente: number
+          pago_efectivo: number
+          pago_transferencia: number
           precio_a_mano: boolean
           sucursal_id: string
           total: number
@@ -1206,6 +1209,9 @@ export type Database = {
           motivo_anulacion?: string | null
           nota?: string
           numero?: never
+          pago_cuenta_corriente?: number
+          pago_efectivo?: number
+          pago_transferencia?: number
           sucursal_id: string
           total?: number
           vence_el?: string | null
@@ -1229,6 +1235,9 @@ export type Database = {
           motivo_anulacion?: string | null
           nota?: string
           numero?: never
+          pago_cuenta_corriente?: number
+          pago_efectivo?: number
+          pago_transferencia?: number
           sucursal_id?: string
           total?: number
           vence_el?: string | null
@@ -1626,6 +1635,9 @@ export type Database = {
           motivo_anulacion: string | null
           nota: string | null
           numero: number | null
+          pago_cuenta_corriente: number | null
+          pago_efectivo: number | null
+          pago_transferencia: number | null
           precio_a_mano: boolean | null
           sucursal: string | null
           sucursal_id: string | null
@@ -1731,6 +1743,7 @@ export type Database = {
         Args: {
           p_cliente_id?: string
           p_forma: Database["public"]["Enums"]["forma_pago"]
+          p_pagos?: Json
           p_venta_id: string
         }
         Returns: undefined
@@ -1770,6 +1783,7 @@ export type Database = {
           p_cliente_id?: string
           p_forma: Database["public"]["Enums"]["forma_pago"]
           p_motivo: string
+          p_pagos?: Json
           p_venta_id: string
         }
         Returns: undefined
@@ -1869,7 +1883,12 @@ export type Database = {
     }
     Enums: {
       estado_venta: "confirmada" | "anulada"
-      forma_pago: "efectivo" | "transferencia" | "cuenta_corriente" | "a_definir"
+      forma_pago:
+        | "efectivo"
+        | "transferencia"
+        | "cuenta_corriente"
+        | "a_definir"
+        | "combinado"
       motivo_ajuste: "rotura" | "vencido" | "conteo" | "otro"
       origen_caja:
         | "venta"
@@ -2019,7 +2038,13 @@ export const Constants = {
   public: {
     Enums: {
       estado_venta: ["confirmada", "anulada"],
-      forma_pago: ["efectivo", "transferencia", "cuenta_corriente", "a_definir"],
+      forma_pago: [
+        "efectivo",
+        "transferencia",
+        "cuenta_corriente",
+        "a_definir",
+        "combinado",
+      ],
       motivo_ajuste: ["rotura", "vencido", "conteo", "otro"],
       origen_caja: [
         "venta",

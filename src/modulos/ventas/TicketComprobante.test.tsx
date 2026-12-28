@@ -63,6 +63,15 @@ describe('ticket del comprobante', () => {
     expect(t).toContain('Vence el')
     expect(t).toMatch(/Saldo de cuenta corriente al emitir\|+\$ ?180\.000/)
   })
+  it('en un pago combinado figura cada medio con su importe, y el saldo solo si una parte quedó en la cuenta', () => {
+    const combinada = { ...base.venta, forma_pago: 'combinado', pago_efectivo: 10000, pago_transferencia: 15000, pago_cuenta_corriente: 0 }
+    const t = ticket({ venta: combinada, cliente: { saldo: 180000, direccion: '', telefono: '' } })
+    expect(t).toMatch(/Pago: \|*Efectivo \$ ?10\.000 \+ Transferencia \$ ?15\.000/)
+    expect(t).not.toContain('Saldo de cuenta corriente')
+    const conCuenta = ticket({ venta: { ...combinada, pago_transferencia: 0, pago_cuenta_corriente: 15000, vence_el: '2027-01-12' }, cliente: { saldo: 195000, direccion: '', telefono: '' } })
+    expect(conCuenta).toMatch(/Pago: \|*Efectivo \$ ?10\.000 \+ Cuenta corriente \$ ?15\.000/)
+    expect(conCuenta).toMatch(/Saldo de cuenta corriente al emitir\|+\$ ?195\.000/)
+  })
   it('el pago a definir y la anulación quedan a la vista', () => {
     expect(ticket({ venta: { ...base.venta, forma_pago: 'a_definir' } })).toContain('A definir en la entrega')
     expect(ticket({ venta: { ...base.venta, estado: 'anulada' } })).toContain('Anulado')

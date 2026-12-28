@@ -7,6 +7,7 @@ import { useAvisar } from '@/componentes/Toast'
 import { DESCRIPCION_ROL, NOMBRE_ROL } from '@/lib/permisos'
 import { fechaHora, pesos } from '@/lib/formato'
 import { NOMBRE_FORMA_PAGO, type Auditoria, type FormaPago, type Perfil, type RolUsuario } from '@/tipos/supabase'
+import { textoPagos } from '@/modulos/ventas/pago'
 
 const ROLES: RolUsuario[] = ['superusuario', 'administracion', 'ventas_caja', 'reparto']
 
@@ -184,7 +185,13 @@ function describir(m: Auditoria, nombreSucursal: (id: unknown) => string): strin
   }
   // Venta que salió con el pago a definir: queda dicho quién cargó cómo pagó.
   if (tabla === 'ventas' && m.accion === 'update' && antes && despues && antes.forma_pago === 'a_definir' && despues.forma_pago !== 'a_definir') {
-    return `cargó el pago de la venta N.º ${String(despues.numero ?? '')}: ${(NOMBRE_FORMA_PAGO[despues.forma_pago as FormaPago] ?? '').toLowerCase()}, ${pesos(Number(despues.total ?? 0))}`
+    const total = Number(despues.total ?? 0)
+    // En un pago combinado se dice cuánto fue con cada medio.
+    if (despues.forma_pago === 'combinado') {
+      const partes = textoPagos({ efectivo: Number(despues.pago_efectivo ?? 0), transferencia: Number(despues.pago_transferencia ?? 0), cuenta_corriente: Number(despues.pago_cuenta_corriente ?? 0) })
+      return `cargó el pago de la venta N.º ${String(despues.numero ?? '')}: ${partes.toLowerCase() || 'combinado'}`
+    }
+    return `cargó el pago de la venta N.º ${String(despues.numero ?? '')}: ${(NOMBRE_FORMA_PAGO[despues.forma_pago as FormaPago] ?? '').toLowerCase()}, ${pesos(total)}`
   }
   if (tabla === 'cajas') {
     const retiro = Number(despues?.efectivo_retirado ?? 0)

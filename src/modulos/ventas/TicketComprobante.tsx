@@ -1,5 +1,5 @@
 import { fechaHora, fecha, pesos } from '@/lib/formato'
-import { formaEnComprobante } from './pago'
+import { pagoEnComprobante, pagosDeVenta } from './pago'
 import { nombreComprobante } from './marcaComprobante'
 import type { DatosComprobante } from './HojaComprobante'
 
@@ -41,7 +41,7 @@ export function TicketComprobante({ venta: v, items, conf: c, cliente, sucursal 
         {cliente?.direccion && <div>{cliente.direccion}</div>}
         {cliente?.telefono && <div>Tel. {cliente.telefono}</div>}
         <div>
-          Pago: <b>{formaEnComprobante(v.forma_pago)}</b>
+          Pago: <b>{pagoEnComprobante(v)}</b>
         </div>
         {v.vence_el && <div>Vence el {fecha(v.vence_el)}</div>}
         <div>Atendió: {v.usuario ?? '—'}</div>
@@ -83,7 +83,7 @@ export function TicketComprobante({ venta: v, items, conf: c, cliente, sucursal 
           <span>TOTAL</span>
           <span className="whitespace-nowrap">{pesos(v.total)}</span>
         </div>
-        {v.forma_pago === 'cuenta_corriente' && cliente && (
+        {pagosDeVenta(v).cuenta_corriente > 0 && cliente && (
           <div className="mt-1 flex justify-between gap-2">
             <span>Saldo de cuenta corriente al emitir</span>
             <b className="whitespace-nowrap">{pesos(cliente.saldo)}</b>

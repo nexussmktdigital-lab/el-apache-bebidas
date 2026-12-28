@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useSucursal } from '@/app/Sucursal'
-import type { FormaCobro, FormaPago, VentaVista, VentasPorDia } from '@/tipos/supabase'
+import type { FormaPago, FormaVenta, VentaVista, VentasPorDia } from '@/tipos/supabase'
+import type { Pagos } from './pago'
 import { claves as clavesProductos } from '@/modulos/productos/api'
 import type { VentaItemConMarca } from './marcaComprobante'
 
@@ -94,6 +95,8 @@ export interface NuevaVenta {
   sucursal_id: string | null
   cliente_id: string | null
   forma_pago: FormaPago
+  /** Cuánto paga con cada medio. Solo va si la forma es "combinado", y tiene que sumar el total. */
+  pagos?: Pagos
   nota: string
   /** `precio`: precio a mano de ese renglón. Solo lo acepta el servidor si es el superusuario. */
   items: Array<{ producto_id: string; cantidad: number; precio?: number }>
@@ -116,8 +119,8 @@ export function useConfirmarVenta() {
 export function useCorregirFormaPago() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (p: { venta_id: string; forma_pago: FormaPago; motivo: string; cliente_id?: string }) => {
-      const { error } = await supabase.rpc('corregir_forma_pago', { p_venta_id: p.venta_id, p_forma: p.forma_pago, p_motivo: p.motivo, p_cliente_id: p.cliente_id })
+    mutationFn: async (p: { venta_id: string; forma_pago: FormaVenta; motivo: string; cliente_id?: string; pagos?: Pagos }) => {
+      const { error } = await supabase.rpc('corregir_forma_pago', { p_venta_id: p.venta_id, p_forma: p.forma_pago, p_motivo: p.motivo, p_cliente_id: p.cliente_id, ...(p.pagos ? { p_pagos: p.pagos } : {}) })
       if (error) throw error
     },
     onSuccess: () => invalidarVentas(qc),
@@ -144,8 +147,8 @@ export function usePagosADefinir() {
 export function useCargarPagoVenta() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (p: { venta_id: string; forma_pago: FormaCobro; cliente_id?: string }) => {
-      const { error } = await supabase.rpc('cargar_pago_venta', { p_venta_id: p.venta_id, p_forma: p.forma_pago, p_cliente_id: p.cliente_id })
+    mutationFn: async (p: { venta_id: string; forma_pago: FormaVenta; cliente_id?: string; pagos?: Pagos }) => {
+      const { error } = await supabase.rpc('cargar_pago_venta', { p_venta_id: p.venta_id, p_forma: p.forma_pago, p_cliente_id: p.cliente_id, ...(p.pagos ? { p_pagos: p.pagos } : {}) })
       if (error) throw error
     },
     onSuccess: () => invalidarVentas(qc),

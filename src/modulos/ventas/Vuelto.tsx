@@ -4,10 +4,11 @@ import { calcularVuelto } from './pago'
 /**
  * Ayuda para cobrar en efectivo: se escribe con cuánto paga el cliente y dice el vuelto.
  * No se guarda ni sale en el comprobante, y no frena la venta si el importe no alcanza.
+ * `total` es lo que se cobra en efectivo: toda la venta o, en un pago combinado, esa parte.
  * `texto` son solo los dígitos que se escribieron; lo guarda la pantalla de venta para
  * poder vaciarlo al confirmar.
  */
-export function Vuelto({ total, texto, onCambiar }: { total: number; texto: string; onCambiar: (digitos: string) => void }) {
+export function Vuelto({ total, texto, onCambiar, ayuda = 'Escribí con cuánto paga y te digo el vuelto.' }: { total: number; texto: string; onCambiar: (digitos: string) => void; ayuda?: string }) {
   const pagaCon = aPesos(texto)
   const r = calcularVuelto(total, pagaCon)
   return (
@@ -29,7 +30,7 @@ export function Vuelto({ total, texto, onCambiar }: { total: number; texto: stri
       </label>
       <div role="status" className="mt-1.5 flex items-baseline justify-between gap-3">
         {r == null ? (
-          <span className="text-xs text-tinta-2">Escribí con cuánto paga y te digo el vuelto.</span>
+          <span className="text-xs text-tinta-2">{ayuda}</span>
         ) : r.tipo === 'falta' ? (
           <>
             <span className="text-sm font-semibold text-mal">Faltan</span>

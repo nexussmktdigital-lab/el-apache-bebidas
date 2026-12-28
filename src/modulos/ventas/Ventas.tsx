@@ -20,6 +20,8 @@ import { CargarPagoVenta } from './CargarPagoVenta'
 import { PagosADefinir } from './PagosADefinir'
 import { SelectorFormaPago } from './SelectorFormaPago'
 import { Vuelto } from './Vuelto'
+import { PagoCombinado } from './PagoCombinado'
+import { COMBINADO_VACIO, leerCombinado, pagoEnComprobante, pagosDeVenta, textoPagos, totalesPorMedio, type TextosCombinado } from './pago'
 import { useAnularVenta, useConfirmarVenta, useVentaItems, useVentas } from './api'
 import { Comprobante } from './Comprobante'
 import { AvisoCajaCerrada } from '@/modulos/caja/AvisoCajaCerrada'
@@ -33,8 +35,11 @@ interface Renglon {
   precio?: number
 }
 
-/** Al vender se puede dejar el pago para después: el reparto sale sin saber cómo paga el cliente. */
-const FORMAS_AL_VENDER: readonly FormaPago[] = [...FORMAS_COBRO, 'a_definir']
+/**
+ * Al vender se puede combinar más de un medio, o dejar el pago para después:
+ * el reparto sale sin saber cómo paga el cliente.
+ */
+const FORMAS_AL_VENDER: readonly FormaPago[] = [...FORMAS_COBRO, 'combinado', 'a_definir']
 
 function restarDias(iso: string, n: number): string {
   const [y, m, d] = iso.split('-').map(Number)
@@ -61,6 +66,8 @@ export function Ventas() {
   const [nota, setNota] = useState('')
   // Con cuánto paga en efectivo, para calcular el vuelto. Solo ayuda en pantalla: no viaja con la venta.
   const [pagaCon, setPagaCon] = useState('')
+  // Importes de un pago combinado: cuánto va con cada medio.
+  const [combinado, setCombinado] = useState<TextosCombinado>(COMBINADO_VACIO)
   const [error, setError] = useState<string | null>(null)
   const [comprobante, setComprobante] = useState<string | null>(null)
   const [rango, setRango] = useState<'hoy' | '7' | '30' | 'dia'>('hoy')
@@ -109,6 +116,10 @@ export function Ventas() {
   const totalPuesto = totalMano && totalMano.sobre === suma ? totalMano.valor : null
   const total = totalPuesto ?? suma
   const ajuste = total - suma
+  const reparto = leerCombinado(combinado, total)
+  // Lo que esta venta le suma a la deuda del cliente, y lo que se cobra en efectivo.
+  const parteCuenta = forma === 'cuenta_corriente' ? total : forma === 'combinado' ? reparto.pagos.cuenta_corriente : 0
+  const parteEfectivo = forma === 'efectivo' ? total : forma === 'combinado' ? reparto.pagos.efectivo : 0
   const costoTotal = carrito.reduce((s, r) => s + r.cantidad * (r.producto.costo_actual ?? 0), 0)
   const clientesActivos = useMemo(() => (clientes.data ?? []).filter((c) => c.activo), [clientes.data])
 
@@ -174,21 +185,24 @@ export function Ventas() {
   function confirmarVenta() {
     setError(null)
     if (carrito.length === 0) return setError('Agregá al menos un producto.')
-    if (!forma) return setError('Elegí la forma de pago: efectivo, transferencia, cuenta corriente o a definir.')
+    if (!forma) return setError('Elegí la forma de pago: efectivo, transferencia, cuenta corriente, combinado o a definir.')
+    if (forma === 'combinado' && reparto.error) return setError(reparto.error)
+    if (forma === 'combinado' && parteCuenta > 0 && !clienteId) return setError('Para dejar una parte en cuenta corriente elegí un cliente.')
     if (forma === 'cuenta_corriente' && !clienteId) return setError('Para cuenta corriente elegí un cliente.')
     if (forma === 'cuenta_corriente' && total === 0) return setError('Una venta en cuenta corriente no puede quedar en $ 0.')
-    if (forma !== 'cuenta_corriente' && forma !== 'a_definir' && clienteSel?.cuenta_corriente) return setAvisoContado(true)
+    // En un combinado ya se eligió a propósito cuánto va a la cuenta: no hace falta preguntar.
+    if ((forma === 'efectivo' || forma === 'transferencia') && clienteSel?.cuenta_corriente) return setAvisoContado(true)
     registrar(forma)
   }
 
   function registrar(formaPago: FormaPago) {
     setAvisoContado(false)
     confirmar.mutate(
-      { sucursal_id: sucursal.id, cliente_id: clienteId || null, forma_pago: formaPago, nota: nota.trim(), items: carrito.map((r) => ({ producto_id: r.producto.id, cantidad: r.cantidad, ...(r.precio != null ? { precio: r.precio } : {}) })), ...(totalPuesto != null ? { total: totalPuesto } : {}) },
+      { sucursal_id: sucursal.id, cliente_id: clienteId || null, forma_pago: formaPago, ...(formaPago === 'combinado' ? { pagos: reparto.pagos } : {}), nota: nota.trim(), items: carrito.map((r) => ({ producto_id: r.producto.id, cantidad: r.cantidad, ...(r.precio != null ? { precio: r.precio } : {}) })), ...(totalPuesto != null ? { total: totalPuesto } : {}) },
       {
         onSuccess: (id) => {
           const bajos = carrito.filter((r) => r.producto.stock_minimo > 0 && r.producto.stock_actual - r.cantidad <= r.producto.stock_minimo).map((r) => r.producto.nombre)
-          const hecha = `Venta confirmada por ${pesos(total)}${formaPago === 'a_definir' ? ', con el pago a definir' : ''}`
+          const hecha = `Venta confirmada por ${pesos(total)}${formaPago === 'a_definir' ? ', con el pago a definir' : formaPago === 'combinado' ? `: ${textoPagos(reparto.pagos)}` : ''}`
           avisar(bajos.length ? `${hecha}. Stock mínimo: ${bajos.join(', ')}` : hecha, 'ok')
           setCarrito([])
           setTotalMano(null)
@@ -196,6 +210,7 @@ export function Ventas() {
           setForma(null)
           setNota('')
           setPagaCon('')
+          setCombinado(COMBINADO_VACIO)
           setComprobante(id)
         },
         onError: (e) => setError(mensajeError(e)),
@@ -225,9 +240,9 @@ export function Ventas() {
   }
   const totalRango = lista.filter((v) => v.estado === 'confirmada').reduce((s, v) => s + v.total, 0)
   const confirmadas = lista.filter((v) => v.estado === 'confirmada')
-  const porForma = FORMAS_AL_VENDER
-    .map((f) => ({ forma: f, total: confirmadas.filter((v) => v.forma_pago === f).reduce((s, v) => s + v.total, 0) }))
-    .filter((x) => x.total > 0)
+  // Lo que entró por cada medio: una venta combinada suma su parte en cada uno.
+  const porMedio = totalesPorMedio(confirmadas)
+  const porForma = ([...FORMAS_COBRO, 'a_definir'] as const).map((f) => ({ forma: f, total: porMedio[f] })).filter((x) => x.total > 0)
   const todas = sucursal.id === null
   const columnas = (veCostos ? 8 : 7) + (todas ? 1 : 0)
 
@@ -433,9 +448,9 @@ export function Ventas() {
               </Aviso>
             )}
             <SelectorFormaPago valor={forma} formas={FORMAS_AL_VENDER} onElegir={(f) => { setError(null); setForma(f) }} />
-            {forma === 'cuenta_corriente' && clienteSel && clienteSel.saldo > 0 && (
+            {parteCuenta > 0 && clienteSel && clienteSel.saldo > 0 && (
               <Aviso tono={clienteSel.estado === 'vencida' ? 'mal' : 'aviso'}>
-                {clienteSel.nombre} ya debe <b>{pesos(clienteSel.saldo)}</b>{clienteSel.estado === 'vencida' ? ' y tiene cuenta vencida' : ''}. Con esta venta pasaría a {pesos(clienteSel.saldo + total)}.
+                {clienteSel.nombre} ya debe <b>{pesos(clienteSel.saldo)}</b>{clienteSel.estado === 'vencida' ? ' y tiene cuenta vencida' : ''}. Con esta venta pasaría a {pesos(clienteSel.saldo + parteCuenta)}.
               </Aviso>
             )}
             <Campo etiqueta="Nota" ayuda="Opcional. Sale en el comprobante.">
@@ -472,12 +487,15 @@ export function Ventas() {
             {cambiaPrecios && carrito.length > 0 && total < costoTotal && (
               <Aviso tono="aviso">Con este total la venta queda por debajo del costo ({pesos(costoTotal)}).</Aviso>
             )}
-            {forma === 'efectivo' && carrito.length > 0 && <Vuelto total={total} texto={pagaCon} onCambiar={setPagaCon} />}
-            <DestinoPago forma={forma} cliente={clienteSel} total={total} />
+            {forma === 'combinado' && carrito.length > 0 && <PagoCombinado total={total} valores={combinado} onCambiar={(v) => { setError(null); setCombinado(v) }} />}
+            {parteEfectivo > 0 && carrito.length > 0 && (
+              <Vuelto total={parteEfectivo} texto={pagaCon} onCambiar={setPagaCon} ayuda={forma === 'combinado' ? 'Escribí con cuánto paga la parte en efectivo y te digo el vuelto.' : undefined} />
+            )}
+            <DestinoPago forma={forma} cliente={clienteSel} total={total} combinado={reparto} />
             <Boton variante="primario" className="w-full py-2.75" onClick={confirmarVenta} cargando={confirmar.isPending} disabled={carrito.length === 0}>
               Confirmar venta
             </Boton>
-            <div className="text-xs text-tinta-2">La cuenta corriente necesita un cliente. Efectivo y transferencia pueden ir sin cliente. <b>A definir</b> es para lo que sale al reparto sin saber cómo paga: se carga cuando vuelve.</div>
+            <div className="text-xs text-tinta-2">La cuenta corriente necesita un cliente. Efectivo y transferencia pueden ir sin cliente. <b>Combinado</b> es para cuando paga con más de un medio. <b>A definir</b> es para lo que sale al reparto sin saber cómo paga: se carga cuando vuelve.</div>
             {error && <div className="rounded-lg bg-mal-tinte px-3 py-2 text-[13px] text-mal">{error}</div>}
           </div>
         </Panel>
@@ -580,7 +598,10 @@ export function Ventas() {
                     </button>
                   </td>
                   <td className="whitespace-nowrap">
-                    <Insignia tono={v.forma_pago === 'cuenta_corriente' || v.forma_pago === 'a_definir' ? 'aviso' : 'neutro'}>{NOMBRE_FORMA_PAGO[v.forma_pago]}</Insignia>
+                    <Insignia tono={v.pago_cuenta_corriente > 0 || v.forma_pago === 'a_definir' ? 'aviso' : 'neutro'}>{NOMBRE_FORMA_PAGO[v.forma_pago]}</Insignia>
+                    {v.forma_pago === 'combinado' && FORMAS_COBRO.filter((m) => pagosDeVenta(v)[m] > 0).map((m) => (
+                      <small key={m} className="mt-0.5 block text-tinta-2">{NOMBRE_FORMA_PAGO[m]} {pesos(pagosDeVenta(v)[m])}</small>
+                    ))}
                     {manejaCaja && v.estado === 'confirmada' && v.forma_pago === 'a_definir' && (
                       <button type="button" className="mt-0.5 block text-[12px] font-semibold text-azul hover:underline" onClick={() => setCargandoPago(v)} title="Cargar cómo pagó">Cargar pago</button>
                     )}
@@ -737,11 +758,11 @@ function AnularVenta({ venta, onCerrar }: { venta: VentaVista; onCerrar: () => v
     >
       <div className="flex flex-col gap-3">
         <div className="text-sm text-tinta-2">
-          {venta.detalle} · <b className="text-tinta">{pesos(venta.total)}</b> · {NOMBRE_FORMA_PAGO[venta.forma_pago]}
+          {venta.detalle} · <b className="text-tinta">{pesos(venta.total)}</b> · {pagoEnComprobante(venta)}
           {venta.cliente ? ` · ${venta.cliente}` : ''}
         </div>
         <Aviso tono="aviso">
-          El stock vuelve a los mismos lotes de los que salió{venta.forma_pago === 'cuenta_corriente' ? ' y se descuenta el importe de la cuenta corriente del cliente' : ''}. La venta queda marcada como anulada; no se borra.
+          El stock vuelve a los mismos lotes de los que salió{venta.pago_cuenta_corriente > 0 ? ` y se descuentan ${pesos(venta.pago_cuenta_corriente)} de la cuenta corriente del cliente` : ''}. La venta queda marcada como anulada; no se borra.
         </Aviso>
         <Campo etiqueta="Motivo">
           <Entrada value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej.: el cliente devolvió la mercadería" autoFocus />
@@ -765,6 +786,9 @@ function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGananci
       { titulo: 'Cliente', valor: (v) => v.cliente ?? 'Sin cliente', ancho: 26 },
       { titulo: 'Detalle', valor: (v) => v.detalle, ancho: 50 },
       { titulo: 'Forma de pago', valor: (v) => NOMBRE_FORMA_PAGO[v.forma_pago], ancho: 16 },
+      { titulo: 'Efectivo', valor: (v) => pagosDeVenta(v).efectivo || null, tipo: 'pesos', ancho: 13 },
+      { titulo: 'Transferencia', valor: (v) => pagosDeVenta(v).transferencia || null, tipo: 'pesos', ancho: 13 },
+      { titulo: 'Cuenta corriente', valor: (v) => pagosDeVenta(v).cuenta_corriente || null, tipo: 'pesos', ancho: 15 },
       { titulo: 'Descuento o recargo', valor: (v) => v.ajuste || null, tipo: 'pesos', ancho: 13 },
       { titulo: 'Total', valor: (v) => v.total, tipo: 'pesos', ancho: 13 },
       ...(veGanancias ? ([{ titulo: 'Ganancia', valor: (v) => (v.estado === 'anulada' ? null : v.ganancia), tipo: 'pesos', ancho: 13 }] as HojaExcel<VentaVista>['columnas']) : []),
@@ -775,9 +799,21 @@ function hojaVentas(filas: VentaVista[], desde: string, hasta: string, veGananci
 }
 
 /** Cartel antes de confirmar: dice a dónde va a parar el importe. */
-function DestinoPago({ forma, cliente, total }: { forma: FormaPago | null; cliente: ClienteVista | null; total: number }) {
+function DestinoPago({ forma, cliente, total, combinado }: { forma: FormaPago | null; cliente: ClienteVista | null; total: number; combinado: ReturnType<typeof leerCombinado> }) {
   const base = 'rounded-lg border px-3 py-2.5 text-[15px] font-semibold'
   if (!forma) return <div className={`${base} border-borde bg-fondo text-tinta-2`}>Elegí cómo paga el cliente.</div>
+  if (forma === 'combinado') {
+    const p = combinado.pagos
+    if (combinado.error) return <div className={`${base} border-borde bg-fondo text-tinta-2`}>{combinado.error}</div>
+    if (p.cuenta_corriente > 0 && !cliente) return <div className={`${base} border-mal bg-mal-tinte text-mal`}>Falta elegir el cliente de la cuenta corriente.</div>
+    const ahora = [p.efectivo > 0 && `${pesos(p.efectivo)} en efectivo`, p.transferencia > 0 && `${pesos(p.transferencia)} por transferencia`].filter(Boolean).join(' y ')
+    return (
+      <div className={`${base} ${p.cuenta_corriente > 0 ? 'border-aviso bg-aviso-tinte text-aviso' : 'border-ok bg-ok-tinte text-ok'}`}>
+        Se cobra ahora: {ahora}
+        {p.cuenta_corriente > 0 && cliente && <div>Se suma a la cuenta corriente de {cliente.nombre}: {pesos(p.cuenta_corriente)}</div>}
+      </div>
+    )
+  }
   if (forma === 'a_definir') {
     return (
       <div className={`${base} border-aviso bg-aviso-tinte text-aviso`}>

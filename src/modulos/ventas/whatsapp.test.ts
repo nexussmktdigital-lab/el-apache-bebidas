@@ -33,6 +33,10 @@ describe('comprobante por WhatsApp', () => {
     expect(m).toContain('Forma de pago: A definir en la entrega')
     expect(m).not.toContain('Vence el')
   })
+  it('un pago combinado dice cuánto fue con cada medio', () => {
+    const v = { numero: 6, fecha: '2026-12-28T12:18:00Z', cliente: null, forma_pago: 'combinado' as const, vence_el: null, total: 39100, nota: '', pago_efectivo: 20000, pago_transferencia: 19100, pago_cuenta_corriente: 0 }
+    expect(mensajeComprobante(v, items, negocio)).toContain('Forma de pago: Efectivo $ 20.000 + Transferencia $ 19.100')
+  })
   it('suma vencimiento, nota y pie cuando los hay, y no inventa cliente', () => {
     const v = { numero: 3, fecha: '2026-12-11T12:18:00Z', cliente: null, forma_pago: 'cuenta_corriente' as const, vence_el: '2026-12-18', total: 39100, nota: 'Entregar a la mañana' }
     const m = mensajeComprobante(v, items, { ...negocio, pie_comprobante: 'Alias: prueba.alias' })

@@ -226,6 +226,10 @@ export type VentaVista = {
   ajuste: number
   /** El superusuario cambió el precio de algún renglón o el total. */
   precio_a_mano: boolean
+  /** Cuánto de la venta se pagó con cada medio. En una venta "a definir" los tres están en 0. */
+  pago_efectivo: number
+  pago_transferencia: number
+  pago_cuenta_corriente: number
 }
 
 export type CcMovimientoVista = {
@@ -253,11 +257,16 @@ export const NOMBRE_FORMA_PAGO: Record<FormaPago, string> = {
   transferencia: 'Transferencia',
   cuenta_corriente: 'Cuenta corriente',
   a_definir: 'A definir',
+  combinado: 'Combinado',
 }
 
 /** Las formas en que se cobra. "A definir" no es una: es una venta que salió sin saber cómo paga el cliente. */
 export const FORMAS_COBRO = ['efectivo', 'transferencia', 'cuenta_corriente'] as const satisfies readonly FormaPago[]
 export type FormaCobro = (typeof FORMAS_COBRO)[number]
+
+/** Cómo puede quedar paga una venta: con un solo medio o combinando más de uno. */
+export const FORMAS_VENTA = [...FORMAS_COBRO, 'combinado'] as const satisfies readonly FormaPago[]
+export type FormaVenta = (typeof FORMAS_VENTA)[number]
 
 export const NOMBRE_TIPO_CC: Record<TipoCc, string> = {
   saldo_inicial: 'Saldo inicial',

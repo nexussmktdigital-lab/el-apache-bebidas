@@ -1,6 +1,6 @@
 import { fechaHora, fecha, pesos } from '@/lib/formato'
 import type { Configuracion, ClienteVista, Sucursal, VentaVista } from '@/tipos/supabase'
-import { formaEnComprobante } from './pago'
+import { pagoEnComprobante, pagosDeVenta } from './pago'
 import logo from '@/recursos/logo.webp'
 import logoBaguel from '@/recursos/baguel.png'
 import { esSoloFideosBaguel, nombreComprobante, type VentaItemConMarca } from './marcaComprobante'
@@ -70,7 +70,7 @@ export function ContenidoComprobante({ venta: v, items, conf: c, cliente, sucurs
         </div>
         <div className="text-right">
           <div className="uppercase tracking-wide text-black/60">Forma de pago</div>
-          <div className="font-semibold">{formaEnComprobante(v.forma_pago)}</div>
+          <div className="font-semibold">{pagoEnComprobante(v)}</div>
           {v.vence_el && <div>Vence el {fecha(v.vence_el)}</div>}
           <div className="mt-1 text-black/60">Atendió: {v.usuario ?? '—'}</div>
         </div>
@@ -118,7 +118,7 @@ export function ContenidoComprobante({ venta: v, items, conf: c, cliente, sucurs
         </tfoot>
       </table>
 
-      {v.forma_pago === 'cuenta_corriente' && cliente && (
+      {pagosDeVenta(v).cuenta_corriente > 0 && cliente && (
         <div className={`rounded border border-black/20 ${chico} ${imp ? 'mt-1.5 px-2 py-1' : 'mt-3 p-2'}`}>
           <div className="flex justify-between">
             <span>Saldo de cuenta corriente al emitir</span>
