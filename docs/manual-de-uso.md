@@ -75,7 +75,7 @@ Menú **Ventas y repartos**.
 1. En el buscador escribí parte del nombre o el código del producto. Sirven varias palabras en cualquier orden: "speed 473" encuentra "SPEED 12X473ML". Si hay un solo resultado, **Enter** lo agrega; si hay varios, tocá el que corresponda.
 2. Ajustá la cantidad con **+** y **−** o escribiéndola. El sistema no deja vender más de lo que hay en stock.
 3. En **Cliente** escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La **×** lo saca. Si el cliente no existe, Lorenzo o Thiago lo crean con el botón **Nuevo**; el resto se lo pide a uno de los dos. Si el cliente tiene **precio especial**, los precios cambian solos: ver más abajo.
-4. Tocá la **forma de pago**: efectivo, transferencia o cuenta corriente. No viene ninguna elegida, salvo que el cliente sea de cuenta corriente: ahí se elige sola. La cuenta corriente siempre necesita un cliente.
+4. Tocá la **forma de pago**: efectivo, transferencia, cuenta corriente o **combinado** (si paga con más de un medio; ver más abajo). No viene ninguna elegida, salvo que el cliente sea de cuenta corriente: ahí se elige sola. La cuenta corriente siempre necesita un cliente.
    - Con **efectivo** aparece **Paga con**: escribí con cuánto paga el cliente y el sistema dice el **vuelto**, o cuánto falta si no alcanza. Es una ayuda para cobrar: no es obligatorio, no se guarda y no sale en el comprobante.
 5. Mirá el **cartel** de arriba del botón: dice si el importe se cobra ahora o se suma a la cuenta corriente, y de quién.
 6. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
@@ -127,6 +127,21 @@ El resto del equipo ve los precios como siempre y no los puede cambiar. Si hace 
 
 Si elegís un cliente marcado como **cuenta corriente**, la forma de pago pasa sola a cuenta corriente. Si igual elegís efectivo o transferencia, al confirmar el sistema pregunta: **Va a la cuenta corriente** o **Sí, pagó con efectivo**. Así no queda como contado una venta que iba a la cuenta.
 
+### Pago combinado: parte con un medio y parte con otro
+
+Cuando el cliente paga con más de un medio (por ejemplo, una parte en efectivo y el resto por transferencia, o una parte ahora y el resto a la cuenta), elegí **Combinado**. Lo puede usar cualquiera que vende, en las dos sucursales.
+
+- Aparecen tres importes: **Efectivo**, **Transferencia** y **Cuenta corriente**. Escribí cuánto va con cada uno y dejá vacío el que no usa.
+- **Poner el resto** completa en ese medio lo que falta para llegar al total. Lo habitual: escribir lo que paga en efectivo y tocar **Poner el resto** en transferencia.
+- Los importes tienen que **sumar el total** de la venta. Mientras falte o sobre, el sistema lo dice y no deja confirmar.
+- Tiene que haber **al menos dos medios**. Si paga todo de una sola forma, elegí esa forma.
+- Si una parte va a **cuenta corriente**, hay que elegir el cliente. El plazo corre desde el día de la venta.
+- El **vuelto** también funciona: **Paga con** calcula sobre la parte en efectivo.
+
+Cada parte va a su lugar: el efectivo entra en la caja, la transferencia queda anotada aparte y la cuenta corriente se suma a la deuda del cliente. En el comprobante, el ticket y WhatsApp sale cada medio con su importe ("Efectivo $ 10.000 + Transferencia $ 7.330"). En la lista de ventas figura como **Combinado**, con el detalle debajo, y los totales por medio de arriba suman cada parte donde corresponde. El Excel trae una columna por medio.
+
+Si se **anula** una venta combinada, cada parte vuelve por su medio: el efectivo sale de la caja y la parte de cuenta corriente se descuenta de la deuda.
+
 ### Ventas del reparto: pago a definir
 
 Cuando la mercadería sale al reparto y todavía no se sabe cómo va a pagar el cliente, elegí **A definir** como forma de pago. Lo puede hacer cualquiera que vende.
@@ -140,6 +155,7 @@ Cuando vuelve el reparto, quien maneja la caja (Lorenzo, Thiago o Patricia; en L
 - **Efectivo**: entra en la caja que esté abierta en ese momento, aunque la venta sea de otro día. Si la caja está cerrada, se suma a lo que propone la próxima apertura.
 - **Transferencia**: queda anotada aparte, no pasa por el cajón.
 - **Cuenta corriente**: se suma a la deuda del cliente. El plazo corre desde el día de la venta. Si la venta no tenía cliente, hay que elegirlo.
+- **Combinado**: si pagó con más de un medio, se escribe cuánto con cada uno, igual que al vender.
 
 No pide motivo y no tiene límite de días. Si el cliente no quiso la mercadería, la venta se **anula** (Lorenzo o Thiago) y el stock vuelve. Si después de cargar el pago hay que cambiarlo, se usa **Corregir**.
 
@@ -149,6 +165,7 @@ Si una venta quedó con la forma de pago equivocada, no hace falta anularla. En 
 
 - Si pasa a cuenta corriente, el importe se suma a la deuda del cliente. El vencimiento se cuenta desde el día de la venta. Si la venta no tenía cliente, hay que elegirlo.
 - Si sale de cuenta corriente, el importe se descuenta de la deuda.
+- También se puede pasar a **Combinado**, o sacarla de combinado. Si ya era combinada, **Corregir** trae los importes cargados para cambiar solo lo que haga falta; la parte de cuenta corriente sube o baja la deuda por la diferencia.
 - El número, la fecha, los precios y el stock no cambian. En el detalle de la venta queda quién la corrigió, cómo estaba y el motivo.
 
 Thiago puede corregir las ventas del día; Lorenzo, cualquiera.
