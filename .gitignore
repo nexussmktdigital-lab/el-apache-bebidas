@@ -30,3 +30,7 @@ Thumbs.db
 
 # respaldos de la base (fuera del repo)
 respaldos/
+
+# notas con claves (fuera del repo)
+Claves*.txt
+claves*.txt
