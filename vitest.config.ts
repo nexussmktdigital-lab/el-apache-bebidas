@@ -13,6 +13,8 @@ export default defineConfig({
     projects: [
       {
         resolve: { alias },
+        // Las pruebas que arman una pantalla (.test.tsx) necesitan el mismo JSX que usa la aplicación.
+        esbuild: { jsx: 'automatic' },
         test: {
           name: 'ui',
           include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],

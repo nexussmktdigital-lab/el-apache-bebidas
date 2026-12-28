@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { MessageCircle, Printer } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -12,10 +13,16 @@ import { useVenta, useVentaItems } from './api'
 import { mensajeComprobante } from './whatsapp'
 import { ContenidoComprobante, HojaComprobante } from './HojaComprobante'
 import { nombreComprobante } from './marcaComprobante'
+import { TicketComprobante } from './TicketComprobante'
+import { guardarFormato, leerFormato, NOMBRE_FORMATO, type FormatoComprobante } from './formatoComprobante'
 
-/** Comprobante interno de una venta: se imprime, se guarda como PDF desde el navegador o se manda por WhatsApp. */
+/**
+ * Comprobante interno de una venta: se imprime, se guarda como PDF desde el navegador o se manda por WhatsApp.
+ * Se imprime en hoja A4 o en ticket de rollo, según lo que se eligió la última vez en este equipo.
+ */
 export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: () => void }) {
   const venta = useVenta(ventaId)
+  const [formato, setFormato] = useState<FormatoComprobante>(leerFormato)
   const items = useVentaItems(ventaId)
   const conf = useQuery({
     queryKey: ['configuracion'],
@@ -41,6 +48,12 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
   const sucursal = sucursales.find((s) => s.id === v?.sucursal_id) ?? sucursales[0]
   const telefono = cliente.data?.telefono ?? ''
   const nombre = conf.data && items.data ? nombreComprobante(items.data, conf.data) : ''
+  const datos = listo ? { venta: v!, items: items.data!, conf: conf.data!, cliente: cliente.data ?? null, sucursal } : null
+
+  function elegirFormato(f: FormatoComprobante) {
+    setFormato(f)
+    guardarFormato(f)
+  }
 
   /** El navegador propone el título de la página como nombre del PDF: que sea el del comprobante. */
   function imprimir() {
@@ -69,18 +82,52 @@ export function Comprobante({ ventaId, onCerrar }: { ventaId: string; onCerrar: 
       }
     >
       {!listo && <Vacio>Cargando…</Vacio>}
-      {listo && (
+      {datos && (
         <>
-          <div className="mx-auto max-w-[560px] rounded-lg border border-borde p-4">
-            <ContenidoComprobante venta={v!} items={items.data!} conf={conf.data!} cliente={cliente.data ?? null} sucursal={sucursal} />
+          <div className="mb-3 flex items-center justify-center gap-2 text-sm">
+            <span className="text-tinta-2">Se imprime en</span>
+            <div className="inline-flex overflow-hidden rounded-lg border border-borde" role="group" aria-label="Papel del comprobante">
+              {(['hoja', 'ticket'] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={formato === f}
+                  onClick={() => elegirFormato(f)}
+                  className={`px-3 py-1.5 font-semibold ${formato === f ? 'bg-azul text-white' : 'bg-white text-tinta-2 hover:bg-fondo'}`}
+                >
+                  {NOMBRE_FORMATO[f]}
+                </button>
+              ))}
+            </div>
           </div>
-          <p className="mt-2 text-center text-xs text-tinta-2">Se imprime dos veces en la misma hoja: una mitad para el cliente y otra para el negocio.</p>
+          {formato === 'hoja' ? (
+            <div className="mx-auto max-w-[560px] rounded-lg border border-borde p-4">
+              <ContenidoComprobante {...datos} />
+            </div>
+          ) : (
+            <div className="mx-auto w-fit max-w-full rounded-lg border border-borde">
+              <TicketComprobante {...datos} />
+            </div>
+          )}
+          <p className="mt-2 text-center text-xs text-tinta-2">
+            {formato === 'hoja'
+              ? 'Se imprime dos veces en la misma hoja: una mitad para el cliente y otra para el negocio.'
+              : 'Sale una sola copia, para impresora de tickets de 58 u 80 mm. Este equipo va a seguir imprimiendo en ticket hasta que elijas Hoja A4.'}
+          </p>
           {v!.estado !== 'anulada' && !telefonoWhatsApp(telefono) && (
             <p className="mt-1 text-center text-xs text-tinta-2">{v!.cliente ? 'Este cliente no tiene un teléfono válido cargado' : 'La venta no tiene cliente'}: al enviar por WhatsApp vas a elegir el contacto.</p>
           )}
           {/* Lo que se imprime, montado fuera de la ventana flotante. */}
           <Impresion>
-            <HojaComprobante venta={v!} items={items.data!} conf={conf.data!} cliente={cliente.data ?? null} sucursal={sucursal} />
+            {formato === 'hoja' ? (
+              <HojaComprobante {...datos} />
+            ) : (
+              <>
+                {/* Pisa el tamaño A4 de index.css: en ticket el largo y el ancho los pone el papel de la impresora. */}
+                <style>{'@page { size: auto; margin: 0; }'}</style>
+                <TicketComprobante {...datos} />
+              </>
+            )}
           </Impresion>
         </>
       )}

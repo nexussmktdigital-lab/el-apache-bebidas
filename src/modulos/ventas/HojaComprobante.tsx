@@ -5,14 +5,14 @@ import logo from '@/recursos/logo.webp'
 import logoBaguel from '@/recursos/baguel.png'
 import { esSoloFideosBaguel, nombreComprobante, type VentaItemConMarca } from './marcaComprobante'
 
-type Datos = { venta: VentaVista; items: VentaItemConMarca[]; conf: Configuracion; cliente: ClienteVista | null; sucursal: Sucursal }
+export type DatosComprobante = { venta: VentaVista; items: VentaItemConMarca[]; conf: Configuracion; cliente: ClienteVista | null; sucursal: Sucursal }
 
 /**
  * Hoja A4 que se imprime: media hoja para el cliente y media para el negocio.
  * Si la venta es tan larga que no entra en media hoja, cada copia sale en su
  * propia hoja (lo resuelve .copia-comprobante en index.css).
  */
-export function HojaComprobante(datos: Datos) {
+export function HojaComprobante(datos: DatosComprobante) {
   return (
     <>
       <div className="copia-comprobante">
@@ -25,7 +25,7 @@ export function HojaComprobante(datos: Datos) {
   )
 }
 
-export function ContenidoComprobante({ venta: v, items, conf: c, cliente, sucursal, copia }: Datos & { copia?: string }) {
+export function ContenidoComprobante({ venta: v, items, conf: c, cliente, sucursal, copia }: DatosComprobante & { copia?: string }) {
   // `copia` solo viene al imprimir: va más chico para que entren dos comprobantes por hoja.
   const imp = Boolean(copia)
   const fila = imp ? 'py-[2px]' : 'py-1.5'
