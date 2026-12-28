@@ -64,7 +64,7 @@ Lo primero que se ve al entrar. Muestra el resumen de hoy:
 - **Campana de avisos** (arriba a la derecha, en todas las pantallas): muestra cuántas cuentas están vencidas o por vencer. La primera vez que cada uno entra en el día, la lista se abre sola, con el botón de WhatsApp de cada cliente.
 - Más abajo: ventas de los últimos 30 días, ventas por categoría y productos más vendidos.
 
-Todo corresponde a la sucursal de cada uno; Lorenzo, a la que tenga elegida. **Por cobrar** y **Cuentas por vencer** son siempre de las dos, porque los clientes se comparten.
+Todo corresponde a la sucursal de cada uno; Lorenzo, a la que tenga elegida. **Por cobrar** y **Cuentas por vencer** son siempre de las dos, porque los clientes se comparten; por eso la tarjeta dice "Todo el negocio" y muestra el mismo importe en cualquier sucursal.
 
 ---
 
@@ -78,6 +78,13 @@ Menú **Ventas y repartos**.
 4. Tocá la **forma de pago**: efectivo, transferencia o cuenta corriente. No viene ninguna elegida, salvo que el cliente sea de cuenta corriente: ahí se elige sola. La cuenta corriente siempre necesita un cliente.
 5. Mirá el **cartel** de arriba del botón: dice si el importe se cobra ahora o se suma a la cuenta corriente, y de quién.
 6. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
+
+**Hoja A4 o ticket.** Arriba del comprobante se elige en qué papel se imprime:
+
+- **Hoja A4**: lo de siempre, dos copias en la misma hoja.
+- **Ticket**: para impresora de tickets, con rollo de 58 u 80 mm. Sale una sola copia, angosta, sin logo y con los mismos datos. Para una segunda copia, imprimilo otra vez.
+
+Cada computadora o celular recuerda lo último que se eligió, así que se elige una sola vez. En la ventana de impresión del navegador hay que elegir la impresora de tickets como destino. La impresora tiene que estar instalada antes en el equipo.
 
 En "Ventas de hoy" se ven las ventas del día (o de los últimos 7 o 30 días), con el botón de comprobante y, para quien puede, el de anular. Arriba de la lista está la cantidad de ventas y el total en efectivo, transferencia y cuenta corriente. Tocando el detalle de una venta se despliegan sus productos, cantidades y precios; **Ver el detalle de todas** las abre juntas. Con **Excel** se descarga esa lista.
 
@@ -322,6 +329,8 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 **Hay un producto cargado dos veces.** No se borra: en Productos y stock dejá el que tiene stock y ventas, y tocá el ojo en el otro para desactivarlo. Si el repetido tiene stock, primero pasalo al bueno con Ajustar stock. Al cargar uno nuevo, el sistema avisa si ya existe.
 
 **Se trabó la impresora y el comprobante no salió.** En Ventas y repartos, buscá la venta en la lista de abajo (Ventas de hoy) y tocá **Reimprimir**, debajo del número. Se abre el mismo comprobante para imprimirlo otra vez. Lo puede hacer cualquiera que vende; no se carga la venta de nuevo.
+
+**El comprobante sale muy chico o cortado en la impresora de tickets.** Está saliendo en formato de hoja. Abrí el comprobante, elegí **Ticket** arriba y volvé a imprimir. Si sigue saliendo mal, revisá en la ventana de impresión que el destino sea la impresora de tickets, que el papel sea el del rollo (58 u 80 mm) y que la escala esté en 100.
 
 **Un producto dejó de venderse o es de temporada.** Tocá el ojo en su fila para desactivarlo. No se borra: conserva su historial y se vuelve a activar cuando haga falta.
 
