@@ -76,6 +76,7 @@ Menú **Ventas y repartos**.
 2. Ajustá la cantidad con **+** y **−** o escribiéndola. El sistema no deja vender más de lo que hay en stock.
 3. En **Cliente** escribí parte del nombre, la zona o la dirección y elegilo de la lista (o dejalo vacío para una venta de mostrador). La **×** lo saca. Si el cliente no existe, Lorenzo o Thiago lo crean con el botón **Nuevo**; el resto se lo pide a uno de los dos. Si el cliente tiene **precio especial**, los precios cambian solos: ver más abajo.
 4. Tocá la **forma de pago**: efectivo, transferencia o cuenta corriente. No viene ninguna elegida, salvo que el cliente sea de cuenta corriente: ahí se elige sola. La cuenta corriente siempre necesita un cliente.
+   - Con **efectivo** aparece **Paga con**: escribí con cuánto paga el cliente y el sistema dice el **vuelto**, o cuánto falta si no alcanza. Es una ayuda para cobrar: no es obligatorio, no se guarda y no sale en el comprobante.
 5. Mirá el **cartel** de arriba del botón: dice si el importe se cobra ahora o se suma a la cuenta corriente, y de quién.
 6. **Confirmar venta**. El stock baja en ese momento y se abre el **comprobante** para imprimir o guardar como PDF. Sale dos veces en la misma hoja: una mitad para el cliente y otra para el negocio. Si la venta es muy larga, cada copia sale en su hoja. Con **Enviar por WhatsApp** se abre el chat del cliente con el comprobante escrito; solo falta tocar enviar.
 
