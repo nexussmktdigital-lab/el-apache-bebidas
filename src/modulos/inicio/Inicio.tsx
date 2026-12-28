@@ -30,6 +30,8 @@ export function Inicio() {
   const porCobrar = (clientes.data ?? []).filter((c) => c.saldo > 0)
   const totalPorCobrar = porCobrar.reduce((s, c) => s + c.saldo, 0)
   const porVencer = cuentasConAviso(porCobrar)
+  // Clientes y cuentas corrientes son de todo el negocio: el total no cambia al elegir una sucursal.
+  const variasSucursales = sucursal.sucursales.length > 1
   const margen = h && h.ventas > 0 && h.ganancia != null ? Math.round((h.ganancia / h.ventas) * 100) : null
 
   return (
@@ -46,7 +48,7 @@ export function Inicio() {
         {veCostos && (
           <Indicador etiqueta="Valor del stock" valor={valor ? pesos(valor.valor_costo) : '—'} detalle={valor ? `${valor.productos} productos, a precio de costo` : 'Cargando…'} icono={Package} />
         )}
-        <Indicador etiqueta="Por cobrar" valor={clientes.data ? pesos(totalPorCobrar) : '—'} detalle={`${porVencer.length} ${porVencer.length === 1 ? 'cuenta por vencer o vencida' : 'cuentas por vencer o vencidas'}`} icono={Wallet} amarillo />
+        <Indicador etiqueta="Por cobrar" valor={clientes.data ? pesos(totalPorCobrar) : '—'} detalle={`${variasSucursales ? 'Todo el negocio · ' : ''}${porVencer.length} ${porVencer.length === 1 ? 'cuenta por vencer o vencida' : 'cuentas por vencer o vencidas'}`} icono={Wallet} amarillo />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-3">
