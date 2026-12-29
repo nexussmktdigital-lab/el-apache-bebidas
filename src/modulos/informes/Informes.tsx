@@ -153,7 +153,7 @@ export function Informes() {
       )}
 
       <div className="grid gap-3 lg:grid-cols-[1fr_2fr]">
-        <Panel titulo={`Balance · ${fecha(desde)} al ${fecha(hasta)}`}>
+        <Panel className="min-w-0" titulo={`Balance · ${fecha(desde)} al ${fecha(hasta)}`}>
           {balance.isLoading && <Vacio>Cargando…</Vacio>}
           {balance.data && (
             <>
@@ -180,7 +180,7 @@ export function Informes() {
           )}
         </Panel>
 
-        <Panel titulo={vista === 'dia' ? 'Detalle por día' : 'Detalle por mes'}>
+        <Panel className="min-w-0" titulo={vista === 'dia' ? 'Detalle por día' : 'Detalle por mes'}>
           {balance.isLoading && <Vacio>Cargando…</Vacio>}
           {balance.data && filas.length === 0 && <Vacio>Sin movimientos en el período.</Vacio>}
           {filas.length > 0 && (
