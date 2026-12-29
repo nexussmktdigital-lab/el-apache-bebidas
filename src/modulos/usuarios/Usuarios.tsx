@@ -8,6 +8,7 @@ import { DESCRIPCION_ROL, NOMBRE_ROL } from '@/lib/permisos'
 import { fechaHora, pesos } from '@/lib/formato'
 import { NOMBRE_FORMA_PAGO, type Auditoria, type FormaPago, type Perfil, type RolUsuario } from '@/tipos/supabase'
 import { textoPagos } from '@/modulos/ventas/pago'
+import { textoPorcentaje } from '@/modulos/informes/api'
 
 const ROLES: RolUsuario[] = ['superusuario', 'administracion', 'ventas_caja', 'reparto']
 
@@ -135,7 +136,7 @@ export function Usuarios() {
         {movimientos.data?.map((m) => (
           <div key={m.id} className="flex items-center justify-between gap-2.5 border-b border-[#F0F0F3] py-2 last:border-b-0">
             <div>
-              <b>{m.usuario ?? 'Sistema'}</b> {describir(m, (id) => sucursales.find((s) => s.id === id)?.nombre ?? '')}
+              <b>{m.usuario ?? 'Sistema'}</b> {describir(m, (id) => sucursales.find((s) => s.id === id)?.nombre ?? '', (id) => (perfiles.data ?? []).find((p) => p.id === id)?.nombre ?? 'un empleado')}
               <small className="block text-tinta-2">{fechaHora(m.fecha)}</small>
             </div>
           </div>
@@ -158,7 +159,7 @@ const NOMBRE_TABLA: Record<string, string> = {
 
 type Registro = Record<string, unknown>
 
-function describir(m: Auditoria, nombreSucursal: (id: unknown) => string): string {
+function describir(m: Auditoria, nombreSucursal: (id: unknown) => string, nombreUsuario: (id: unknown) => string): string {
   const tabla = m.tabla ?? ''
   const que = NOMBRE_TABLA[tabla] ?? tabla
   const antes = (m.antes ?? null) as Registro | null
@@ -192,6 +193,12 @@ function describir(m: Auditoria, nombreSucursal: (id: unknown) => string): strin
       return `cargó el pago de la venta N.º ${String(despues.numero ?? '')}: ${partes.toLowerCase() || 'combinado'}`
     }
     return `cargó el pago de la venta N.º ${String(despues.numero ?? '')}: ${(NOMBRE_FORMA_PAGO[despues.forma_pago as FormaPago] ?? '').toLowerCase()}, ${pesos(total)}`
+  }
+  if (tabla === 'comisiones') {
+    const quien = nombreUsuario(despues?.id ?? antes?.id)
+    const pct = (r: Registro | null) => `${textoPorcentaje(Number(r?.porcentaje ?? 0))} %`
+    if (m.accion === 'delete') return `le sacó la comisión a ${quien}`
+    return m.accion === 'insert' ? `puso la comisión de ${quien} en ${pct(despues)}` : `cambió la comisión de ${quien} de ${pct(antes)} a ${pct(despues)}`
   }
   if (tabla === 'cajas') {
     const retiro = Number(despues?.efectivo_retirado ?? 0)

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { diasEntre, periodoAnterior, periodoDesde, porMes, totalizar, variacion } from './api'
+import { diasEntre, leerPorcentaje, periodoAnterior, periodoDesde, porMes, textoPorcentaje, totalComisiones, totalizar, variacion } from './api'
 
 const fila = (dia: string, ventas: number, costo: number, gastos: number) => ({
   dia,
@@ -57,5 +57,40 @@ describe('comparación de períodos', () => {
     expect(variacion(1200, 1000)).toBe(20)
     expect(variacion(500, -1000)).toBe(150)
     expect(variacion(100, 0)).toBeNull()
+  })
+})
+
+describe('comisiones', () => {
+  it('lee el porcentaje como se escriba', () => {
+    expect(leerPorcentaje('3')).toEqual({ valor: 3, error: null })
+    expect(leerPorcentaje('2,5')).toEqual({ valor: 2.5, error: null })
+    expect(leerPorcentaje(' 2.75 % ')).toEqual({ valor: 2.75, error: null })
+    expect(leerPorcentaje('100')).toEqual({ valor: 100, error: null })
+    expect(leerPorcentaje('2,')).toEqual({ valor: 2, error: null })
+  })
+  it('vacío o cero es sin comisión', () => {
+    expect(leerPorcentaje('')).toEqual({ valor: null, error: null })
+    expect(leerPorcentaje('  ')).toEqual({ valor: null, error: null })
+    expect(leerPorcentaje('0')).toEqual({ valor: null, error: null })
+    expect(leerPorcentaje('0,00')).toEqual({ valor: null, error: null })
+  })
+  it('rechaza lo que no es un porcentaje de 0 a 100 con hasta dos decimales', () => {
+    for (const mal of ['100,01', '101', '-3', 'tres', '2,555', '1.000', '3 5', '2,5,1']) {
+      const r = leerPorcentaje(mal)
+      expect(r.valor, mal).toBeNull()
+      expect(r.error, mal).toMatch(/entre 0 y 100/)
+    }
+  })
+  it('muestra el porcentaje con coma y sin ceros de más', () => {
+    expect(textoPorcentaje(3)).toBe('3')
+    expect(textoPorcentaje(2.5)).toBe('2,5')
+    expect(textoPorcentaje(1.25)).toBe('1,25')
+    expect(textoPorcentaje(null)).toBe('')
+    // Lo que se muestra se vuelve a leer igual.
+    for (const n of [0.5, 1.25, 3, 12.5, 100]) expect(leerPorcentaje(textoPorcentaje(n)).valor).toBe(n)
+  })
+  it('suma las comisiones', () => {
+    expect(totalComisiones([{ comision: 300000 }, { comision: 0 }, { comision: 12500 }])).toBe(312500)
+    expect(totalComisiones([])).toBe(0)
   })
 })

@@ -1,7 +1,7 @@
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useSucursal } from '@/app/Sucursal'
-import type { BalanceFila, TopProducto, VentasCategoria } from '@/tipos/supabase'
+import type { BalanceFila, ComisionFila, TopProducto, VentasCategoria } from '@/tipos/supabase'
 
 /** sucursal null = consolidado de todas. */
 function consultaBalance(desde: string, hasta: string, sucursal: string | null, habilitado: boolean) {
@@ -51,6 +51,60 @@ export function useVentasPorCategoria(desde: string, hasta: string) {
       return data as unknown as VentasCategoria[]
     },
   })
+}
+
+// ---------- Comisiones (solo el superusuario)
+
+/** Comisión de cada empleado en el período: su porcentaje sobre el resultado de su sucursal. */
+export function useComisiones(desde: string, hasta: string) {
+  return useQuery({
+    queryKey: ['comisiones', desde, hasta],
+    enabled: desde <= hasta,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('comisiones', { p_desde: desde, p_hasta: hasta })
+      if (error) throw error
+      return data as unknown as ComisionFila[]
+    },
+  })
+}
+
+/** Pone o cambia el porcentaje de un empleado; con null se lo saca. */
+export function useGuardarComision() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (p: { usuario_id: string; porcentaje: number | null }) => {
+      const { error } = await supabase.rpc('guardar_comision', { p_usuario_id: p.usuario_id, p_porcentaje: p.porcentaje })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['comisiones'] })
+      void qc.invalidateQueries({ queryKey: ['auditoria'] })
+    },
+  })
+}
+
+/**
+ * Lo que se escribió en el porcentaje ("3", "2,5", "2.5 %") → número.
+ * Vacío o cero es null: ese empleado no lleva comisión.
+ */
+export function leerPorcentaje(texto: string): { valor: number | null; error: string | null } {
+  const limpio = texto.trim().replace(/\s*%$/, '').replace(',', '.')
+  if (limpio === '') return { valor: null, error: null }
+  const mal = { valor: null, error: 'Escribí un porcentaje entre 0 y 100, con hasta dos decimales.' }
+  if (!/^\d{1,3}(\.\d{0,2})?$/.test(limpio)) return mal
+  const n = Number(limpio)
+  if (!Number.isFinite(n) || n > 100) return mal
+  return { valor: n === 0 ? null : n, error: null }
+}
+
+/** 2.5 → "2,5"; 3 → "3". Hasta dos decimales, como se guarda. */
+export function textoPorcentaje(n: number | null | undefined): string {
+  return n == null ? '' : n.toLocaleString('es-AR', { maximumFractionDigits: 2, useGrouping: false })
+}
+
+/** Suma de las comisiones de una lista. */
+export function totalComisiones(filas: Array<{ comision: number }>): number {
+  return filas.reduce((t, f) => t + f.comision, 0)
 }
 
 /** Suma de filas del balance. */

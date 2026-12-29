@@ -8,6 +8,7 @@ import { useProductos } from '@/modulos/productos/api'
 import { enSucursal, valorStock } from '@/modulos/productos/stock'
 import type { BalanceFila } from '@/tipos/supabase'
 import { periodoAnterior, periodoDesde, porMes, totalizar, useBalance, useBalancePorSucursal, variacion } from './api'
+import { Comisiones } from './Comisiones'
 
 type Vista = 'dia' | 'mes'
 type Comparar = 'anterior' | 'otra' | 'no'
@@ -216,6 +217,8 @@ export function Informes() {
           )}
         </Panel>
       </div>
+
+      {rangoValido && <Comisiones desde={desde} hasta={hasta} />}
     </>
   )
 }

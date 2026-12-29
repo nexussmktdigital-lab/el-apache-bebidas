@@ -312,6 +312,21 @@ export type BalanceFila = {
   resultado: number
 }
 
+/** Una fila de `comisiones()`: lo que le toca a un empleado en el período. */
+export type ComisionFila = {
+  usuario_id: string
+  nombre: string
+  rol: RolUsuario
+  activo: boolean
+  sucursal_id: string
+  sucursal: string
+  /** null: no lleva comisión. */
+  porcentaje: number | null
+  /** Resultado de su sucursal en el período: ventas menos costo y gastos. */
+  resultado: number
+  comision: number
+}
+
 export type TopProducto = {
   producto_id: string
   producto: string
