@@ -349,6 +349,27 @@ export type Database = {
           },
         ]
       }
+      comisiones: {
+        Row: {
+          actualizado_en: string
+          actualizado_por: string | null
+          id: string
+          porcentaje: number
+        }
+        Insert: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          id: string
+          porcentaje: number
+        }
+        Update: {
+          actualizado_en?: string
+          actualizado_por?: string | null
+          id?: string
+          porcentaje?: number
+        }
+        Relationships: []
+      }
       compras: {
         Row: {
           actualizado_en: string
@@ -1759,6 +1780,20 @@ export type Database = {
         Returns: undefined
       }
       cargar_stock_sucursal: { Args: { p: Json }; Returns: number }
+      comisiones: {
+        Args: { p_desde: string; p_hasta: string }
+        Returns: {
+          activo: boolean
+          comision: number
+          nombre: string
+          porcentaje: number | null
+          resultado: number
+          rol: Database["public"]["Enums"]["rol_usuario"]
+          sucursal: string
+          sucursal_id: string
+          usuario_id: string
+        }[]
+      }
       confirmar_venta: { Args: { p: Json }; Returns: string }
       consumir_stock: {
         Args: {
@@ -1799,6 +1834,10 @@ export type Database = {
       mi_sucursal: { Args: never; Returns: string }
       trasladar_stock: { Args: { p: Json }; Returns: number }
       fecha_ar: { Args: { t: string }; Returns: string }
+      guardar_comision: {
+        Args: { p_porcentaje: number | null; p_usuario_id: string }
+        Returns: undefined
+      }
       guardar_producto: { Args: { p: Json }; Returns: string }
       hoy_ar: { Args: never; Returns: string }
       importar_buscar_o_crear: {
