@@ -37,6 +37,7 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 | Ver la caja abierta | Sí | Sí | Sí | Sí |
 | Anular ventas y corregir la forma de pago | Cualquiera | Solo las del día | No | No |
 | Ver ganancias e informes | Sí | No | No | No |
+| Poner y ver las comisiones de los empleados | Sí | No | No | No |
 | Usuarios, configuración e importación | Sí | No | No | No |
 
 ### Dos sucursales
@@ -285,6 +286,22 @@ Una caja cerrada no se modifica ni se vuelve a abrir. Si se cerró antes de tiem
 Menú **Informes** (solo Lorenzo). Muestra la sucursal elegida arriba. Con **Todas** suma las dos y agrega la tabla **Por sucursal**: ventas, costo, gastos, resultado y stock de cada una, lado a lado.
 
  Balance del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado. Atajos para hoy, 7 días, este mes, mes anterior, 30 días y este año; o rango a mano. Vista por día o por mes. Las ventas anuladas y los gastos anulados no cuentan. Cada importe muestra debajo cuánto era en el **período comparado** y la variación en %. "Comparar con": **Período anterior** (este mes se compara con los mismos días del mes anterior; un rango cualquiera, con los mismos días justo antes), **Otra fecha** (elegís desde qué día, con la misma cantidad de días) o **Sin comparar**. **Excel** descarga el balance con la comparación y el detalle por día o por mes.
+
+### Comisiones de los empleados
+
+Al final de **Informes** está la tabla **Comisiones**, con todos los empleados. La ve y la carga solo Lorenzo: ningún empleado ve su porcentaje ni su importe.
+
+1. En **Porcentaje**, escribí el de cada empleado (por ejemplo `3` o `2,5`) y tocá fuera del casillero o Enter. Queda guardado. Cada uno puede tener un porcentaje distinto.
+2. Elegí el período arriba (este mes, mes anterior o un rango a mano). La columna **Comisión** muestra cuánto le toca a cada uno en ese período.
+
+- El porcentaje se calcula sobre el **resultado de la sucursal donde trabaja** el empleado: ventas, menos el costo de lo vendido, menos los gastos. Es el mismo "Resultado" del balance. Ejemplo: si Liceo dejó $ 10.000.000 y el porcentaje es 3, la comisión es $ 300.000.
+- Dos empleados de la misma sucursal se calculan sobre el mismo resultado, cada uno con su porcentaje.
+- Si en el período la sucursal dio pérdida, la comisión es cero.
+- Para sacarle la comisión a alguien, borrá su porcentaje.
+- El sistema solo hace la cuenta: no paga ni carga el gasto. Si cargás la comisión pagada en **Gastos**, baja el resultado del período en el que la cargues.
+- La ganancia se cuenta el día de la venta, aunque sea a cuenta corriente y todavía no esté cobrada.
+- Con una sucursal elegida arriba se ven solo sus empleados; con **Todas**, los de las dos. **Excel** descarga la lista de quienes tienen porcentaje.
+- Cada cambio de porcentaje queda en los últimos movimientos de **Usuarios**.
 
 ---
 

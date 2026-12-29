@@ -195,6 +195,13 @@
 <td align="center">No</td>
 </tr>
 <tr>
+<td>Poner y ver las comisiones de los empleados</td>
+<td align="center">Sí</td>
+<td align="center">No</td>
+<td align="center">No</td>
+<td align="center">No</td>
+</tr>
+<tr>
 <td>Usuarios, configuración e importación</td>
 <td align="center">Sí</td>
 <td align="center">No</td>
@@ -397,6 +404,22 @@ A medida que escribís el nombre, el sistema muestra los productos <strong>ya ca
 <h2>8. Informes</h2>
 <p>Menú <strong>Informes</strong> (solo Lorenzo). Muestra la sucursal elegida arriba. Con <strong>Todas</strong> suma las dos y agrega la tabla <strong>Por sucursal</strong>: ventas, costo, gastos, resultado y stock de cada una, lado a lado.</p>
 <p> Balance del período elegido: ventas, costo de lo vendido, ganancia bruta, gastos y resultado. Atajos para hoy, 7 días, este mes, mes anterior, 30 días y este año; o rango a mano. Vista por día o por mes. Las ventas anuladas y los gastos anulados no cuentan. Cada importe muestra debajo cuánto era en el <strong>período comparado</strong> y la variación en %. &quot;Comparar con&quot;: <strong>Período anterior</strong> (este mes se compara con los mismos días del mes anterior; un rango cualquiera, con los mismos días justo antes), <strong>Otra fecha</strong> (elegís desde qué día, con la misma cantidad de días) o <strong>Sin comparar</strong>. <strong>Excel</strong> descarga el balance con la comparación y el detalle por día o por mes.</p>
+<h3>Comisiones de los empleados</h3>
+<p>Al final de <strong>Informes</strong> está la tabla <strong>Comisiones</strong>, con todos los empleados. La ve y la carga solo Lorenzo: ningún empleado ve su porcentaje ni su importe.</p>
+<ol>
+<li>En <strong>Porcentaje</strong>, escribí el de cada empleado (por ejemplo <code>3</code> o <code>2,5</code>) y tocá fuera del casillero o Enter. Queda guardado. Cada uno puede tener un porcentaje distinto.</li>
+<li>Elegí el período arriba (este mes, mes anterior o un rango a mano). La columna <strong>Comisión</strong> muestra cuánto le toca a cada uno en ese período.</li>
+</ol>
+<ul>
+<li>El porcentaje se calcula sobre el <strong>resultado de la sucursal donde trabaja</strong> el empleado: ventas, menos el costo de lo vendido, menos los gastos. Es el mismo &quot;Resultado&quot; del balance. Ejemplo: si Liceo dejó $ 10.000.000 y el porcentaje es 3, la comisión es $ 300.000.</li>
+<li>Dos empleados de la misma sucursal se calculan sobre el mismo resultado, cada uno con su porcentaje.</li>
+<li>Si en el período la sucursal dio pérdida, la comisión es cero.</li>
+<li>Para sacarle la comisión a alguien, borrá su porcentaje.</li>
+<li>El sistema solo hace la cuenta: no paga ni carga el gasto. Si cargás la comisión pagada en <strong>Gastos</strong>, baja el resultado del período en el que la cargues.</li>
+<li>La ganancia se cuenta el día de la venta, aunque sea a cuenta corriente y todavía no esté cobrada.</li>
+<li>Con una sucursal elegida arriba se ven solo sus empleados; con <strong>Todas</strong>, los de las dos. <strong>Excel</strong> descarga la lista de quienes tienen porcentaje.</li>
+<li>Cada cambio de porcentaje queda en los últimos movimientos de <strong>Usuarios</strong>.</li>
+</ul>
 <hr>
 <h2>9. Usuarios y configuración</h2>
 <p>Menú <strong>Usuarios</strong> (solo Lorenzo): cambiar el rol o la sucursal de una persona, o desactivar su acceso, y ver los últimos movimientos (quién hizo qué). Los usuarios nuevos los da de alta NEXUSS.</p>
