@@ -271,3 +271,35 @@ describe('cierre con una venta en curso', () => {
     await b.query('commit')
   })
 })
+
+describe('corregir el pago desde la caja', () => {
+  it('Ventas, caja y gastos corrige una venta del día y su caja acompaña', async () => {
+    await como('lorena', async (c) => {
+      const { prod, cliente } = await preparar(c, 'Coca corrige caja')
+      await cambiarUsuario(c, 'patricia')
+      const id = await abrir(c, 0)
+      const v = await vender(c, prod, 'efectivo', cliente)
+      expect(await caja(c, id)).toMatchObject({ ventas: 15000, esperado: 15000, ventas_transferencia: 0 })
+      await corregir(c, v, 'transferencia')
+      expect(await caja(c, id)).toMatchObject({ esperado: 0, ventas_transferencia: 15000 })
+      await corregir(c, v, 'cuenta_corriente')
+      expect(await caja(c, id)).toMatchObject({ esperado: 0, ventas_transferencia: 0, ventas_cuenta_corriente: 15000 })
+      expect((await c.query(`select saldo::int from public.v_clientes where id = $1`, [cliente])).rows[0].saldo).toBe(15000)
+      // No ve costos por haber corregido: los lotes siguen cerrados para ella.
+      expect((await c.query(`select count(*)::int as n from public.lotes`)).rows[0].n).toBe(0)
+      // Y sigue sin poder anular.
+      await debeFallar(c, 'No tenés permiso', `select public.anular_venta($1, 'prueba')`, [v])
+    })
+  })
+
+  it('no corrige ventas de la otra sucursal', async () => {
+    await como('lorenzo', async (c) => {
+      const { prod } = await preparar(c, 'Coca otra sucursal')
+      const liceo = (await c.query(`select id from public.sucursales where nombre ilike 'liceo'`)).rows[0].id as string
+      await c.query(`select public.cargar_stock_inicial($1, 5, null, null, $2)`, [prod, liceo])
+      const v = (await c.query(`select public.confirmar_venta($1::jsonb) as id`, [JSON.stringify({ sucursal_id: liceo, forma_pago: 'efectivo', items: [{ producto_id: prod, cantidad: 1 }] })])).rows[0].id as string
+      await cambiarUsuario(c, 'patricia')
+      await debeFallar(c, 'otra sucursal', `select public.corregir_forma_pago($1, 'transferencia', 'prueba', null)`, [v])
+    })
+  })
+})

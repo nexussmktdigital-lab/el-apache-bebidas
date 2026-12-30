@@ -225,12 +225,12 @@ describe('corregir hacia y desde un pago combinado', () => {
     })
   })
 
-  it('de combinado a un solo medio, y solo quien ya podía corregir', async () => {
+  it('de combinado a un solo medio, y solo quien maneja la caja', async () => {
     await como('lorena', async (c) => {
       const { prod } = await preparar(c)
       const id = await abrir(c, 0)
       const v = await vender(c, prod, 'combinado', { efectivo: 10000, transferencia: 20000 })
-      await cambiarUsuario(c, 'patricia')
+      await cambiarUsuario(c, 'thiago')
       await debeFallar(c, 'no tenés permiso', CORREGIR, [v, 'efectivo', 'pagó todo en efectivo', null, null])
       await cambiarUsuario(c, 'lorena')
       // Como llama la versión anterior de la web: sin el quinto dato.

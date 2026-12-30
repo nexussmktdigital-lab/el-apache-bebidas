@@ -119,13 +119,22 @@ describe('corregir la forma de pago', () => {
     })
   })
 
-  it('Ventas y cobros no corrige; administración solo las del día; el superusuario, cualquiera', async () => {
+  it('Ventas y cobros no corrige; los que manejan la caja, solo las del día; el superusuario, cualquiera', async () => {
     await como('lorena', async (c) => {
       const { prod, cliente } = await preparar(c)
       const id = await vender(c, prod, cliente, 'efectivo')
       await cambiarUsuario(c, 'thiago')
       await debeFallar(c, 'No tenés permiso', CORREGIR, [id, 'cuenta_corriente', 'x', null])
+      // Ventas, caja y gastos corrige las del día de su sucursal, aunque la venta la haya cargado otro.
+      await cambiarUsuario(c, 'patricia')
+      await c.query(CORREGIR, [id, 'transferencia', 'pagó por transferencia', null])
+      const corregida = await venta(c, id)
+      expect(corregida).toMatchObject({ forma_pago: 'transferencia', forma_pago_anterior: 'efectivo', forma_pago_motivo: 'PAGÓ POR TRANSFERENCIA' })
+      expect(String(corregida.forma_pago_corregida_por_nombre).toUpperCase()).toBe('PATRICIA')
+      await c.query(CORREGIR, [id, 'efectivo', 'era efectivo nomás', null])
       await atrasar(c, id, 3)
+      await cambiarUsuario(c, 'patricia')
+      await debeFallar(c, 'Solo el superusuario', CORREGIR, [id, 'cuenta_corriente', 'x', null])
       await cambiarUsuario(c, 'lorena')
       await debeFallar(c, 'Solo el superusuario', CORREGIR, [id, 'cuenta_corriente', 'x', null])
       await cambiarUsuario(c, 'lorenzo')
