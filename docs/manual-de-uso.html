@@ -181,10 +181,17 @@
 <td align="center">Sí</td>
 </tr>
 <tr>
-<td>Anular ventas y corregir la forma de pago</td>
+<td>Anular ventas</td>
 <td align="center">Cualquiera</td>
 <td align="center">Solo las del día</td>
 <td align="center">No</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Corregir la forma de pago de una venta</td>
+<td align="center">Cualquiera</td>
+<td align="center">Solo las del día</td>
+<td align="center">Solo las del día</td>
 <td align="center">No</td>
 </tr>
 <tr>
@@ -314,7 +321,7 @@
 <li>También se puede pasar a <strong>Combinado</strong>, o sacarla de combinado. Si ya era combinada, <strong>Corregir</strong> trae los importes cargados para cambiar solo lo que haga falta; la parte de cuenta corriente sube o baja la deuda por la diferencia.</li>
 <li>El número, la fecha, los precios y el stock no cambian. En el detalle de la venta queda quién la corrigió, cómo estaba y el motivo.</li>
 </ul>
-<p>Thiago puede corregir las ventas del día; Lorenzo, cualquiera.</p>
+<p>Las ventas del día las corrige cualquiera que maneje la caja de esa sucursal: Thiago, Patricia, Camila y Melania. Las de días anteriores, solo Lorenzo. Anular una venta sigue siendo de Lorenzo y Thiago.</p>
 <h3>Anular una venta</h3>
 <p>Solo si hubo un error o el cliente devolvió todo. Pide un motivo. El stock vuelve a la sucursal que hizo la venta y, si era cuenta corriente, el importe se descuenta de la deuda del cliente. La venta no se borra: queda tachada con el motivo. Thiago solo puede anular ventas del mismo día; Lorenzo, cualquiera.</p>
 <hr>
@@ -449,7 +456,7 @@ A medida que escribís el nombre, el sistema muestra los productos <strong>ya ca
 <p><strong>Cargué una compra con el costo equivocado.</strong> Corregí el costo en Productos y, si la cantidad estaba mal, hacé un ajuste de stock.</p>
 <p><strong>Un cliente me pagó por transferencia parte de la deuda.</strong> Cuentas corrientes → Registrar pago → importe, &quot;Transferencia&quot;, nota.</p>
 <p><strong>El precio me dio raro.</strong> Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).</p>
-<p><strong>Cargué como contado una venta que era de cuenta corriente.</strong> En la lista de ventas tocá <strong>Corregir</strong> debajo de la forma de pago (Lorenzo cualquier venta, Thiago las del día). No hace falta anularla.</p>
+<p><strong>Cargué como contado una venta que era de cuenta corriente.</strong> En la lista de ventas tocá <strong>Corregir</strong> debajo de la forma de pago (las del día, cualquiera que maneje la caja; las de días anteriores, Lorenzo). No hace falta anularla.</p>
 <p><strong>El reparto salió y no sé cómo va a pagar el cliente.</strong> Cargá la venta con <strong>A definir</strong>. Cuando vuelva, en Ventas → <strong>Pagos a definir</strong> tocá <strong>Cargar pago</strong> y elegí cómo pagó.</p>
 <p><strong>La caja abre todos los días con mucha plata que ya no está.</strong> Al cerrar, escribí en <strong>Efectivo que queda en la caja</strong> solo lo que se deja. Lo demás queda anotado como retirado y al otro día el sistema propone lo que quedó.</p>
 <p><strong>Cerré la caja y me olvidé una venta.</strong> Cargá la venta igual. Si ya abriste otra caja, entra en esa; si no, se tiene en cuenta en la próxima apertura.</p>

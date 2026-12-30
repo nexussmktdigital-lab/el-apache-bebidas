@@ -35,7 +35,8 @@ Este manual explica cómo usar el sistema en el trabajo de todos los días. Est�
 | Cargar el pago de una venta a definir | Sí | Sí | Sí | No |
 | Cargar entradas y salidas de caja, ver cajas anteriores | Sí | Sí | No | No |
 | Ver la caja abierta | Sí | Sí | Sí | Sí |
-| Anular ventas y corregir la forma de pago | Cualquiera | Solo las del día | No | No |
+| Anular ventas | Cualquiera | Solo las del día | No | No |
+| Corregir la forma de pago de una venta | Cualquiera | Solo las del día | Solo las del día | No |
 | Ver ganancias e informes | Sí | No | No | No |
 | Poner y ver las comisiones de los empleados | Sí | No | No | No |
 | Usuarios, configuración e importación | Sí | No | No | No |
@@ -169,7 +170,7 @@ Si una venta quedó con la forma de pago equivocada, no hace falta anularla. En 
 - También se puede pasar a **Combinado**, o sacarla de combinado. Si ya era combinada, **Corregir** trae los importes cargados para cambiar solo lo que haga falta; la parte de cuenta corriente sube o baja la deuda por la diferencia.
 - El número, la fecha, los precios y el stock no cambian. En el detalle de la venta queda quién la corrigió, cómo estaba y el motivo.
 
-Thiago puede corregir las ventas del día; Lorenzo, cualquiera.
+Las ventas del día las corrige cualquiera que maneje la caja de esa sucursal: Thiago, Patricia, Camila y Melania. Las de días anteriores, solo Lorenzo. Anular una venta sigue siendo de Lorenzo y Thiago.
 
 ### Anular una venta
 
@@ -345,7 +346,7 @@ Se puede volver a importar la misma planilla: lo que ya existe se actualiza; el 
 
 **El precio me dio raro.** Revisá el costo y el % de ganancia del producto. El precio se redondea a $10 para arriba. Si querés un precio exacto, escribilo en la columna Precio (queda a mano).
 
-**Cargué como contado una venta que era de cuenta corriente.** En la lista de ventas tocá **Corregir** debajo de la forma de pago (Lorenzo cualquier venta, Thiago las del día). No hace falta anularla.
+**Cargué como contado una venta que era de cuenta corriente.** En la lista de ventas tocá **Corregir** debajo de la forma de pago (las del día, cualquiera que maneje la caja; las de días anteriores, Lorenzo). No hace falta anularla.
 
 **El reparto salió y no sé cómo va a pagar el cliente.** Cargá la venta con **A definir**. Cuando vuelva, en Ventas → **Pagos a definir** tocá **Cargar pago** y elegí cómo pagó.
 
