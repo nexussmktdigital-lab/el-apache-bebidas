@@ -52,6 +52,7 @@ export function Ventas() {
   const veCostos = puede(perfil.rol, 'ver_ganancias')
   const anula = puede(perfil.rol, 'anular_ventas')
   const anulaAntiguas = puede(perfil.rol, 'anular_ventas_antiguas')
+  const corrige = puede(perfil.rol, 'corregir_pago')
   const manejaCaja = puede(perfil.rol, 'manejar_caja')
   const avisar = useAvisar()
 
@@ -605,7 +606,7 @@ export function Ventas() {
                     {manejaCaja && v.estado === 'confirmada' && v.forma_pago === 'a_definir' && (
                       <button type="button" className="mt-0.5 block text-[12px] font-semibold text-azul hover:underline" onClick={() => setCargandoPago(v)} title="Cargar cómo pagó">Cargar pago</button>
                     )}
-                    {anula && v.estado === 'confirmada' && v.forma_pago !== 'a_definir' && (v.dia === hoy || anulaAntiguas) && (
+                    {corrige && v.estado === 'confirmada' && v.forma_pago !== 'a_definir' && (v.dia === hoy || anulaAntiguas) && (
                       <button type="button" className="mt-0.5 block text-[12px] text-azul hover:underline" onClick={() => setCorrigiendo(v)} title="Corregir la forma de pago">Corregir</button>
                     )}
                   </td>

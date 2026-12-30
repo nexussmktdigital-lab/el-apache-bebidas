@@ -28,6 +28,7 @@ export type Accion =
   | 'vender'
   | 'cambiar_precio_venta'
   | 'anular_ventas'
+  | 'corregir_pago'
   | 'anular_ventas_antiguas'
   | 'editar_clientes'
   | 'registrar_pagos'
@@ -59,6 +60,7 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'cambiar_precio_venta', // precio o total a mano al vender: solo el superusuario
     'anular_ventas',
     'anular_ventas_antiguas',
+    'corregir_pago', // forma de pago de una venta ya cobrada
     'editar_clientes',
     'registrar_pagos',
     'cargar_gastos',
@@ -76,6 +78,7 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'ajustar_stock',
     'vender',
     'anular_ventas',
+    'corregir_pago', // solo las del día
     'editar_clientes',
     'registrar_pagos',
     'cargar_gastos',
@@ -83,7 +86,7 @@ const ACCIONES: Record<RolUsuario, Accion[]> = {
     'manejar_caja', // abrir y cerrar
     'administrar_caja', // entradas, salidas y cajas anteriores
   ],
-  ventas_caja: ['vender', 'registrar_pagos', 'cargar_gastos', 'manejar_caja'],
+  ventas_caja: ['vender', 'corregir_pago', 'registrar_pagos', 'cargar_gastos', 'manejar_caja'],
   reparto: ['vender', 'registrar_pagos'],
 }
 
@@ -105,6 +108,6 @@ export const NOMBRE_ROL: Record<RolUsuario, string> = {
 export const DESCRIPCION_ROL: Record<RolUsuario, string> = {
   superusuario: 'Ve y hace todo en todas las sucursales, incluidos compras, traslados, ganancias, informes, usuarios y configuración.',
   administracion: 'Productos, ventas, cuentas corrientes, caja y gastos de su sucursal. Ve costos y cambia precios, pero no carga compras ni ve ganancias.',
-  ventas_caja: 'Vende, cobra, abre y cierra la caja y carga gastos en su sucursal. No ve costos, no cambia precios ni anula.',
+  ventas_caja: 'Vende, cobra, corrige la forma de pago de las ventas del día, abre y cierra la caja y carga gastos en su sucursal. No ve costos, no cambia precios ni anula.',
   reparto: 'Solo vende y cobra en su sucursal. No ve costos, no cambia precios.',
 }
